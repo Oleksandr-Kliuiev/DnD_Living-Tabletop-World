@@ -113,6 +113,8 @@ export interface Hero {
   readonly weapons: readonly { readonly id: string; readonly art: Picture | null }[];
   readonly spells: readonly { readonly id: string; readonly art: Picture | null }[];
   readonly items: readonly Item[];
+  /** The hero's sheet as a QR code's text (`player/hero-code.ts`), written by the pack's builder. */
+  readonly code?: string;
 }
 
 export interface StatBlock {

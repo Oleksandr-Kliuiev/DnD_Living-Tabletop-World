@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { deflateRawSync } from 'node:zlib';
 
 import type { BookLike } from '../../apps/table/src/packs/shelf.ts';
+import { heroPayload } from '../../apps/table/src/player/hero-code.ts';
 import { Pictures, type Picture } from './pictures.ts';
 import { firstPlace } from './places.ts';
 
@@ -293,6 +295,19 @@ export async function buildBook(
     }
     return { ...chapter, pages };
   });
+
+  // Each hero's sheet as the text of a QR code: JSON, raw deflate, base64url.
+  const meta = {
+    id,
+    title: book.title as string,
+    accent: (theme.accent as string | undefined) ?? '#c9a45c',
+    lettering: (theme.lettering as string | undefined) ?? 'serif',
+  };
+  for (const hero of heroes) {
+    hero.code = deflateRawSync(JSON.stringify(heroPayload(meta, hero)), { level: 9 }).toString(
+      'base64url',
+    );
+  }
 
   return {
     pictures,
