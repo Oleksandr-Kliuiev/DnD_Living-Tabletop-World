@@ -52,7 +52,9 @@ export type ShellMessage =
   | { readonly type: 'back'; readonly id?: number }
   | ({ readonly type: 'tv' } & TvState)
   | { readonly type: 'forget' }
-  | { readonly type: 'sound'; readonly on: boolean; readonly volume: number };
+  | { readonly type: 'sound'; readonly on: boolean; readonly volume: number }
+  /** The local table client's message between windows (offline Stage 1230); this client ignores it. */
+  | { readonly type: 'table'; readonly data: string };
 
 export interface NativeShell {
   readonly platform: 'ios' | 'android';
@@ -96,6 +98,7 @@ interface Fields {
   readonly campaign?: unknown;
   readonly on?: unknown;
   readonly volume?: unknown;
+  readonly data?: unknown;
 }
 
 const record = (value: unknown): Fields | null =>
@@ -150,6 +153,11 @@ export function parseShellMessage(value: unknown): ShellMessage | null {
   const raw = record(value);
   if (raw === null) return null;
   if (raw.type === 'forget') return { type: 'forget' };
+  if (raw.type === 'table') {
+    return typeof raw.data === 'string' && raw.data !== ''
+      ? { type: 'table', data: raw.data }
+      : null;
+  }
   if (raw.type === 'sound') {
     const { on, volume } = raw;
     return typeof on === 'boolean' && sequence(volume) && volume <= 100

@@ -33,6 +33,10 @@ its page side `../web/src/native/`.
   keeps the last value in memory only (void once the server changes) and sends the TV's page `sound`
   — at once, and again whenever that page says `ready`. The TV's window offers `sound`: its media
   start without a tap.
+- The local table client (offline Stage 1230, `../table`): its DM book posts `table-tv` with the book's
+  id; `TVHub.showTable` loads `<origin>/#tv-<book>` in the TV window with the default data store (no
+  session there; the added books are), and `table-state` / `table` pass the book's and the TV's
+  messages across unread. A fresh TV window still opens `/display` until a book is chosen.
 - Notifications are asked for in `Alerts.askToNotify`: the first time `waiting` is above zero while
   the window is in view with nothing over it, the shell's own question first ("Tell you when the
   table waits for you?"), then the system's on "Continue". "No, thanks" sets the flag and is never

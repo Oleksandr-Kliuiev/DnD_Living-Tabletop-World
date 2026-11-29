@@ -1,7 +1,7 @@
 import { dress, type Campaign } from '../data.ts';
 import { openBook } from '../packs/library.ts';
 import { DiceStage } from '../dice-stage.ts';
-import { h, icon, must } from '../html.ts';
+import { h, icon, must, raw } from '../html.ts';
 import { current, onRoll, onState, startTvBeacon, type TvState, type TvView } from '../link.ts';
 import type { RollResult } from '../roll.ts';
 import { renderView } from './views.ts';
@@ -26,15 +26,24 @@ export interface TvHandle {
 
 const KEEP_CALL_MS = 15000;
 
+/** The TV's own buttons and hint, for a browser window or the TV in the DM's tab. */
+function chrome(embedded: boolean): string {
+  return h`<div class="tv-chrome">
+      ${embedded ? h`<button type="button" class="tv-button" data-tv="close">${icon('book')}<span>К книге</span></button>` : ''}
+      <button type="button" class="tv-button" data-tv="full">${icon('full')}<span>На весь экран</span></button>
+    </div>
+    <p class="tv-hint">${embedded ? 'Так телевизор видит стол. Esc — обратно к книге.' : 'Это окно — телевизор. Перетащите его на экран телевизора и нажмите «На весь экран».'}</p>`
+    .text;
+}
+
+/** LTW DM shows this screen on the external screen itself: nobody touches it, nothing to explain. */
+const inShell = (window as { ltwNative?: { app: string } }).ltwNative?.app === 'tv';
+
 export function mountTv(host: HTMLElement, campaignId: string, options: TvOptions): TvHandle {
   host.innerHTML = h`<div class="tv ${options.embedded ? 'is-embedded' : ''}" tabindex="-1">
     <div class="tv-stage"></div>
     <div class="tv-call" hidden></div>
-    <div class="tv-chrome">
-      ${options.embedded ? h`<button type="button" class="tv-button" data-tv="close">${icon('book')}<span>К книге</span></button>` : ''}
-      <button type="button" class="tv-button" data-tv="full">${icon('full')}<span>На весь экран</span></button>
-    </div>
-    <p class="tv-hint">${options.embedded ? 'Так телевизор видит стол. Esc — обратно к книге.' : 'Это окно — телевизор. Перетащите его на экран телевизора и нажмите «На весь экран».'}</p>
+    ${inShell ? '' : raw(chrome(options.embedded))}
   </div>`.text;
   const tv = must<HTMLElement>(host, '.tv');
   const stage = must<HTMLElement>(tv, '.tv-stage');

@@ -52,3 +52,6 @@ docs/design/offline-table/generated/
 # The local client (apps/table): book packs made by scripts/table-packs/build.ts from the repository
 apps/table/public/packs/
 apps/table/packs-out/
+
+# SwiftPM build output (swift test in apps/ios/LTWShell)
+apps/ios/LTWShell/.build/

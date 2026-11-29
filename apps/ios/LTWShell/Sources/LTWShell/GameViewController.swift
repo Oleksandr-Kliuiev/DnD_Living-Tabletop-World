@@ -86,6 +86,9 @@ public final class GameViewController: UIViewController, WKNavigationDelegate, W
         case .server: chooseServer()
         case .tvForget: if Shell.kind == .dm { TVHub.shared.forget() }
         case .tvSound(let on, let volume): if Shell.kind == .dm { TVHub.shared.setSound(on: on, volume: volume) }
+        // The local table client (offline Stage 1230): its book's TV screen, and its messages.
+        case .tableTv(let book): if Shell.kind == .dm { TVHub.shared.showTable(book: book) }
+        case .tableState(let data): if Shell.kind == .dm { TVHub.shared.toTV(data) }
         // Back is Android's; the TV window speaks for itself (TVController).
         case .backResult, .tvCode, .tvPaired, .tvUnpaired: break
         }
@@ -98,6 +101,11 @@ public final class GameViewController: UIViewController, WKNavigationDelegate, W
     /// LTW DM: the TV's state reaches the page as it changes (§6).
     func tvChanged(_ state: ShellMessage.TvState) {
         send(.tv(state))
+    }
+
+    /// LTW DM: a message the table client's TV window sends its book (offline Stage 1230).
+    func fromTV(_ data: String) {
+        send(.table(data))
     }
 
     private func scan() {

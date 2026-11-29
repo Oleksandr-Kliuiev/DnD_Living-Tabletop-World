@@ -47,6 +47,14 @@ async function route(): Promise<{ screen: string; campaign: string | null; rest:
 async function render(): Promise<void> {
   leave?.();
   leave = null;
+  // LTW DM's TV window loads `/display` until the DM opens a book (offline Stage 1230): a quiet
+  // screen, never the shelf.
+  if (location.pathname.endsWith('/display')) {
+    document.body.dataset['screen'] = 'tv';
+    app.innerHTML =
+      '<div class="tv-idle"><span>Living Tabletop World</span><b>Стол без сети</b></div>';
+    return;
+  }
   const { screen, campaign: id, rest } = await route();
   document.body.dataset['screen'] = screen;
   if (screen === 'start' || !id) {

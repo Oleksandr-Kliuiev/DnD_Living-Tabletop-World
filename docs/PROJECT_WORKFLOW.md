@@ -20,7 +20,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-table-astra-dice-all`, page https://claude.ai/artifact/Uw9UDiSFZbdgq87J8vb1Hg);
   Stage 1210 (the frame: `packages/dice`, `packages/sound`, `apps/table`, book packs, offline) on
   `claude/offline-1210-frame`, report `reports/OFFLINE_1210_COMPLETION.md`; Stage 1220 (every library
-  book a pack, all 2,985 spreads walked) on `claude/offline-1220-books`.
+  book a pack, all 2,985 spreads walked) on `claude/offline-1220-books`; Stage 1230 (LTW DM's
+  external screen shows the book's TV) on `claude/offline-1230-tv`.
 
 ## Request — the whole interface as a book, 2026-11-23
 

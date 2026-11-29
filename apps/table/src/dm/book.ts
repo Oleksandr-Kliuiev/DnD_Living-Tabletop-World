@@ -2,7 +2,7 @@ import { dress, type Campaign } from '../data.ts';
 import { DiceStage } from '../dice-stage.ts';
 import { setSound, soundOn } from '../sound.ts';
 import { h, icon, must, raw, store } from '../html.ts';
-import { current, onRoll, show, tvAnswers, type TvView } from '../link.ts';
+import { current, onRoll, show, showBookOnNativeTv, tvAnswers, type TvView } from '../link.ts';
 import { mountTv, type TvHandle } from '../tv/screen.ts';
 import { ABILITY, SKILLS } from '../words.ts';
 import { heroesSpread, peopleSpread, worldSpread } from './atlas.ts';
@@ -338,6 +338,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   go(index);
   // A TV still showing another book's picture turns to this book's cover.
   if (current()?.campaign !== campaign.id) show(campaign.id, { kind: 'cover' });
+  // In LTW DM on an iPad the external screen shows this book's TV screen.
+  showBookOnNativeTv(campaign.id);
 
   return () => {
     for (const cleanup of cleanups) cleanup();
