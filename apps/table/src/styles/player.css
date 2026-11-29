@@ -436,3 +436,36 @@ body[data-screen='player'] {
     justify-self: start;
   }
 }
+
+/* Seven dice share a small phone's width instead of running past its edge. */
+.player-dice {
+  grid-template-columns: minmax(0, 1fr);
+}
+.player-free > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.player-free .die-button {
+  width: auto;
+}
+.player-free .die-art {
+  width: min(46px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+/* A phone held wide: the portrait is a band, not the whole screen, and the advantage switch sits
+   beside the dice in one row. */
+@media (max-height: 500px) {
+  .hero-plate {
+    aspect-ratio: 21 / 9;
+    max-height: 56vh;
+  }
+  .hero-art {
+    object-position: 50% 6%;
+  }
+  .player-dice {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+}

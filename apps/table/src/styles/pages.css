@@ -488,7 +488,7 @@
   font-style: italic;
 }
 /* On a wide screen both pages show: the narrow running head and the page switch stay hidden. */
-@media (min-width: 901px) {
+@media (min-width: 901px) and (min-height: 501px) {
   .dm-running.is-narrow,
   .face-switch {
     display: none;
