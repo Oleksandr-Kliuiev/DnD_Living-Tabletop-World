@@ -1,11 +1,17 @@
 import type { Campaign, Encounter } from '../data.ts';
 import { h, icon, raw, store, type Html } from '../html.ts';
-import { current, show, type FightState, type Fighter } from '../link.ts';
-import { roll } from '../roll.ts';
-import { initiative } from '../sheet.ts';
+import { current, show, type FightState } from '../link.ts';
 import { fightBoard } from '../tv/views.ts';
 import { damageType, signed } from '../words.ts';
 import { castButton, dmText } from './cards.ts';
+import {
+  changeHp,
+  freshFight,
+  gridOf,
+  moveFighter,
+  nextTurn,
+  rollInitiative,
+} from './fight-state.ts';
 import type { SpreadView } from './leaves.ts';
 
 /**
@@ -20,33 +26,13 @@ interface Local {
 
 const fights = new Map<string, Local>();
 
-function fresh(campaign: Campaign, encounter: Encounter): FightState {
-  const fighters: Fighter[] = encounter.combatants.map((c) => {
-    const hero = campaign.heroes.find((x) => x.key === c.entity);
-    const foe = encounter.foes[c.entity];
-    return {
-      id: c.entity,
-      name: hero?.name ?? foe?.name ?? c.entity,
-      side: c.side,
-      img: hero ? (hero.mini?.src ?? hero.img?.thumb ?? null) : (foe?.token?.src ?? null),
-      x: c.position.x,
-      y: c.position.y,
-      init: 0,
-      hp: foe ? foe.statBlock.hitPoints.max : null,
-      maxHp: foe ? foe.statBlock.hitPoints.max : null,
-      ac: foe ? foe.statBlock.armorClass : null,
-    };
-  });
-  return { encounter: encounter.key, round: 1, turn: 0, fighters };
-}
-
 function local(campaign: Campaign, encounter: Encounter): Local {
   const key = `${campaign.id}:${encounter.key}`;
   let found = fights.get(key);
   if (!found) {
     found = store.get<Local | null>(`fight:${key}`, null) ?? {
       started: false,
-      state: fresh(campaign, encounter),
+      state: freshFight(campaign, encounter),
     };
     fights.set(key, found);
   }
@@ -65,19 +51,7 @@ function save(campaign: Campaign, next: Local, cast: boolean): void {
 export function startFight(campaign: Campaign, key: string): void {
   const encounter = campaign.encounters.find((e) => e.key === key);
   if (!encounter) return;
-  const state = fresh(campaign, encounter);
-  const rolled = state.fighters.map((f) => {
-    const hero = campaign.heroes.find((x) => x.key === f.id);
-    const bonus = hero
-      ? initiative(hero.sheet)
-      : (encounter.foes[f.id]?.statBlock.initiativeBonus ?? 0);
-    return {
-      ...f,
-      init: roll({ label: 'Инициатива', dice: [{ sides: 20, count: 1 }], modifier: bonus }).total,
-    };
-  });
-  rolled.sort((a, b) => b.init - a.init);
-  save(campaign, { started: true, state: { ...state, fighters: rolled } }, true);
+  save(campaign, { started: true, state: rollInitiative(campaign, encounter) }, true);
 }
 
 function foeBlocks(encounter: Encounter): Html {
@@ -113,7 +87,8 @@ export function fightPanel(campaign: Campaign, key: string): Html {
               ? h`<span class="hp"><button type="button" data-act="fight-hp" data-id="${f.id}" data-delta="-1" aria-label="Минус хит">${icon('minus')}</button>
             <b>${f.hp}</b><small>/${f.maxHp ?? ''}</small>
             <button type="button" data-act="fight-hp" data-id="${f.id}" data-delta="1" aria-label="Плюс хит">${icon('plus')}</button>
-            <button type="button" class="hp-big" data-act="fight-hp" data-id="${f.id}" data-delta="-5">−5</button></span>`
+            <button type="button" class="hp-big" data-act="fight-hp" data-id="${f.id}" data-delta="-5">−5</button>
+            <button type="button" class="hp-big" data-act="fight-hp" data-id="${f.id}" data-delta="-10">−10</button></span>`
               : h`<span class="muted small">хиты у игрока</span>`
           }
         </li>`;
@@ -156,17 +131,8 @@ export function fightAction(
   if (!encounter) return false;
   const { started, state } = local(campaign, encounter);
   if (!started) return false;
-  const fighters = [...state.fighters];
   if (act === 'fight-next') {
-    let turn = state.turn;
-    let round = state.round;
-    for (let step = 0; step < fighters.length; step += 1) {
-      turn = (turn + 1) % fighters.length;
-      if (turn === 0) round += 1;
-      const f = fighters[turn];
-      if (!f || f.hp === null || f.hp > 0) break;
-    }
-    save(campaign, { started, state: { ...state, turn, round } }, false);
+    save(campaign, { started, state: nextTurn(state) }, false);
     return true;
   }
   if (act === 'fight-turn') {
@@ -178,18 +144,12 @@ export function fightAction(
     return true;
   }
   if (act === 'fight-hp') {
-    const id = target.dataset['id'];
-    const delta = Number(target.dataset['delta'] ?? 0);
-    const next = fighters.map((f) =>
-      f.id === id && f.hp !== null
-        ? { ...f, hp: Math.max(0, Math.min(f.maxHp ?? 999, f.hp + delta)) }
-        : f,
-    );
-    save(campaign, { started, state: { ...state, fighters: next } }, false);
+    const next = changeHp(state, target.dataset['id'] ?? '', Number(target.dataset['delta'] ?? 0));
+    save(campaign, { started, state: next }, false);
     return true;
   }
   if (act === 'fight-end') {
-    save(campaign, { started: false, state: fresh(campaign, encounter) }, false);
+    save(campaign, { started: false, state: freshFight(campaign, encounter) }, false);
     show(campaign.id, { kind: 'scene', place: encounter.location });
     return true;
   }
@@ -203,11 +163,11 @@ export function bindBoardDrag(campaign: Campaign, root: HTMLElement, redraw: () 
     const board = token?.closest<HTMLElement>('.board');
     const panel = token?.closest<HTMLElement>('.fight-panel');
     const encounter = campaign.encounters.find((e) => e.key === panel?.dataset['encounter']);
-    if (!token || !board || !encounter?.map) return;
+    if (!token || !board || !encounter) return;
     event.preventDefault();
     token.setPointerCapture(event.pointerId);
     token.classList.add('is-dragging');
-    const [w, hgt] = encounter.map.grid;
+    const [w, hgt] = gridOf(encounter);
     const box = board.getBoundingClientRect();
     const place = (e: PointerEvent) => {
       const x = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 0.999);
@@ -225,10 +185,8 @@ export function bindBoardDrag(campaign: Campaign, root: HTMLElement, redraw: () 
       token.removeEventListener('pointercancel', up);
       const p = place(e);
       const now = local(campaign, encounter);
-      const fighters = now.state.fighters.map((f) =>
-        f.id === token.dataset['token'] ? { ...f, x: p.cx, y: p.cy } : f,
-      );
-      save(campaign, { ...now, state: { ...now.state, fighters } }, false);
+      const moved = moveFighter(now.state, [w, hgt], token.dataset['token'] ?? '', p.cx, p.cy);
+      save(campaign, { ...now, state: moved }, false);
       redraw();
     };
     token.addEventListener('pointermove', move);

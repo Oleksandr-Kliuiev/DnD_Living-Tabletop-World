@@ -189,3 +189,28 @@
   font-size: max(6px, 2.2cqh);
   color: var(--muted-d);
 }
+
+/* A fight with no battle map: the battlefield drawn as markup on the book's own ground. */
+.board.is-plain {
+  background: radial-gradient(ellipse at 50% 40%, rgb(255 240 210 / 6%), transparent 70%), #16130f;
+}
+.board.is-plain .board-grid {
+  opacity: 0.7;
+}
+.board-mark {
+  position: absolute;
+  pointer-events: none;
+}
+.board-mark.is-difficult {
+  background: repeating-linear-gradient(45deg, rgb(214 190 140 / 28%) 0 3px, transparent 3px 9px);
+}
+.board-mark.is-cover::after {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  border: 2px solid rgb(214 190 140 / 70%);
+  border-radius: 3px 3px 45% 45%;
+}
+.board-mark.is-cover.is-half::after {
+  inset: 32%;
+}

@@ -1,3 +1,4 @@
+import { gridOf } from '../dm/fight-state.ts';
 import { anyone, placeName, type Campaign, type Hero } from '../data.ts';
 import { h, paragraphs, raw, type Html } from '../html.ts';
 import type { FightState, TvView } from '../link.ts';
@@ -16,8 +17,8 @@ function caption(title: string, sub: string): Html {
 
 export function fightBoard(campaign: Campaign, fight: FightState, interactive: boolean): Html {
   const encounter = campaign.encounters.find((e) => e.key === fight.encounter);
-  if (!encounter?.map) return raw('');
-  const [w, hgt] = encounter.map.grid;
+  if (!encounter) return raw('');
+  const [w, hgt] = gridOf(encounter);
   const tokens = fight.fighters.map((f, index) => {
     const left = ((f.x + 0.5) / w) * 100;
     const top = ((f.y + 0.5) / hgt) * 100;
@@ -33,8 +34,12 @@ export function fightBoard(campaign: Campaign, fight: FightState, interactive: b
       ${f.img ? h`<img src="${f.img}" alt="" draggable="false" />` : h`<span>${f.name.slice(0, 1)}</span>`}
     </button>`;
   });
-  return h`<div class="board" style="--gw:${w};--gh:${hgt};aspect-ratio:${w}/${hgt}">
-    <img class="board-map" src="${encounter.map.src}" alt="" draggable="false" />
+  // No battle map: the battlefield drawn as game markup — cells, difficult ground, cover.
+  const marks = encounter.map
+    ? raw('')
+    : h`${(encounter.battlefield.difficult ?? []).map((c) => h`<i class="board-mark is-difficult" style="left:${((c.x / w) * 100).toFixed(3)}%;top:${((c.y / hgt) * 100).toFixed(3)}%;width:${(100 / w).toFixed(3)}%;height:${(100 / hgt).toFixed(3)}%"></i>`)}${(encounter.battlefield.cover ?? []).map((c) => h`<i class="board-mark is-cover is-${c.level}" style="left:${((c.x / w) * 100).toFixed(3)}%;top:${((c.y / hgt) * 100).toFixed(3)}%;width:${(100 / w).toFixed(3)}%;height:${(100 / hgt).toFixed(3)}%"></i>`)}`;
+  return h`<div class="board ${encounter.map ? '' : 'is-plain'}" style="--gw:${w};--gh:${hgt};aspect-ratio:${w}/${hgt}">
+    ${encounter.map ? h`<img class="board-map" src="${encounter.map.src}" alt="" draggable="false" />` : marks}
     <div class="board-grid" style="background-size:${(100 / w).toFixed(4)}% ${(100 / hgt).toFixed(4)}%"></div>
     ${tokens}
   </div>`;
