@@ -1,7 +1,7 @@
 # Work Order — Offline Stage 1270: removing the online product
 
 Authority: the owner's «Делай слияние. Удаляй онлайн части. Приступай к этапу 1280. И сделай
-адаптивную веб-версию для всех экранов…» of 2026-11-29 and his answer "Remove everything" to the
+адаптивную веб-версию для всех экранов…» of 2026-11-29 and the owner's answer "Remove everything" to the
 question about the studio's scripts (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`, `removal`).
 Program `docs/OFFLINE_TABLE_PLAN.md` §6 and §10; ADR 0076 §2 (amended). Branch
 `claude/offline-1270-remove-online` from main `194ca2ae` (PRs 115–121 merged).

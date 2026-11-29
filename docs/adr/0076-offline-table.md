@@ -2,8 +2,8 @@
 
 - Status: **Accepted** 2026-11-29. The direction is the owner's (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`:
   «Цель проекта меняется. Убираем все элементы, которые относятся онлайн режиму. Оставляем только
-  оффлайн возможность игры.»); accepted with his answers to `docs/OFFLINE_TABLE_PLAN.md` §11, the
-  stages 1210–1260 and his word «Делай слияние. Удаляй онлайн части.» with the answer "Remove
+  оффлайн возможность игры.»); accepted with the owner's answers to `docs/OFFLINE_TABLE_PLAN.md` §11, the
+  stages 1210–1260 and the word «Делай слияние. Удаляй онлайн части.» with the answer "Remove
   everything" (the studio's scripts go with the server; Stage 1270). Points marked (S) are the
   session's and stay the owner's to overrule.
 - Supersedes: ADR 0044 (online play) and decision 1 of `docs/FULL_GAME_PLAN.md`

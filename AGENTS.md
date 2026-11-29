@@ -14,7 +14,7 @@ table, the player's card with dice (`docs/OFFLINE_TABLE_PLAN.md`, ADR 0076 accep
 1200–1260 done and merged; then (record `removal`): Stage 1270 removes the online product and the
 studio's scripts ("Remove everything"), Stage 1280 makes the native apps offline shells, and the
 table client becomes a responsive web version for every screen; each its own pull request.
-Deployment, hosting and switching off the VPS stay his. **Since Stage 1270 the product is
+Deployment, hosting and switching off the VPS stay the owner's. **Since Stage 1270 the product is
 `apps/table` alone**: no server, database, AI or deployment. Many older entries below and in
 `docs/` name code that is now only in git history (up to `194ca2ae`).
 

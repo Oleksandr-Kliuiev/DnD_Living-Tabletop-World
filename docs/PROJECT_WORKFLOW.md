@@ -32,7 +32,7 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   studio's scripts with it; the 53 books stay as data and keep turning into packs), Stage 1280 (the
   native apps as offline shells with the bundled client) and the responsive web version for every
   screen (phone, tablet, laptop, TV) as the fallback without the apps; each its own pull request.
-  Deployment, hosting the web version and switching off the VPS stay his.
+  Deployment, hosting the web version and switching off the VPS stay the owner's.
 - Status: Stage 1270 on `claude/offline-1270-remove-online` (`work-orders/OFFLINE_1270.md`,
   `reports/OFFLINE_1270_COMPLETION.md`).
 
