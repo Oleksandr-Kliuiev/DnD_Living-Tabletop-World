@@ -10,6 +10,7 @@ import './styles/board.css';
 import './styles/player.css';
 import './styles/picker.css';
 import './styles/dice.css';
+import './styles/throw.css';
 
 import { CAMPAIGN_IDS, dress, loadCampaign, loadShelf, type ShelfBook } from './data.ts';
 import { allowSound } from './dice-stage.ts';

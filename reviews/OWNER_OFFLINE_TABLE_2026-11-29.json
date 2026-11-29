@@ -24,5 +24,13 @@
   ],
   "pictures": "The demo uses the campaigns' own pictures and book materials already in the repository; no picture was generated and no provider was called.",
   "text": "No model wrote text for the demo: the books show the campaigns' own words; interface words are the session's.",
-  "questionsLeftForTheOwner": "docs/OFFLINE_TABLE_PLAN.md §11: the DM's main device, players' rolls on the TV, the workshop and AI, which books ship, the VPS and the online campaigns, the order of the stages, corrections to the demo."
+  "questionsLeftForTheOwner": "docs/OFFLINE_TABLE_PLAN.md §11: the DM's main device, players' rolls on the TV, the workshop and AI, which books ship, the VPS and the online campaigns, the order of the stages, corrections to the demo.",
+  "ownerWordsAlongTheWay": [
+    {
+      "when": "After Stage 1200's demo was published",
+      "said": "http://127.0.0.1:5173/player.html Мне нравится как модель Astra сделала бросок кубика. Сделай для экрана игрока такой же.",
+      "then": "Вот ссылка https://github.com/edlung/DnD_Living-Tabletop-World/commit/f285e9b59dc0005b72f883033bd9c30f660ebe36 … там есть демо новое",
+      "consequence": "The player's throw in the demo is Astra's from that commit (the veil, the caption, the painted dice tumbling across their stretch, the total and its sum, «Закрыть»), carried to every die of the card; the Lighthouse keeps Astra's lapis and emerald, the Crown of Others' Bones the same enamel in its own colours. The DM's and the TV's dice are unchanged."
+    }
+  ]
 }

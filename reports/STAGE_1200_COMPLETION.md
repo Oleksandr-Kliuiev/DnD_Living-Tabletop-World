@@ -99,3 +99,32 @@ open the player's card on a phone; answer the plan's §11 (the DM's device, play
 TV, the workshop and AI, which books ship, the VPS, the order of the stages, corrections to the
 demo); then open Stage 1210 or ask for changes. The page has no picture on its gallery card; one can
 be set from its Share menu.
+
+## Later the same day: the player's throw as Astra made it
+
+**On whose word.** «Мне нравится как модель Astra сделала бросок кубика. Сделай для экрана игрока
+такой же.», then the link to commit `f285e9b5` («там есть демо новое»).
+
+- **What changed.** The player's screen throws as Astra's Lighthouse sheet does (`apps/web/offline/rolls.js`
+  and `dice.css` in `f285e9b5`; the dice `docs/design/lighthouse-shelf/dice-3d/` of `f3c05a2e`):
+  the card under a veil, the hero and the roll at the top, each die tumbling across its own stretch
+  of table in an orthographic view with its painted faces, gilt edges and a ground shadow, the
+  total and its sum rising at the foot when every die is still, «Закрыть» or Esc. Carried into
+  `docs/design/offline-table/src/player/throw.ts`, `src/player/dice3d/` (faces, view, the 2D
+  fallback, the stage) and `src/styles/throw.css`, with Astra's two face pictures. The DM's and the
+  TV's dice are unchanged.
+- **Changed in carrying (S).** Every die of the card is thrown, not only Astra's d6 and d20: the d4
+  (numbers at the corners), d8, d10, d12 and the percentile pair land by the product's one label
+  swap (`apps/web/src/dice/engine/landing.ts`), since Astra's rotation by a symmetry fits only a
+  d6 and a d20. The Lighthouse keeps Astra's lapis and emerald; the Crown of Others' Bones tints
+  the same enamel marrow-red and smoked bone, as each book keeps its own style. A dark pool under
+  the total keeps it readable over a light card; the product's knocks play with each bounce.
+- **Checks.** The demo's type check and ESLint; a browser capture at 390×844 and 1440×900 of an
+  ability check, a spell's d4, an attack with advantage (two d20, the one not counted dimmed), a
+  d8 of damage and the free d100, d12, d10, d20 and d6 — each die at rest shows its value on top
+  (looked at in the screenshots; `screens/player-roll*.webp`), the sum is right, nothing logged an
+  error, «Закрыть» returns the card, no horizontal scroll; the walk of every screen run again.
+- **Published** as version 4 of the same page.
+- **To know before merging.** Astra's line (`f3c05a2e`, `f285e9b5`) is not in `main` and also
+  writes `docs/design/offline-table/README.md`; merging both lines will conflict on that file.
+  Which demo keeps that folder is the owner's choice.

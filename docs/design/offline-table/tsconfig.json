@@ -8,7 +8,8 @@
     "customConditions": ["@ltw/source"],
     "resolveJsonModule": true,
     "paths": {
-      "qrcode-generator": ["../../../apps/web/node_modules/qrcode-generator/qrcode.d.ts"]
+      "qrcode-generator": ["../../../apps/web/node_modules/qrcode-generator/qrcode.d.ts"],
+      "three": ["../../../apps/web/node_modules/@types/three/index.d.ts"]
     },
     "declaration": false,
     "declarationMap": false

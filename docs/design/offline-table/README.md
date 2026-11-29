@@ -40,17 +40,19 @@ QR codes point at the published page when the build runs with `DEMO_LINK=<its ad
 
 ## What it shows
 
-| Screen        | What is in it                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The start     | What the offline table is made of; two books on the shelf, each with its DM's book, its TV and its player's screen                                                                                                                                                                                                                                                                                                                     |
-| The DM's book | The whole campaign: title page, contents, every evening (opening, a spread per scene, ending), World, People, Heroes (with the QR code for a player's phone), Fights (the board with figures to drag, initiative, foes' hit points, turns), Clues and handouts, Reference. Bookmarks in the campaign's icons, the ribbon, links in the text (people, dice, difficulties), the dice tray, the TV's miniature with its menu. Two styles. |
-| The TV        | Cover, an evening's title card, a place, a portrait, a found thing, the world map with "you are here", a handout in handwriting, a fight with figures and the order, a call to roll; cross-fades and a slow drift; the DM's public dice over the dimmed picture                                                                                                                                                                        |
-| The player    | The hero's card in the campaign's style: portrait, armour class, hit points, initiative, abilities and saves, attacks with art, spells and slots, skills, things, "who you are"; every press rolls, the card dims and obsidian dice fall; free dice at the thumb; advantage and disadvantage                                                                                                                                           |
+| Screen        | What is in it                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The start     | What the offline table is made of; two books on the shelf, each with its DM's book, its TV and its player's screen                                                                                                                                                                                                                                                                                                                            |
+| The DM's book | The whole campaign: title page, contents, every evening (opening, a spread per scene, ending), World, People, Heroes (with the QR code for a player's phone), Fights (the board with figures to drag, initiative, foes' hit points, turns), Clues and handouts, Reference. Bookmarks in the campaign's icons, the ribbon, links in the text (people, dice, difficulties), the dice tray, the TV's miniature with its menu. Two styles.        |
+| The TV        | Cover, an evening's title card, a place, a portrait, a found thing, the world map with "you are here", a handout in handwriting, a fight with figures and the order, a call to roll; cross-fades and a slow drift; the DM's public dice over the dimmed picture                                                                                                                                                                               |
+| The player    | The hero's card in the campaign's style: portrait, armour class, hit points, initiative, abilities and saves, attacks with art, spells and slots, skills, things, "who you are"; every press rolls as Astra's Lighthouse sheet does (below): the card under a veil, who rolls and what at the top, each die tumbling across its own stretch, the total and its sum at the foot, «Закрыть»; free dice at the thumb; advantage and disadvantage |
 
 `screens/` holds the states at 1440×900 (the book, the TV at 1280×720) and 390×844 (the phone),
 taken from the published build: `start`, `dm-scene`, `dm-fight`, `dm-heroes`, `dm-lighthouse`,
 `dm-corner-preview`, `tv-title`, `tv-scene`, `tv-portrait`, `tv-map`, `tv-handout`, `tv-fight`,
-`tv-roll`, `player`, `player-roll`, `player-lighthouse`.
+`tv-roll`, `player`, `player-lighthouse`, `player-roll` (the Lighthouse's lapis d20),
+`player-roll-marrow` (the same throw in the Crown's enamel), `player-roll-wide` (advantage, two
+d20, the one not counted dimmed).
 
 ## Where its parts come from
 
@@ -60,8 +62,19 @@ taken from the published build: `start`, `dm-scene`, `dm-fight`, `dm-heroes`, `d
 - **Pictures**: the campaigns' runtime pictures, battle maps, world maps and miniatures, the book
   and table materials of `apps/web/public/`, and the UI kit's weapon, item and spell art, re-encoded
   by `tools/build_data.py`. Nothing was generated.
-- **Dice**: the product's engine `apps/web/src/dice/engine/engine.ts` (three.js and cannon-es) and
-  its synthesized knocks `apps/web/src/dice/audio.ts`, imported unchanged.
+- **Dice of the DM and the TV**: the product's engine `apps/web/src/dice/engine/engine.ts`
+  (three.js and cannon-es) and its synthesized knocks `apps/web/src/dice/audio.ts`, imported
+  unchanged.
+- **The player's throw**: Astra's, from the Lighthouse demo the owner pointed to on 2026-11-29
+  (commit `f285e9b5`, `apps/web/offline/rolls.js` and `dice.css`; its dice
+  `docs/design/lighthouse-shelf/dice-3d/` from `f3c05a2e`), carried into `src/player/throw.ts`,
+  `src/player/dice3d/` and `src/styles/throw.css`: the painted faces (`dice3d/art/`, Astra's two
+  face pictures), the orthographic view, the lights, the gilt edges, the ground shadow, the throw
+  from left to right, the veil, the caption, the total. Changed in carrying: every die of the card
+  (d4, d8, d10, d12 and the percentile pair as well as Astra's d6 and d20) by the product's one
+  label swap (`landing.ts`) instead of Astra's rotation by a symmetry, which only a d6 and a d20
+  allow; the Crown of Others' Bones tints the same enamel marrow-red and smoked bone (the
+  Lighthouse keeps lapis and emerald); a dark pool under the total; the knocks of the product.
 - **Fonts**: Alegreya and Cormorant Garamond (`campaigns/interface/fonts/`), Bad Script for handouts
   (the web client's `@fontsource/bad-script`), inlined into the stylesheet.
 

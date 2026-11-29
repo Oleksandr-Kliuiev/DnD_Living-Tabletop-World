@@ -21,9 +21,12 @@ export default defineConfig({
     __DEMO_LINK__: JSON.stringify(process.env['DEMO_LINK'] ?? ''),
   },
   resolve: {
-    alias: {
-      'qrcode-generator': web('node_modules/qrcode-generator/qrcode.js'),
-    },
+    alias: [
+      { find: 'qrcode-generator', replacement: web('node_modules/qrcode-generator/qrcode.js') },
+      // The player's dice (src/player/dice3d) import three.js, which only the web app installs; the
+      // same file the product's engine resolves, so the page holds one copy.
+      { find: /^three$/, replacement: web('node_modules/three/build/three.module.js') },
+    ],
   },
   server: { fs: { allow: [repository] } },
   build: {

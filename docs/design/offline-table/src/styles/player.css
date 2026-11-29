@@ -441,15 +441,6 @@ body[data-screen='player'] {
   background: var(--accent);
   color: #1b130d;
 }
-.player-roll {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-}
-.player-roll .dice-layer:not([hidden]) {
-  pointer-events: auto;
-}
 
 @media (max-width: 420px) {
   .vitals {

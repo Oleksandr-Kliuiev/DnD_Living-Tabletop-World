@@ -1,5 +1,5 @@
 import { dress, type Campaign, type Hero } from '../data.ts';
-import { DiceStage, setSound, soundOn } from '../dice-stage.ts';
+import { setSound, soundOn } from '../dice-stage.ts';
 import { h, icon, must, paragraphs, raw, store, type Html } from '../html.ts';
 import { parse, roll, type RollSpec, type Sides } from '../roll.ts';
 import {
@@ -13,6 +13,7 @@ import {
   weaponRoll,
 } from '../sheet.ts';
 import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '../words.ts';
+import { closeThrow, openThrow } from './throw.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
@@ -124,18 +125,9 @@ export function mountPlayer(host: HTMLElement, campaign: Campaign, hero: Hero): 
   const key = `hero:${campaign.id}:${hero.key}`;
   let kept = store.get<Kept>(key, { hp: hero.sheet.hitPoints.max, slots: [] });
   let mode: 'advantage' | 'disadvantage' | null = null;
-  host.innerHTML =
-    h`<div class="player">${cardMarkup(campaign, hero, kept)}<div class="player-roll"></div></div>`.text;
+  host.innerHTML = h`<div class="player">${cardMarkup(campaign, hero, kept)}</div>`.text;
   const root = must<HTMLElement>(host, '.player');
   dress(root, campaign);
-  const stage = new DiceStage(must<HTMLElement>(root, '.player-roll'), {
-    set: 'obsidian',
-    ornament: campaign.materials['ornament'] ?? null,
-    hold: 6000,
-    plate: 'center',
-    dim: 'deep',
-  });
-  stage.warm();
   const save = (next: Kept) => {
     kept = next;
     store.set(key, kept);
@@ -155,7 +147,13 @@ export function mountPlayer(host: HTMLElement, campaign: Campaign, hero: Hero): 
         target.dataset['label'] ?? 'Бросок',
       );
       const spec: RollSpec = target.dataset['d20'] ? { ...parsed, mode } : parsed;
-      void stage.show(roll(spec), `${hero.name} · ${spec.label}`);
+      const { title, kind } = caption(spec.label);
+      void openThrow(root, {
+        campaign: campaign.id,
+        who: kind ? `${hero.name} · ${kind}` : hero.name,
+        title,
+        result: roll(spec),
+      });
       mode = null;
       paintMode();
     } else if (what === 'mode') {
@@ -194,8 +192,18 @@ export function mountPlayer(host: HTMLElement, campaign: Campaign, hero: Hero): 
   });
   root.classList.toggle('is-down', kept.hp === 0);
   return () => {
-    stage.hide();
+    closeThrow();
   };
+}
+
+/** What the throw's caption says: «Сила» large and «проверка» small, as Astra's sheet does. */
+function caption(label: string): { title: string; kind: string } {
+  if (/^к\d+$/.test(label)) return { title: 'Бросок кубиков', kind: '' };
+  const [first, second] = label.split(': ');
+  if (!second || !first) return { title: label, kind: '' };
+  return first === 'Проверка' || first === 'Спасбросок'
+    ? { title: second, kind: first.toLowerCase() }
+    : { title: first, kind: second };
 }
 
 export function mountPicker(host: HTMLElement, campaign: Campaign): () => void {
