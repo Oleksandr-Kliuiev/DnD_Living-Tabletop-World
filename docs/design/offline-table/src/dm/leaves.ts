@@ -59,7 +59,7 @@ export const BOOKMARKS: readonly Bookmark[] = [
     id: 'start',
     label: 'Начало',
     material: 'part-table',
-    test: (l) => l.kind === 'title' || l.kind === 'contents',
+    test: (l) => l.kind === 'title',
   },
   {
     id: 'story',

@@ -2,57 +2,17 @@
 .dm {
   height: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   background:
     radial-gradient(ellipse 70% 55% at 50% 42%, rgb(255 210 150 / 10%), transparent 72%),
     linear-gradient(rgb(0 0 0 / 72%), rgb(0 0 0 / 82%)),
     var(--leather) center / 260px,
     var(--table);
 }
-.dm-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-block: 8px;
-  padding-left: max(14px, env(safe-area-inset-left, 0px));
-  padding-right: max(14px, env(safe-area-inset-right, 0px));
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, black);
-  background: linear-gradient(180deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 30%));
-}
-.dm-where {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-}
-.dm-campaign {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--accent-bright);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.dm-running {
-  font-size: 0.8rem;
-  color: var(--muted-d);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.dm-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.face-switch {
-  display: none;
-}
-
 .desk {
   min-height: 0;
-  padding: 12px max(14px, env(safe-area-inset-right, 0px)) 10px
-    max(14px, env(safe-area-inset-left, 0px));
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px))
+    max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
 }
 .book {
   position: relative;
@@ -66,7 +26,8 @@
   height: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 9px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 9px 9px 0;
   border-radius: 8px;
   background:
     linear-gradient(180deg, rgb(255 255 255 / 6%), rgb(0 0 0 / 25%)),
@@ -82,7 +43,7 @@
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   background:
     var(--paper) center / 420px,
     var(--paper-c);
@@ -115,15 +76,21 @@
 .page.right::after {
   right: 1px;
 }
+/* Fixed rows: on a phone the right page has no running head, and its body must not take row 1. */
+.running {
+  grid-row: 1;
+}
 .page-body {
+  grid-row: 2;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 30px clamp(22px, 3.2vw, 48px) 14px;
+  padding: 16px clamp(22px, 3.2vw, 48px) 14px;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent;
 }
 .folio {
+  grid-row: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -187,6 +154,26 @@
   filter: drop-shadow(0 4px 4px rgb(0 0 0 / 45%));
   pointer-events: none;
 }
+/* The ribbon's end over the top edge while another page is open: press it to go back there. */
+.ribbon-tail {
+  position: absolute;
+  top: -8px;
+  left: calc(50% + 12px);
+  width: 30px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  /* The picture's strip is an eighth of its width: drawn wider, its copper tip at the bottom. */
+  background: var(--ribbon) bottom center / 150px auto no-repeat;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 50%));
+  cursor: pointer;
+  z-index: 4;
+  transition: height 0.18s;
+}
+.ribbon-tail:hover,
+.ribbon-tail:focus-visible {
+  height: 72px;
+}
 
 /* Bookmarks: tabs on the book's fore-edge, drawn in the campaign's own icons. */
 .bookmarks {
@@ -215,7 +202,8 @@
     transform 0.18s,
     background 0.18s;
 }
-.bookmark img {
+.bookmark img,
+.bookmark.is-contents svg {
   width: 34px;
   height: 34px;
   object-fit: contain;
@@ -259,7 +247,7 @@
 .toasts {
   position: fixed;
   left: 50%;
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  top: max(18px, calc(env(safe-area-inset-top, 0px) + 10px));
   transform: translateX(-50%);
   display: grid;
   gap: 8px;
@@ -292,8 +280,8 @@
 /* What the table sees, in the corner, while no TV window answers. */
 .pip {
   position: fixed;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  right: max(86px, calc(env(safe-area-inset-right, 0px) + 70px));
+  top: max(24px, calc(env(safe-area-inset-top, 0px) + 14px));
   width: min(520px, 42vw);
   aspect-ratio: 16 / 10;
   display: grid;
@@ -347,26 +335,32 @@
 
 /* One page at a time on a narrow screen: read, or turn to the table. */
 @media (max-width: 900px) {
-  .dm-head {
-    flex-wrap: wrap;
-  }
-  .dm-tools {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .dm-tools .tool span {
+  .dm-campaign,
+  .dm-running:not(.is-narrow) {
     display: none;
+  }
+  .page.right .running {
+    display: none;
+  }
+  .dm-running.is-narrow {
+    display: block;
+  }
+  .running {
+    padding: 8px 16px 0;
   }
   .face-switch {
     display: inline-flex;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--rule);
     border-radius: 999px;
     overflow: hidden;
+    font-family: var(--font-body);
   }
   .face-switch button {
+    min-height: 32px;
     border: 0;
-    padding: 0.45em 0.9em;
+    padding: 0 0.9em;
     background: transparent;
+    color: var(--ink-soft);
     font-size: 0.85rem;
   }
   .dm[data-face='left'] .face-switch [data-face='left'],
@@ -375,15 +369,16 @@
     color: #1b130d;
   }
   .desk {
-    padding: 6px 8px;
+    padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px))
+      max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
   }
   .book {
     padding-right: 0;
-    padding-bottom: 58px;
+    padding-bottom: 54px;
   }
   .spread {
     grid-template-columns: 1fr;
-    padding: 5px;
+    padding: 5px 5px 0;
   }
   .dm[data-face='left'] .page.right,
   .dm[data-face='right'] .page.left {
@@ -394,12 +389,19 @@
     border-radius: 4px;
   }
   .page-body {
-    padding: 20px 18px 10px;
+    padding: 12px 18px 10px;
+  }
+  .folio {
+    padding: 2px 10px 6px;
   }
   .ribbon-mark {
     left: auto;
     right: 18px;
     height: 90px;
+  }
+  .ribbon-tail {
+    left: auto;
+    right: 18px;
   }
   .bookmarks {
     top: auto;
@@ -419,7 +421,8 @@
     border-radius: 0 0 8px 8px;
     transform: none;
   }
-  .bookmark img {
+  .bookmark img,
+  .bookmark.is-contents svg {
     width: 26px;
     height: 26px;
   }
@@ -431,6 +434,18 @@
     transform: none;
   }
   .pip {
+    right: max(16px, env(safe-area-inset-right, 0px));
     width: min(360px, calc(100vw - 32px));
+  }
+}
+/* Nine tabs do not fit a phone's width with their words: the icons stay, the names are their labels. */
+@media (max-width: 480px) {
+  .bookmark {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 6px 2px;
+  }
+  .bookmark span {
+    display: none;
   }
 }

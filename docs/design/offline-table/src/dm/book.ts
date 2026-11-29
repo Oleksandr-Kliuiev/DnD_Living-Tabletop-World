@@ -25,34 +25,38 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   let index = Math.min(store.get(`page:${campaign.id}`, 0), last);
   let ribbon = store.get<number | null>(`ribbon:${campaign.id}`, null);
 
+  const faceSwitch = h`<span class="face-switch" role="group" aria-label="Страница"><button type="button" data-act="face" data-face="left">Читать</button><button type="button" data-act="face" data-face="right">Стол</button></span>`;
+  // Everything the DM works with sits in the book: the running heads on the pages, the contents
+  // among the bookmarks, the ribbon to go back to, the dice, the sound and the TV in the binding's
+  // lower margin.
   host.innerHTML = h`<div class="dm" data-face="left">
-    <header class="dm-head">
-      <a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}</a>
-      <div class="dm-where"><span class="dm-campaign">${campaign.title}</span><span class="dm-running"></span></div>
-      <div class="dm-tools">
-        <button type="button" class="tool" data-act="contents">${icon('list')}<span>Оглавление</span></button>
-        <button type="button" class="tool" data-act="to-ribbon" hidden>${icon('ribbon')}<span>К ленте</span></button>
-        <button type="button" class="tool icon-only" data-act="sound" aria-pressed="true" aria-label="Звук кубиков">${icon('sound')}</button>
-        <div class="face-switch" role="group" aria-label="Страница"><button type="button" data-act="face" data-face="left">Читать</button><button type="button" data-act="face" data-face="right">Стол</button></div>
-        ${raw(monitorMarkup())}
-      </div>
-    </header>
     <main class="desk">
       <div class="book">
         <div class="spread">
-          <section class="page left"><div class="page-body"></div><footer class="folio"><button type="button" class="turn" data-act="prev" aria-label="Назад">${icon('left')}</button><span class="folio-n"></span></footer></section>
-          <section class="page right"><div class="page-body"></div><div class="card-layer" hidden></div><footer class="folio"><span class="folio-n"></span><button type="button" class="turn" data-act="next" aria-label="Дальше">${icon('right')}</button></footer></section>
+          <section class="page left">
+            <header class="running"><a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}<span>Полка</span></a><span class="dm-campaign">${campaign.title}</span><span class="dm-running is-narrow"></span></header>
+            <div class="page-body"></div>
+            <footer class="folio"><button type="button" class="turn" data-act="prev" aria-label="Назад">${icon('left')}</button>${faceSwitch}<span class="folio-n"></span></footer>
+          </section>
+          <section class="page right">
+            <header class="running"><span class="dm-running"></span></header>
+            <div class="page-body"></div><div class="card-layer" hidden></div>
+            <footer class="folio"><span class="folio-n"></span>${faceSwitch}<button type="button" class="turn" data-act="next" aria-label="Дальше">${icon('right')}</button></footer>
+          </section>
           <span class="ribbon-mark" hidden></span>
+          <button type="button" class="ribbon-tail" data-act="to-ribbon" hidden title="К ленте" aria-label="К ленте: страница, где остановились"></button>
+          ${raw(trayMarkup(h`<button type="button" class="tray-sound" data-act="sound" aria-pressed="true" aria-label="Звук кубиков">${icon('sound')}</button>${raw(monitorMarkup())}`.text))}
         </div>
-        <nav class="bookmarks" aria-label="Закладки">${BOOKMARKS.map(
-          (
-            b,
-          ) => h`<button type="button" class="bookmark" data-act="part" data-part="${b.id}" title="${b.label}">
+        <nav class="bookmarks" aria-label="Закладки">
+          <button type="button" class="bookmark is-contents" data-act="contents" title="Оглавление" aria-label="Оглавление">${icon('list')}<span>Оглавление</span></button>
+          ${BOOKMARKS.map(
+            (
+              b,
+            ) => h`<button type="button" class="bookmark" data-act="part" data-part="${b.id}" title="${b.label}" aria-label="${b.label}">
             ${campaign.materials[b.material] ? h`<img src="${campaign.materials[b.material] ?? ''}" alt="" />` : ''}<span>${b.label}</span></button>`,
-        )}</nav>
+          )}</nav>
       </div>
     </main>
-    ${raw(trayMarkup())}
     <div class="toasts" aria-live="polite"></div>
     <div class="pip" hidden><div class="pip-tv"></div><div class="pip-bar"><span>Так видит стол</span>
       <button type="button" data-act="tv-here">${icon('full')}<span>Развернуть</span></button><button type="button" data-act="pip-close" aria-label="Скрыть">${icon('close')}</button></div></div>
@@ -165,7 +169,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     leftBody.scrollTop = 0;
     rightBody.scrollTop = 0;
     cardLayer.hidden = true;
-    must<HTMLElement>(dm, '.dm-running').textContent = view.head;
+    for (const head of dm.querySelectorAll<HTMLElement>('.dm-running'))
+      head.textContent = view.head;
     const [leftN, rightN] = dm.querySelectorAll<HTMLElement>('.folio-n');
     if (leftN) leftN.textContent = String(index * 2 + 1);
     if (rightN) rightN.textContent = String(index * 2 + 2);
@@ -173,7 +178,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     must<HTMLElement>(dm, '[data-act="next"]').toggleAttribute('disabled', index === last);
     for (const mark of dm.querySelectorAll<HTMLElement>('.bookmark')) {
       const part = BOOKMARKS.find((b) => b.id === mark.dataset['part']);
-      mark.classList.toggle('is-open', part?.test(leaf) ?? false);
+      const open = mark.dataset['act'] === 'contents' ? leaf.kind === 'contents' : part?.test(leaf);
+      mark.classList.toggle('is-open', open ?? false);
     }
     must<HTMLElement>(dm, '.ribbon-mark').hidden = ribbon !== index;
     must<HTMLElement>(dm, '[data-act="to-ribbon"]').hidden = ribbon === null || ribbon === index;

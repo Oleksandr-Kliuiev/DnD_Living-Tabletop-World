@@ -1,6 +1,6 @@
 import type { Campaign } from '../data.ts';
 import type { DiceStage } from '../dice-stage.ts';
-import { h, icon, must } from '../html.ts';
+import { h, icon, must, raw } from '../html.ts';
 import { rollOnTable } from '../link.ts';
 import { formulaOf, parse, roll, type RollResult, type RollSpec, type Sides } from '../roll.ts';
 import { signed } from '../words.ts';
@@ -12,7 +12,8 @@ import { signed } from '../words.ts';
  */
 const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
 
-export function trayMarkup(): string {
+/** The dice tray; `aside` (the sound and the TV's miniature) closes its row on the right. */
+export function trayMarkup(aside = ''): string {
   return h`<footer class="tray" aria-label="Кубики мастера">
     <div class="tray-dice" role="group" aria-label="Кубики">${SIDES.map(
       (s) =>
@@ -32,6 +33,7 @@ export function trayMarkup(): string {
     </div>
     <button type="button" class="tray-log-toggle" data-log aria-expanded="false" aria-label="Последние броски">${icon('list')}</button>
     <div class="tray-log" hidden><h4>Последние броски</h4><ol></ol></div>
+    <div class="tray-side">${raw(aside)}</div>
   </footer>`.text;
 }
 

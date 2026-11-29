@@ -139,3 +139,16 @@ be set from its Share menu.
   second in a throw, no 0.6 s freeze on the first one.
 - **Published** as a new private page, https://claude.ai/artifact/Uw9UDiSFZbdgq87J8vb1Hg (the QR
   codes point at it): the earlier page could not be read or updated from this account.
+
+## Later the same day: the header and the tray become the book's
+
+**On whose word.** «Header и Footer занимает много места. Сделай их элементами книги.»
+
+- **What changed.** No bar above or below the book: the campaign's title and where the story is
+  are the pages' running heads (with «‹ Полка»); the contents is the first bookmark; «К ленте» is
+  the ribbon's copper end over the top edge; the dice tray, the sound and the TV's miniature sit in
+  a felt tray in the binding's lower margin; «Читать / Стол» on a narrow screen is in the folio. The
+  TV's menu now closes on a press outside it or Esc (it stayed open over the page before).
+- **Measured.** Text area of the left page: 642 → 711 px at 1440×900, 430 → 539 px at 766×799.
+  Contents, ribbon, sound, TV menu, page switch, a roll and the roll log checked at 1440, 766 and
+  390; no horizontal scroll, no console errors; the fight and the player's card unchanged.

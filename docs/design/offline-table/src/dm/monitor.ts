@@ -71,6 +71,7 @@ export function bindMonitor(
   status();
   const timer = window.setInterval(status, 2000);
 
+  const box = opener.closest<HTMLElement>('.monitor') ?? root;
   const close = () => {
     menu.hidden = true;
     opener.setAttribute('aria-expanded', 'false');
@@ -78,7 +79,8 @@ export function bindMonitor(
   const onClick = (event: MouseEvent) => {
     const button = (event.target as Element).closest<HTMLElement>('[data-monitor]');
     if (!button) {
-      if (!menu.hidden && !root.contains(event.target as Node)) close();
+      // A press anywhere but the miniature and its menu closes the menu.
+      if (!menu.hidden && !box.contains(event.target as Node)) close();
       return;
     }
     const what = button.dataset['monitor'];
@@ -115,6 +117,13 @@ export function bindMonitor(
     }
   };
   document.addEventListener('click', onClick);
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      close();
+      opener.focus();
+    }
+  };
+  document.addEventListener('keydown', onKey);
   const offState = onState((state) => {
     paint(state);
   });
@@ -131,6 +140,7 @@ export function bindMonitor(
     window.clearInterval(timer);
     window.clearTimeout(rollTimer);
     document.removeEventListener('click', onClick);
+    document.removeEventListener('keydown', onKey);
     offState();
     offBeat();
     offRoll();

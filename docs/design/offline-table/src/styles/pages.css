@@ -434,3 +434,63 @@
 .guide {
   margin-bottom: 0.7em;
 }
+
+/* Running heads: the book's title on the left page, where the story is on the right. */
+.running {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px clamp(22px, 3.2vw, 48px) 0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.page.right .running {
+  justify-content: flex-end;
+}
+.running .dm-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  width: auto;
+  height: auto;
+  min-height: 28px;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.running .dm-home svg {
+  width: 14px;
+  height: 14px;
+}
+.running .dm-home:hover {
+  color: var(--ink);
+}
+.dm-campaign,
+.dm-running {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-campaign {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+}
+.dm-running {
+  font-style: italic;
+}
+/* On a wide screen both pages show: the narrow running head and the page switch stay hidden. */
+@media (min-width: 901px) {
+  .dm-running.is-narrow,
+  .face-switch {
+    display: none;
+  }
+}
