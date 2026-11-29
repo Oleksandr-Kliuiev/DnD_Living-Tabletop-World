@@ -1,0 +1,18 @@
+{
+  "//": "Type-checks the demo on its own (tsc -p docs/design/offline-table); not part of the product's program.",
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": [],
+    "customConditions": ["@ltw/source"],
+    "resolveJsonModule": true,
+    "paths": {
+      "qrcode-generator": ["../../../apps/web/node_modules/qrcode-generator/qrcode.d.ts"],
+      "three": ["../../../apps/web/node_modules/@types/three/index.d.ts"]
+    },
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts"]
+}

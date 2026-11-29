@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-29",
+  "source": "The owner's words typed in one working session on 2026-11-29 (a cloud session). This record is written by the same session: it saw every word below typed.",
+  "firstVersion": {
+    "words": "Цель проекта меняется. Убираем все элементы, которые относятся онлайн режиму. Оставляем только оффлайн возможность игры. Из чего будет проект состоять: 1. Книга мастера. В книге будет содержаться вся кампания со всем сценарием, описаниями, диалогами, подсказками как действовать мастеру. (Тебе нужно продумать как будет устроена книга). Интерфейс построен на книге. 1. Подключение к телевизору - возможность мастеру выводить изображение сцены, карты мира, портрет NPC или другого важного события.",
+    "note": "The owner interrupted this message and sent it again in full; the second version below is the brief."
+  },
+  "theBrief": "Цель проекта меняется. Убираем все элементы, которые относятся онлайн режиму. Оставляем только оффлайн возможность игры. Из чего будет проект состоять:\n\n1. Книга мастера. В книге будет содержаться вся кампания со всем сценарием, описаниями, диалогами, подсказками как действовать мастеру. (Тебе нужно продумать как будет устроена книга). Интерфейс построен на книге.\n2. Подключение к телевизору - возможность мастеру выводить изображение сцены, карты мира, бой, портрет NPC или другого важного события на телевизор в полном экране для атмосферы, в то время как он читает со своей книги.\n3. Броски кубиков - для мастера и для все на экран телевизора. Броски для всех  - 3D кубики катятся по приглушенному изображению экрана телевизора.\n4. Экран игрока - Красивая тематическая, согласно кампании карточка персонажа и броски 3D кубиков с приглушенным освещением заднего фона.\n\n\nСделай демо для мастера и игрока.",
+  "readAsTheSessionUnderstoodIt": {
+    "direction": "The product becomes play at one table in one room with no online part: no server, accounts, live session, chat, voice, AI at the table or deployment.",
+    "parts": [
+      "The DM's book: the whole campaign as a book, its design the session's to propose; the interface is the book.",
+      "The TV: the DM shows a scene, the world map, a fight, an NPC's portrait or another moment full screen while reading from the book.",
+      "Dice: for the DM, and for everyone on the TV, where 3D dice roll over the dimmed TV picture.",
+      "The player's screen: a beautiful character card in the campaign's style and 3D dice over a dimmed background."
+    ],
+    "ask": "A demo for the DM and for the player."
+  },
+  "authorizedStages": [1200],
+  "stage1200": "Documents (docs/OFFLINE_TABLE_PLAN.md, ADR 0076 proposed, work-orders/STAGE_1200.md) and the demo for the DM and the player (docs/design/offline-table/), ending with a hard stop for the owner's look and his answers to the plan's questions.",
+  "notAuthorized": [
+    "Removing anything of the online product (the plan's Stage 1270) or any stage after 1200: they wait for the owner's acceptance of the demo and his word.",
+    "Switching off the VPS or its accounts, merging, deploying: the owner's acts."
+  ],
+  "pictures": "The demo uses the campaigns' own pictures and book materials already in the repository; no picture was generated and no provider was called.",
+  "text": "No model wrote text for the demo: the books show the campaigns' own words; interface words are the session's.",
+  "questionsLeftForTheOwner": "docs/OFFLINE_TABLE_PLAN.md §11: the DM's main device, players' rolls on the TV, the workshop and AI, which books ship, the VPS and the online campaigns, the order of the stages, corrections to the demo.",
+  "ownerWordsAlongTheWay": [
+    {
+      "when": "After Stage 1200's demo was published",
+      "said": "http://127.0.0.1:5173/player.html Мне нравится как модель Astra сделала бросок кубика. Сделай для экрана игрока такой же.",
+      "then": "Вот ссылка https://github.com/edlung/DnD_Living-Tabletop-World/commit/f285e9b59dc0005b72f883033bd9c30f660ebe36 … там есть демо новое",
+      "consequence": "The player's throw in the demo is Astra's from that commit (the veil, the caption, the painted dice tumbling across their stretch, the total and its sum, «Закрыть»), carried to every die of the card; the Lighthouse keeps Astra's lapis and emerald, the Crown of Others' Bones the same enamel in its own colours. The DM's and the TV's dice are unchanged."
+    }
+  ]
+}

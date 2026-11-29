@@ -1,0 +1,346 @@
+import { dress, type Campaign } from '../data.ts';
+import { DiceStage } from '../dice-stage.ts';
+import { setSound, soundOn } from '../sound.ts';
+import { h, icon, must, raw, store } from '../html.ts';
+import { current, onRoll, show, tvAnswers, type TvView } from '../link.ts';
+import { mountTv, type TvHandle } from '../tv/screen.ts';
+import { ABILITY, SKILLS } from '../words.ts';
+import { heroesSpread, peopleSpread, worldSpread } from './atlas.ts';
+import { personCard } from './cards.ts';
+import { bindBoardDrag, fightAction, fightPanel, fightSpread, startFight } from './fight.ts';
+import { BOOKMARKS, chapterOfLeaf, leavesOf, type Leaf, type SpreadView } from './leaves.ts';
+import { bindMonitor, monitorMarkup } from './monitor.ts';
+import { cluesSpread, referenceSpread } from './notes.ts';
+import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
+import { Tray, trayMarkup } from './tray.ts';
+
+/**
+ * The DM's book (docs/OFFLINE_TABLE_PLAN.md §2): an open book on the table, bound in the campaign's
+ * materials, turned by spreads; bookmarks on its edge, the ribbon where the evening stopped, the
+ * dice tray at its foot and the TV in its corner.
+ */
+export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
+  const leaves = leavesOf(campaign);
+  const last = leaves.length - 1;
+  let index = Math.min(store.get(`page:${campaign.id}`, 0), last);
+  let ribbon = store.get<number | null>(`ribbon:${campaign.id}`, null);
+
+  const faceSwitch = h`<span class="face-switch" role="group" aria-label="Страница"><button type="button" data-act="face" data-face="left">Читать</button><button type="button" data-act="face" data-face="right">Стол</button></span>`;
+  // Everything the DM works with sits in the book: the running heads on the pages, the contents
+  // among the bookmarks, the ribbon to go back to, the dice, the sound and the TV in the binding's
+  // lower margin.
+  host.innerHTML = h`<div class="dm" data-face="left">
+    <main class="desk">
+      <div class="book">
+        <div class="spread">
+          <section class="page left">
+            <header class="running"><a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}<span>Полка</span></a><span class="dm-campaign">${campaign.title}</span><span class="dm-running is-narrow"></span></header>
+            <div class="page-body"></div>
+            <footer class="folio"><button type="button" class="turn" data-act="prev" aria-label="Назад">${icon('left')}</button>${faceSwitch}<span class="folio-n"></span></footer>
+          </section>
+          <section class="page right">
+            <header class="running"><span class="dm-running"></span></header>
+            <div class="page-body"></div><div class="card-layer" hidden></div>
+            <footer class="folio"><span class="folio-n"></span>${faceSwitch}<button type="button" class="turn" data-act="next" aria-label="Дальше">${icon('right')}</button></footer>
+          </section>
+          <span class="ribbon-mark" hidden></span>
+          <button type="button" class="ribbon-tail" data-act="to-ribbon" hidden title="К ленте" aria-label="К ленте: страница, где остановились"></button>
+          ${raw(trayMarkup(campaign.id, h`<button type="button" class="tray-sound" data-act="sound" aria-pressed="true" aria-label="Звук кубиков">${icon('sound')}</button>${raw(monitorMarkup())}`.text))}
+        </div>
+        <nav class="bookmarks" aria-label="Закладки">
+          <button type="button" class="bookmark is-contents" data-act="contents" title="Оглавление" aria-label="Оглавление">${icon('list')}<span>Оглавление</span></button>
+          ${BOOKMARKS.map(
+            (
+              b,
+            ) => h`<button type="button" class="bookmark" data-act="part" data-part="${b.id}" title="${b.label}" aria-label="${b.label}">
+            ${campaign.materials[b.material] ? h`<img src="${campaign.materials[b.material] ?? ''}" alt="" />` : ''}<span>${b.label}</span></button>`,
+          )}</nav>
+      </div>
+    </main>
+    <div class="toasts" aria-live="polite"></div>
+    <div class="pip" hidden><div class="pip-tv"></div><div class="pip-bar"><span>Так видит стол</span>
+      <button type="button" data-act="tv-here">${icon('full')}<span>Развернуть</span></button><button type="button" data-act="pip-close" aria-label="Скрыть">${icon('close')}</button></div></div>
+    <div class="tv-here" hidden></div>
+  </div>`.text;
+
+  const dm = must<HTMLElement>(host, '.dm');
+  dress(dm, campaign);
+  const leftBody = must<HTMLElement>(dm, '.page.left .page-body');
+  const rightBody = must<HTMLElement>(dm, '.page.right .page-body');
+  const cardLayer = must<HTMLElement>(dm, '.card-layer');
+  const toasts = must<HTMLElement>(dm, '.toasts');
+  const pip = must<HTMLElement>(dm, '.pip');
+  const tvHere = must<HTMLElement>(dm, '.tv-here');
+  const privateDice = new DiceStage(dm, { campaign: () => campaign.id, who: 'Только вам' });
+  const tray = new Tray(must<HTMLElement>(dm, '.tray'), campaign, privateDice);
+  const cleanups: (() => void)[] = [];
+
+  const toast = (text: string, action?: { label: string; run: () => void }) => {
+    const item = document.createElement('div');
+    item.className = 'toast';
+    item.innerHTML =
+      h`<span>${text}</span>${action ? h`<button type="button">${action.label}</button>` : ''}`.text;
+    item.querySelector('button')?.addEventListener('click', () => {
+      action?.run();
+      item.remove();
+    });
+    toasts.append(item);
+    window.setTimeout(() => item.remove(), 6000);
+  };
+
+  // The TV in this tab, and the corner preview while no TV window answers.
+  let here: TvHandle | null = null;
+  let corner: TvHandle | null = null;
+  let pipTimer = 0;
+  const openHere = () => {
+    pip.hidden = true;
+    tvHere.hidden = false;
+    here ??= mountTv(tvHere, campaign.id, { embedded: true, onClose: closeHere });
+  };
+  const closeHere = () => {
+    here?.destroy();
+    here = null;
+    tvHere.hidden = true;
+  };
+  const preview = (ms: number) => {
+    if (tvAnswers() || here) return null;
+    pip.hidden = false;
+    corner ??= mountTv(must<HTMLElement>(pip, '.pip-tv'), campaign.id, {
+      embedded: true,
+      listenRolls: false,
+    });
+    window.clearTimeout(pipTimer);
+    pipTimer = window.setTimeout(() => {
+      pip.hidden = true;
+    }, ms);
+    return corner;
+  };
+  cleanups.push(
+    onRoll((roll) => {
+      preview(9000)?.roll(roll.result);
+    }),
+    bindMonitor(dm, campaign, { here: () => placeHere(), openHere, toast }),
+  );
+
+  const leafAt = (i: number): Leaf => leaves[i] ?? { kind: 'title' };
+  const placeHere = (): string | null => {
+    const n = chapterOfLeaf(leafAt(index));
+    const chapter = campaign.chapters.find((c) => c.number === n);
+    const leaf = leafAt(index);
+    return leaf.kind === 'scene'
+      ? (chapter?.pages[leaf.page]?.place ?? null)
+      : (chapter?.place ?? null);
+  };
+
+  const spreadOf = (leaf: Leaf): SpreadView => {
+    switch (leaf.kind) {
+      case 'title':
+        return titleSpread(campaign, leaves);
+      case 'contents':
+        return contentsSpread(campaign, leaves);
+      case 'chapter':
+        return chapterSpread(campaign, leaf.chapter, leaves);
+      case 'scene':
+        return sceneSpread(campaign, leaf.chapter, leaf.page);
+      case 'ending':
+        return endingSpread(campaign, leaf.chapter, leaves);
+      case 'world':
+        return worldSpread(campaign, placeHere());
+      case 'people':
+        return peopleSpread(campaign, leaf.index);
+      case 'heroes':
+        return heroesSpread(campaign, leaf.index);
+      case 'fight':
+        return fightSpread(campaign, leaf.encounter);
+      case 'clues':
+        return cluesSpread(campaign);
+      case 'reference':
+        return referenceSpread(campaign);
+    }
+  };
+
+  const go = (next: number, turn: 'forward' | 'back' | 'jump' = 'jump') => {
+    index = Math.max(0, Math.min(last, next));
+    store.set(`page:${campaign.id}`, index);
+    const leaf = leafAt(index);
+    const view = spreadOf(leaf);
+    leftBody.innerHTML = view.left.text;
+    rightBody.innerHTML = view.right.text;
+    leftBody.scrollTop = 0;
+    rightBody.scrollTop = 0;
+    cardLayer.hidden = true;
+    for (const head of dm.querySelectorAll<HTMLElement>('.dm-running'))
+      head.textContent = view.head;
+    const [leftN, rightN] = dm.querySelectorAll<HTMLElement>('.folio-n');
+    if (leftN) leftN.textContent = String(index * 2 + 1);
+    if (rightN) rightN.textContent = String(index * 2 + 2);
+    must<HTMLElement>(dm, '[data-act="prev"]').toggleAttribute('disabled', index === 0);
+    must<HTMLElement>(dm, '[data-act="next"]').toggleAttribute('disabled', index === last);
+    for (const mark of dm.querySelectorAll<HTMLElement>('.bookmark')) {
+      const part = BOOKMARKS.find((b) => b.id === mark.dataset['part']);
+      const open = mark.dataset['act'] === 'contents' ? leaf.kind === 'contents' : part?.test(leaf);
+      mark.classList.toggle('is-open', open ?? false);
+    }
+    must<HTMLElement>(dm, '.ribbon-mark').hidden = ribbon !== index;
+    must<HTMLElement>(dm, '[data-act="to-ribbon"]').hidden = ribbon === null || ribbon === index;
+    const spread = must<HTMLElement>(dm, '.spread');
+    spread.classList.remove('turn-forward', 'turn-back', 'turn-jump');
+    void spread.offsetWidth;
+    spread.classList.add(`turn-${turn}`);
+  };
+
+  const redrawFight = () => {
+    const panel = dm.querySelector<HTMLElement>('.fight-panel');
+    const key = panel?.dataset['encounter'];
+    if (panel && key) panel.innerHTML = fightPanel(campaign, key).text;
+  };
+  bindBoardDrag(campaign, dm, redrawFight);
+
+  const cast = (view: TvView, button: HTMLElement | null) => {
+    show(campaign.id, view);
+    button?.classList.add('is-sent');
+    window.setTimeout(() => button?.classList.remove('is-sent'), 1200);
+    preview(4500);
+  };
+
+  const onClick = (event: MouseEvent) => {
+    const target = (event.target as Element).closest<HTMLElement>('[data-act]');
+    if (!target || !dm.contains(target)) return;
+    const act = target.dataset['act'] ?? '';
+    const panelKey = target.closest<HTMLElement>('.fight-panel')?.dataset['encounter'] ?? null;
+    if (act.startsWith('fight-') && fightAction(campaign, target, panelKey)) {
+      redrawFight();
+      return;
+    }
+    switch (act) {
+      case 'go':
+        go(Number(target.dataset['to'] ?? 0));
+        break;
+      case 'prev':
+        go(index - 1, 'back');
+        break;
+      case 'next':
+        go(index + 1, 'forward');
+        break;
+      case 'contents':
+        go(1);
+        break;
+      case 'part': {
+        const part = BOOKMARKS.find((b) => b.id === target.dataset['part']);
+        if (!part) break;
+        if (part.id === 'story') {
+          const chapter = chapterOfLeaf(leafAt(ribbon ?? index)) ?? 1;
+          go(leaves.findIndex((l) => l.kind === 'chapter' && l.chapter === chapter));
+        } else {
+          go(leaves.findIndex(part.test));
+        }
+        break;
+      }
+      case 'go-fight':
+        go(leaves.findIndex((l) => l.kind === 'fight' && l.encounter === target.dataset['key']));
+        break;
+      case 'start-fight':
+        startFight(campaign, target.dataset['key'] ?? '');
+        go(leaves.findIndex((l) => l.kind === 'fight' && l.encounter === target.dataset['key']));
+        preview(4500);
+        break;
+      case 'cast':
+        cast(JSON.parse(target.dataset['view'] ?? '{"kind":"cover"}') as TvView, target);
+        break;
+      case 'person': {
+        const person = campaign.people.find((p) => p.key === target.dataset['key']);
+        if (!person) break;
+        cardLayer.innerHTML = personCard(person, true).text;
+        cardLayer.hidden = false;
+        cardLayer.scrollTop = 0;
+        dm.dataset['face'] = 'right';
+        break;
+      }
+      case 'close-card':
+        cardLayer.hidden = true;
+        break;
+      case 'clue': {
+        go(leaves.findIndex((l) => l.kind === 'clues'));
+        const found = dm.querySelector<HTMLElement>(
+          `#clue-${CSS.escape(target.dataset['key'] ?? '')}`,
+        );
+        dm.dataset['face'] = 'left';
+        found?.scrollIntoView({ block: 'center' });
+        found?.classList.add('is-flash');
+        break;
+      }
+      case 'roll':
+        tray.fromFormula(
+          target.dataset['formula'] ?? '1к20',
+          target.dataset['label'] ?? 'Бросок',
+          'self',
+        );
+        break;
+      case 'call': {
+        const skill = SKILLS[target.dataset['skill'] ?? ''];
+        if (!skill) break;
+        const now = current();
+        const view: TvView = now?.campaign === campaign.id ? now.view : { kind: 'cover' };
+        show(campaign.id, view, {
+          title: `${ABILITY[skill.ability].name} (${skill.name})`,
+          detail: 'Бросают те, кого назовёт мастер',
+        });
+        preview(4500);
+        break;
+      }
+      case 'ribbon':
+        ribbon = index;
+        store.set(`ribbon:${campaign.id}`, ribbon);
+        go(index);
+        toast('Лента заложена: в следующий раз книга откроется здесь.');
+        break;
+      case 'to-ribbon':
+        if (ribbon !== null) go(ribbon);
+        break;
+      case 'rumour': {
+        const items = dm.querySelectorAll<HTMLElement>('[data-rumour]');
+        const pick = items[Math.floor(Math.random() * items.length)];
+        for (const item of items) item.classList.remove('is-picked');
+        pick?.classList.add('is-picked');
+        pick?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        break;
+      }
+      case 'sound':
+        setSound(!soundOn());
+        target.setAttribute('aria-pressed', String(soundOn()));
+        target.innerHTML = icon(soundOn() ? 'sound' : 'mute').text;
+        break;
+      case 'face':
+        dm.dataset['face'] = target.dataset['face'] ?? 'left';
+        break;
+      case 'tv-here':
+        openHere();
+        break;
+      case 'pip-close':
+        pip.hidden = true;
+        break;
+    }
+  };
+  const onKey = (event: KeyboardEvent) => {
+    if (here || (event.target as Element).closest('input, textarea, select')) return;
+    if (event.key === 'ArrowRight' || event.key === 'PageDown') go(index + 1, 'forward');
+    if (event.key === 'ArrowLeft' || event.key === 'PageUp') go(index - 1, 'back');
+  };
+  dm.addEventListener('click', onClick);
+  window.addEventListener('keydown', onKey);
+  const soundButton = must<HTMLElement>(dm, '[data-act="sound"]');
+  soundButton.setAttribute('aria-pressed', String(soundOn()));
+  soundButton.innerHTML = icon(soundOn() ? 'sound' : 'mute').text;
+  privateDice.warm();
+  go(index);
+  // A TV still showing another book's picture turns to this book's cover.
+  if (current()?.campaign !== campaign.id) show(campaign.id, { kind: 'cover' });
+
+  return () => {
+    for (const cleanup of cleanups) cleanup();
+    window.removeEventListener('keydown', onKey);
+    window.clearTimeout(pipTimer);
+    here?.destroy();
+    corner?.destroy();
+  };
+}

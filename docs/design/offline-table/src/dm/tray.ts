@@ -1,0 +1,165 @@
+import { dieFace } from '../art.ts';
+import type { Campaign } from '../data.ts';
+import type { DiceStage } from '../dice-stage.ts';
+import { h, icon, must, raw } from '../html.ts';
+import { rollOnTable } from '../link.ts';
+import { formulaOf, parse, roll, type RollResult, type RollSpec, type Sides } from '../roll.ts';
+import { signed } from '../words.ts';
+
+/**
+ * The dice tray at the foot of the DM's book: dice gathered with a press each, a modifier,
+ * advantage or disadvantage, then a throw for the DM alone (ivory dice over the book) or for the
+ * whole table (on the TV, over its dimmed picture).
+ */
+const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
+
+/** The dice tray; `aside` (the sound and the TV's miniature) closes its row on the right. */
+export function trayMarkup(campaign: string, aside = ''): string {
+  return h`<footer class="tray" aria-label="Кубики мастера">
+    <div class="tray-dice" role="group" aria-label="Кубики">${SIDES.map(
+      (s) =>
+        h`<button type="button" class="die-button" data-die="${s}" aria-label="Добавить к${s}">${dieFace(campaign, s)}<b class="die-count" hidden></b></button>`,
+    )}</div>
+    <div class="tray-mod" role="group" aria-label="Модификатор">
+      <button type="button" data-mod="-1" aria-label="Меньше">${icon('minus')}</button><output class="tray-mod-value">+0</output><button type="button" data-mod="1" aria-label="Больше">${icon('plus')}</button>
+    </div>
+    <div class="tray-mode" role="group" aria-label="Преимущество или помеха">
+      <button type="button" data-mode="advantage" aria-pressed="false">Преим.</button><button type="button" data-mode="disadvantage" aria-pressed="false">Помеха</button>
+    </div>
+    <output class="tray-formula" aria-live="polite">к20</output>
+    <button type="button" class="tray-clear" data-clear aria-label="Сбросить кубики">${icon('close')}</button>
+    <div class="tray-go">
+      <button type="button" class="tray-self" data-where="self">${icon('lock')}<span>Себе</span></button>
+      <button type="button" class="tray-table" data-where="table">${icon('tv')}<span>На стол</span></button>
+    </div>
+    <button type="button" class="tray-log-toggle" data-log aria-expanded="false" aria-label="Последние броски">${icon('list')}</button>
+    <div class="tray-log" hidden><h4>Последние броски</h4><ol></ol></div>
+    <div class="tray-side">${raw(aside)}</div>
+  </footer>`.text;
+}
+
+export class Tray {
+  readonly #root: HTMLElement;
+  readonly #campaign: Campaign;
+  readonly #stage: DiceStage;
+  readonly #pool = new Map<Sides, number>();
+  #modifier = 0;
+  #mode: 'advantage' | 'disadvantage' | null = null;
+  #label = 'Бросок';
+  readonly #log: { result: RollResult; where: 'self' | 'table'; at: Date }[] = [];
+
+  constructor(root: HTMLElement, campaign: Campaign, stage: DiceStage) {
+    this.#root = root;
+    this.#campaign = campaign;
+    this.#stage = stage;
+    root.addEventListener('click', (event) => {
+      this.#press(event.target as Element);
+    });
+    root.addEventListener('contextmenu', (event) => {
+      const die = (event.target as Element).closest<HTMLElement>('[data-die]');
+      if (!die) return;
+      event.preventDefault();
+      const sides = Number(die.dataset['die']) as Sides;
+      this.#pool.set(sides, Math.max(0, (this.#pool.get(sides) ?? 0) - 1));
+      this.#paint();
+    });
+  }
+
+  #spec(): RollSpec {
+    const dice = SIDES.filter((s) => (this.#pool.get(s) ?? 0) > 0).map((s) => ({
+      sides: s,
+      count: this.#pool.get(s) ?? 0,
+    }));
+    return {
+      label: this.#label,
+      dice: dice.length ? dice : [{ sides: 20, count: 1 }],
+      modifier: this.#modifier,
+      mode: this.#mode,
+    };
+  }
+
+  #press(target: Element): void {
+    const die = target.closest<HTMLElement>('[data-die]');
+    if (die) {
+      const sides = Number(die.dataset['die']) as Sides;
+      this.#pool.set(sides, (this.#pool.get(sides) ?? 0) + 1);
+      this.#label = 'Бросок';
+      this.#paint();
+      return;
+    }
+    const modifier = target.closest<HTMLElement>('[data-mod]');
+    if (modifier) {
+      this.#modifier += Number(modifier.dataset['mod']);
+      this.#paint();
+      return;
+    }
+    const mode = target.closest<HTMLElement>('[data-mode]');
+    if (mode) {
+      const wanted = mode.dataset['mode'] as 'advantage' | 'disadvantage';
+      this.#mode = this.#mode === wanted ? null : wanted;
+      this.#paint();
+      return;
+    }
+    if (target.closest('[data-clear]')) {
+      this.#pool.clear();
+      this.#modifier = 0;
+      this.#mode = null;
+      this.#label = 'Бросок';
+      this.#paint();
+      return;
+    }
+    const go = target.closest<HTMLElement>('[data-where]');
+    if (go) {
+      this.throw(this.#spec(), go.dataset['where'] === 'table' ? 'table' : 'self');
+      return;
+    }
+    const log = target.closest<HTMLElement>('[data-log]');
+    if (log) {
+      const box = must<HTMLElement>(this.#root, '.tray-log');
+      box.hidden = !box.hidden;
+      log.setAttribute('aria-expanded', String(!box.hidden));
+    }
+  }
+
+  #paint(): void {
+    for (const button of this.#root.querySelectorAll<HTMLElement>('[data-die]')) {
+      const count = this.#pool.get(Number(button.dataset['die']) as Sides) ?? 0;
+      const badge = must<HTMLElement>(button, '.die-count');
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      button.classList.toggle('is-in', count > 0);
+    }
+    must<HTMLElement>(this.#root, '.tray-mod-value').textContent = signed(this.#modifier);
+    for (const button of this.#root.querySelectorAll<HTMLElement>('[data-mode]')) {
+      button.setAttribute('aria-pressed', String(button.dataset['mode'] === this.#mode));
+    }
+    must<HTMLElement>(this.#root, '.tray-formula').textContent = formulaOf(this.#spec());
+  }
+
+  /** Sets the tray from a formula written in the book ("1к6+2") and throws it for the DM. */
+  fromFormula(formula: string, label: string, where: 'self' | 'table' = 'self'): void {
+    const spec = parse(formula, label);
+    this.#pool.clear();
+    for (const d of spec.dice) this.#pool.set(d.sides, d.count);
+    this.#modifier = spec.modifier;
+    this.#mode = null;
+    this.#label = label;
+    this.#paint();
+    this.throw(this.#spec(), where);
+  }
+
+  throw(spec: RollSpec, where: 'self' | 'table'): void {
+    const result = roll(spec);
+    this.#log.unshift({ result, where, at: new Date() });
+    this.#log.length = Math.min(this.#log.length, 10);
+    must<HTMLElement>(this.#root, '.tray-log ol').innerHTML = this.#log
+      .map(
+        (entry) =>
+          h`<li class="${entry.where}"><span>${entry.where === 'table' ? 'стол' : 'себе'}</span><b>${entry.result.total}</b><span>${entry.result.label} · ${entry.result.formula}</span></li>`
+            .text,
+      )
+      .join('');
+    if (where === 'table') rollOnTable({ campaign: this.#campaign.id, result });
+    else void this.#stage.show(result);
+  }
+}

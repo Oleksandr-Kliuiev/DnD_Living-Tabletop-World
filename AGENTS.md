@@ -8,6 +8,13 @@ The model selected in the session does the work. `EFFORT_MATRIX.md` and work-ord
 
 # Living Tabletop World Agent Instructions
 
+Owner request 2026-11-29 (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`): the project's goal changes
+to offline play only — the DM's book, the TV as the DM's second screen, dice for the DM and for the
+table, the player's card with dice; every online part to go (`docs/OFFLINE_TABLE_PLAN.md`, ADR 0076
+proposed). Authorized: Stage 1200 only (the plan and the demo for the DM and the player,
+`docs/design/offline-table/`), ending with a hard stop; nothing of the online product is removed
+before the owner opens the later stages; merges, deployment and switching off the VPS stay his.
+
 Owner request 2026-11-23 (`reviews/OWNER_BOOK_INTERFACE_2026-11-23.json`): the whole interface as
 a book (`docs/BOOK_INTERFACE_PLAN.md`, ADR 0075, acceptance map `docs/BOOK_INTERFACE_MAP.md`);
 the demo accepted («Принимаю, дальше»), Stages 1000–1140 authorized, each in its own pull request
