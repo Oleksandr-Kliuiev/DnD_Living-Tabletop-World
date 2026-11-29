@@ -182,6 +182,8 @@ export async function prepareThrow(
     })),
     play(reduced) {
       surface.dataset['state'] = 'rolling';
+      // Whether this die was thrown or laid down still (reduced motion): read by the journeys.
+      surface.dataset['motion'] = reduced || end <= 0 ? 'still' : 'thrown';
       return new Promise<void>((settle) => {
         const finish = () => {
           surface.dataset['state'] = 'settled';
