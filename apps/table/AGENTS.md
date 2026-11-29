@@ -1,10 +1,10 @@
-# The local client (`apps/table`, offline Stages 1210-1260)
+# The table client (`apps/table`): the product since offline Stage 1270
 
 Play at one table with no server, account or network: the DM's book, the TV (a second window or
 screen of the DM's device) and a player's card. Plan `docs/OFFLINE_TABLE_PLAN.md`; ADR 0076
-(proposed); work orders `work-orders/OFFLINE_<stage>.md`. Grown from the demo
-`docs/design/offline-table/` (TypeScript modules rendering template strings, no React); the online
-client `apps/web` stays until Stage 1270 and shares only `@ltw/dice` and `@ltw/sound`.
+(accepted); work orders `work-orders/OFFLINE_<stage>.md`. Grown from the demo
+`docs/design/offline-table/` (removed in Stage 1270; TypeScript modules rendering template strings, no React); the online
+client and the server left in Stage 1270; the dice and sound are `@ltw/dice` and `@ltw/sound`.
 
 Start with `src/main.ts` (routes `#dm-<book>`, `#tv-<book>`, `#player-<book>[-<hero>]`, else the
 shelf), then only the part the task needs:

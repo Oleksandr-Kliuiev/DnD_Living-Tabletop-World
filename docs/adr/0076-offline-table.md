@@ -1,11 +1,12 @@
 # 0076. The offline table: a local product with no server
 
-- Status: **Proposed.** The direction is the owner's (2026-11-29, `reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`:
+- Status: **Accepted** 2026-11-29. The direction is the owner's (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`:
   «Цель проекта меняется. Убираем все элементы, которые относятся онлайн режиму. Оставляем только
-  оффлайн возможность игры.»). The details below are the session's and take effect with the owner's
-  acceptance of the demo of Stage 1200 and his answers to `docs/OFFLINE_TABLE_PLAN.md` §11. Points
-  marked (S) are the session's and stay the owner's to overrule.
-- Supersedes, when accepted: ADR 0044 (online play) and decision 1 of `docs/FULL_GAME_PLAN.md`
+  оффлайн возможность игры.»); accepted with the owner's answers to `docs/OFFLINE_TABLE_PLAN.md` §11, the
+  stages 1210–1260 and the word «Делай слияние. Удаляй онлайн части.» with the answer "Remove
+  everything" (the studio's scripts go with the server; Stage 1270). Points marked (S) are the
+  session's and stay the owner's to overrule.
+- Supersedes: ADR 0044 (online play) and decision 1 of `docs/FULL_GAME_PLAN.md`
   ("offline" as one room on the VPS); ADR 0061 (local mode, the server on the DM's laptop); the
   server-bound parts of ADRs 0033 (live session), 0036 and 0041 (sign-in and accounts), 0037 (the
   deployment), 0042 (the paired table display), 0060 (voice), 0073 §1–2 (error reports, pause asks)
@@ -41,7 +42,11 @@
    its AI co-author, AI at runtime, image spending, and the tests that need them.
 2. Stays: every book's content and pictures, the dice engine and its sound, the deterministic rules
    and the combat package where a fight needs them, the catalogues and their art, the themes and
-   fonts, the native shells (fed locally), the content pipeline as the studio's tool.
+   fonts, the native shells (fed locally). Amended 2026-11-29 (Stage 1270, the owner's "Remove
+   everything"): the studio's pipeline goes too, with the rules, combat, contracts and domain
+   packages it needed; the 53 books stay as finished data (`fixtures/campaign-library/`,
+   `campaigns/`) and keep turning into packs (`scripts/table-packs/`). A new book later needs a
+   small tool of its own.
 3. (S) Built beside, then removed (plan §10), so the product is never half broken.
 
 ### 3. Invariants for a product with no server and no AI
@@ -58,8 +63,8 @@
    writer, the knowledge model, AI as proposer and its pipeline and provenance, reactions and history
    as domain events, quests as projections) and 21–23 (providers behind interfaces, clients never
    calling AI, the modular monolith). The history of ADRs 0001–0075 keeps them as written.
-3. `ARCHITECTURE_INVARIANTS.md` is rewritten in Stage 1270, not before: until the online product is
-   removed, its invariants hold for it.
+3. `ARCHITECTURE_INVARIANTS.md` is rewritten in Stage 1270 (done 2026-11-29): until the online
+   product was removed, its invariants held for it.
 
 ### 4. Devices and the TV
 
