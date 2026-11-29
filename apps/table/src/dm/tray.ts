@@ -3,7 +3,17 @@ import type { Campaign } from '../data.ts';
 import type { DiceStage } from '../dice-stage.ts';
 import { h, icon, must, raw } from '../html.ts';
 import { rollOnTable } from '../link.ts';
-import { formulaOf, parse, roll, type RollResult, type RollSpec, type Sides } from '../roll.ts';
+import {
+  formulaOf,
+  MAX_DICE,
+  MAX_GROUP,
+  MAX_MODIFIER,
+  parse,
+  roll,
+  type RollResult,
+  type RollSpec,
+  type Sides,
+} from '../roll.ts';
 import { signed } from '../words.ts';
 
 /**
@@ -82,14 +92,21 @@ export class Tray {
     const die = target.closest<HTMLElement>('[data-die]');
     if (die) {
       const sides = Number(die.dataset['die']) as Sides;
-      this.#pool.set(sides, (this.#pool.get(sides) ?? 0) + 1);
+      const all = [...this.#pool.values()].reduce((a, b) => a + b, 0);
+      const count = this.#pool.get(sides) ?? 0;
+      // As many as a table throws: no more than the roll's own limits.
+      if (count >= MAX_GROUP || all >= MAX_DICE) return;
+      this.#pool.set(sides, count + 1);
       this.#label = 'Бросок';
       this.#paint();
       return;
     }
     const modifier = target.closest<HTMLElement>('[data-mod]');
     if (modifier) {
-      this.#modifier += Number(modifier.dataset['mod']);
+      this.#modifier = Math.max(
+        -MAX_MODIFIER,
+        Math.min(MAX_MODIFIER, this.#modifier + Number(modifier.dataset['mod'])),
+      );
       this.#paint();
       return;
     }
