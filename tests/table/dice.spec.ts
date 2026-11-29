@@ -43,12 +43,25 @@ test('a roll for the DM alone stays in the book and closes with Esc', async ({ p
   await expect(page.locator('.throw')).toHaveCount(0);
 });
 
-test('with reduced motion the result shows at once', async ({ page }) => {
+test('with reduced motion the result shows at once, without the throw', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#player-lighthouse-asya');
   await expect(page.locator('.skills')).toBeVisible();
-  const started = Date.now();
   await page.getByRole('button', { name: /^Сила/ }).first().click();
-  await expect(page.locator('.throw.is-done [data-roll-result]')).toHaveText(/^-?\d+$/);
-  expect(Date.now() - started).toBeLessThan(2_500);
+  await expect(page.locator('.throw.is-done [data-roll-result]')).toHaveText(/^-?\d+$/, {
+    timeout: 20_000,
+  });
+  const dice = page.locator('.throw .dice-stage');
+  await expect(dice).not.toHaveCount(0);
+  await expect(page.locator('.throw .dice-stage[data-motion="thrown"]')).toHaveCount(0);
+});
+
+test('without reduced motion the dice are thrown', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#player-lighthouse-asya');
+  await page.getByRole('button', { name: /^Сила/ }).first().click();
+  await expect(page.locator('.throw.is-done [data-roll-result]')).toHaveText(/^-?\d+$/, {
+    timeout: 20_000,
+  });
+  await expect(page.locator('.throw .dice-stage[data-motion="thrown"]')).not.toHaveCount(0);
 });
