@@ -128,3 +128,14 @@ be set from its Share menu.
 - **To know before merging.** Astra's line (`f3c05a2e`, `f285e9b5`) is not in `main` and also
   writes `docs/design/offline-table/README.md`; merging both lines will conflict on that file.
   Which demo keeps that folder is the owner's choice.
+
+## Later the same day: the DM's and the TV's dice as Astra's
+
+**On whose word.** «Я заметил разницу, Astra сделала это плавнее», then «Да, обнови».
+
+- **What changed.** The DM's book and the TV throw with the player's throw (`src/dice-stage.ts`
+  over `src/player/throw.ts`) in place of the product's full-screen engine; a denser veil for the
+  light page and the TV's picture; room under the total. Measured in Chromium: about 118 frames a
+  second in a throw, no 0.6 s freeze on the first one.
+- **Published** as a new private page, https://claude.ai/artifact/Uw9UDiSFZbdgq87J8vb1Hg (the QR
+  codes point at it): the earlier page could not be read or updated from this account.
