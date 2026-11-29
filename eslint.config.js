@@ -138,6 +138,18 @@ export default defineConfig(
     },
   },
   {
+    // The offline table demo (docs/design/offline-table): a page to look at, built by its own Vite
+    // config and type-checked by its own tsconfig (`tsc -p docs/design/offline-table`), outside the
+    // product's program.
+    ...tseslint.configs.disableTypeChecked,
+    name: 'ltw/offline-table-demo',
+    files: ['docs/design/offline-table/**/*.ts'],
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: { ...globals.browser, ...globals.node },
+    },
+  },
+  {
     // Local mode's terminal helpers (deploy/local/): plain Node modules the launcher runs.
     ...tseslint.configs.disableTypeChecked,
     name: 'ltw/standalone-node-tools',

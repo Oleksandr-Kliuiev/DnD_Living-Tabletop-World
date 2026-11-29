@@ -1,0 +1,109 @@
+import qrcode from 'qrcode-generator';
+
+import type { Campaign, Hero } from '../data.ts';
+import { h, icon, paragraphs, raw, type Html } from '../html.ts';
+import { abilityMod, initiative, passivePerception } from '../sheet.ts';
+import { ABILITIES, ABILITY, CLASSES, signed } from '../words.ts';
+import { castButton, personCard, readAloud } from './cards.ts';
+import type { SpreadView } from './leaves.ts';
+
+/** The world, the people and the heroes: the parts of the book the DM reaches for in play. */
+export function worldSpread(campaign: Campaign, here: string | null): SpreadView {
+  const places = Object.values(campaign.places).filter((p) => p.img);
+  const map = campaign.worldMap;
+  return {
+    head: 'Мир',
+    left: h`<span class="eyebrow">Мир</span><h2 class="page-title">${campaign.world.worldName ?? campaign.title}</h2>
+      ${readAloud(campaign.world.opening, 'Прочтите вслух, когда стол впервые видит мир')}
+      <ul class="places">${places.map(
+        (place) => h`<li class="place">
+          <img src="${place.img?.thumb ?? place.img?.src ?? ''}" alt="" loading="lazy" />
+          <div><h4>${place.name}</h4><p>${place.description}</p></div>
+          ${castButton({ kind: 'scene', place: place.key }, '', 'is-small')}
+        </li>`,
+      )}</ul>`,
+    right: map
+      ? h`<div class="stack"><figure class="world-map">
+          <img src="${map.src}" alt="Карта мира без подписей" />
+          ${map.pins.map((pin) => {
+            const name = campaign.places[pin.place]?.name ?? pin.place;
+            return h`<button type="button" class="map-pin ${pin.place === here ? 'is-here' : ''}" style="left:${(pin.x * 100).toFixed(2)}%;top:${(pin.y * 100).toFixed(2)}%" data-act="cast" data-view="${JSON.stringify({ kind: 'scene', place: pin.place })}" title="${name}: на ТВ"><i></i><span>${name}</span></button>`;
+          })}
+        </figure>
+        <div class="cast-row">${castButton({ kind: 'map', here }, 'Карта на ТВ', 'is-wide')}</div>
+        <p class="muted">Метки — только в книге: на телевизоре карта без подписей, кроме места, где сейчас отряд.</p></div>`
+      : raw(''),
+  };
+}
+
+export function peopleSpread(campaign: Campaign, index: number): SpreadView {
+  const [a, b] = [campaign.people[index], campaign.people[index + 1]];
+  return {
+    head: 'Люди',
+    left: a ? personCard(a, false) : raw(''),
+    right: b
+      ? personCard(b, false)
+      : h`<div class="blank-page"><p>Страница для заметок о людях, которых стол придумал сам.</p></div>`,
+  };
+}
+
+/** The address a player's phone opens: this page, the hero's card. */
+export function heroLink(campaign: Campaign, hero: Hero): string {
+  const base = __DEMO_LINK__ || (location.href.split('#')[0] ?? '');
+  return `${base}#player-${campaign.id}-${hero.key}`;
+}
+
+function qr(text: string, label: string): Html {
+  const code = qrcode(0, 'M');
+  code.addData(text, 'Byte');
+  code.make();
+  const count = code.getModuleCount();
+  const quiet = 4;
+  let path = '';
+  for (let row = 0; row < count; row += 1) {
+    for (let column = 0; column < count; column += 1) {
+      if (code.isDark(row, column))
+        path += `M${String(column + quiet)} ${String(row + quiet)}h1v1h-1z`;
+    }
+  }
+  const size = count + 2 * quiet;
+  return raw(
+    `<svg class="qr" viewBox="0 0 ${String(size)} ${String(size)}" role="img" aria-label="${label}" shape-rendering="crispEdges"><rect width="${String(size)}" height="${String(size)}" fill="#fff"/><path d="${path}" fill="#111"/></svg>`,
+  );
+}
+
+function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
+  if (!hero)
+    return h`<div class="blank-page"><p>Место для героя, которого игрок принесёт сам.</p></div>`;
+  const s = hero.sheet;
+  const classes = s.classes
+    .map((c) => `${CLASSES[c.classId] ?? c.classId}, ${String(c.level)} уровень`)
+    .join(' · ');
+  return h`<article class="hero-page">
+    <header class="person-head">
+      ${hero.img ? h`<img class="person-face" src="${hero.img.thumb ?? hero.img.src}" alt="" />` : ''}
+      <div><span class="eyebrow">${classes}</span><h3>${hero.name}</h3>
+      <div class="person-casts">${castButton({ kind: 'portrait', person: hero.key }, 'Представить на ТВ')}</div></div>
+    </header>
+    <div class="hero-stats">
+      <span><b>${s.armorClass}</b>КД</span><span><b>${s.hitPoints.max}</b>хиты</span>
+      <span><b>${s.speedFt}</b>футов</span><span><b>${signed(initiative(s))}</b>иниц.</span>
+      <span><b>${passivePerception(s)}</b>пасс. вним.</span>
+    </div>
+    <div class="hero-abilities">${ABILITIES.map((a) => h`<span><small>${ABILITY[a].short}</small><b>${signed(abilityMod(s, a))}</b></span>`)}</div>
+    <div class="hero-text">${paragraphs(hero.description)}</div>
+    <div class="handoff">
+      ${qr(heroLink(campaign, hero), `QR-код героя ${hero.name}`)}
+      <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками. В демо код открывает эту страницу; в приложении код несёт самого героя, и связь с книгой не нужна.</p>
+      <a class="cast is-wide is-quiet" href="#player-${campaign.id}-${hero.key}">${icon('people')}<span>Открыть экран игрока</span></a></div>
+    </div>
+  </article>`;
+}
+
+export function heroesSpread(campaign: Campaign, index: number): SpreadView {
+  return {
+    head: 'Герои',
+    left: heroPage(campaign, campaign.heroes[index]),
+    right: heroPage(campaign, campaign.heroes[index + 1]),
+  };
+}

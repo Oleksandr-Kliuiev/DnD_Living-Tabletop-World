@@ -2,7 +2,22 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
-## Current request — the whole interface as a book, 2026-11-23
+## Current request — the offline table, 2026-11-29
+
+- Owner, in one working session: «Цель проекта меняется. Убираем все элементы, которые относятся
+  онлайн режиму. Оставляем только оффлайн возможность игры.» — the project becomes the DM's book
+  (the whole campaign; the interface is the book; its design the session's to propose), the TV as
+  the DM's second screen, dice for the DM and for everyone on the TV, and the player's card with
+  dice; «Сделай демо для мастера и игрока.» (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`).
+  Program `docs/OFFLINE_TABLE_PLAN.md` (Stages 1200–1290), ADR 0076 (proposed).
+- Authorized: Stage 1200 only — the plan, the ADR and the demo (`work-orders/STAGE_1200.md`,
+  `docs/design/offline-table/`). It ends with a hard stop for the owner's look at the demo and his
+  answers to the plan's questions (§11). Nothing of the online product is removed before he opens
+  the later stages; merging, deployment and switching off the VPS stay his.
+- Status 2026-11-29: Stage 1200 done on `claude/brave-lovelace-m57zme`; the demo is the owner's
+  private page; report `reports/STAGE_1200_COMPLETION.md`.
+
+## Request — the whole interface as a book, 2026-11-23
 
 - Owner, in one working session: «Задача - сделать план для преобразования всего интерфейса проекта
   в книгу. Чтобы все шло через книжный интерфейс.»; three choices in a question card («Заменять
