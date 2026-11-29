@@ -3,6 +3,7 @@
   height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   background:
     radial-gradient(ellipse 70% 55% at 50% 42%, rgb(255 210 150 / 10%), transparent 72%),
     linear-gradient(rgb(0 0 0 / 72%), rgb(0 0 0 / 82%)),
@@ -19,13 +20,13 @@
   height: 100%;
   max-width: 1540px;
   margin: 0 auto;
-  padding-right: 62px;
+  padding-right: 72px;
 }
 .spread {
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   padding: 9px 9px 0;
   border-radius: 8px;
@@ -188,7 +189,7 @@
   display: grid;
   justify-items: center;
   gap: 1px;
-  width: 64px;
+  width: 74px;
   padding: 5px 4px 5px 10px;
   border: 0;
   border-radius: 0 8px 8px 0;
@@ -333,8 +334,8 @@
   background: #000;
 }
 
-/* One page at a time on a narrow screen: read, or turn to the table. */
-@media (max-width: 900px) {
+/* One page at a time on a narrow screen, or a phone held wide: read, or turn to the table. */
+@media (max-width: 900px), (max-height: 500px) {
   .dm-campaign,
   .dm-running:not(.is-narrow) {
     display: none;
@@ -377,7 +378,7 @@
     padding-bottom: 54px;
   }
   .spread {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 5px 5px 0;
   }
   .dm[data-face='left'] .page.right,
@@ -439,7 +440,7 @@
   }
 }
 /* Nine tabs do not fit a phone's width with their words: the icons stay, the names are their labels. */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-height: 500px) {
   .bookmark {
     min-width: 0;
     flex: 1 1 0;

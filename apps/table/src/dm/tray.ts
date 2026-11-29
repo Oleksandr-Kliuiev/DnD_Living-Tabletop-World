@@ -26,6 +26,7 @@ const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
 /** The dice tray; `aside` (the sound and the TV's miniature) closes its row on the right. */
 export function trayMarkup(art: BookArt, aside = ''): string {
   return h`<footer class="tray" aria-label="Кубики мастера">
+    <button type="button" class="tray-fold" data-fold aria-expanded="false" aria-label="Кубики: показать набор">${icon('dice')}<span class="tray-fold-word">к20</span></button>
     <div class="tray-dice" role="group" aria-label="Кубики">${SIDES.map(
       (s) =>
         h`<button type="button" class="die-button" data-die="${s}" aria-label="Добавить к${s}">${dieFace(art, s)}<b class="die-count" hidden></b></button>`,
@@ -89,6 +90,14 @@ export class Tray {
   }
 
   #press(target: Element): void {
+    const fold = target.closest<HTMLElement>('[data-fold]');
+    if (fold) {
+      const open = !this.#root.hasAttribute('data-open');
+      this.#root.toggleAttribute('data-open', open);
+      fold.setAttribute('aria-expanded', String(open));
+      fold.setAttribute('aria-label', open ? 'Кубики: свернуть набор' : 'Кубики: показать набор');
+      return;
+    }
     const die = target.closest<HTMLElement>('[data-die]');
     if (die) {
       const sides = Number(die.dataset['die']) as Sides;
@@ -151,6 +160,7 @@ export class Tray {
       button.setAttribute('aria-pressed', String(button.dataset['mode'] === this.#mode));
     }
     must<HTMLElement>(this.#root, '.tray-formula').textContent = formulaOf(this.#spec());
+    must<HTMLElement>(this.#root, '.tray-fold-word').textContent = formulaOf(this.#spec());
   }
 
   /** Sets the tray from a formula written in the book ("1к6+2") and throws it for the DM. */

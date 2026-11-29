@@ -389,7 +389,7 @@
     gap: 0;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 500px) {
   .tray {
     margin: 6px 0 5px;
     gap: 6px 8px;
@@ -431,5 +431,67 @@
   }
   .monitor-screen {
     width: 56px;
+  }
+}
+
+/* On a phone, or a phone held wide, the tray folds to one row (offline Stage 1280's responsive
+   pass): the dice, the modifier and advantage open from «Кубики», whose word shows the roll
+   gathered; «Себе» and «На стол» stay at hand. */
+.tray-fold {
+  display: none;
+}
+@media (max-width: 900px), (max-height: 500px) {
+  .tray {
+    flex-wrap: nowrap;
+  }
+  .tray[data-open] {
+    flex-wrap: wrap;
+  }
+  .tray-fold {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 30%);
+    color: var(--cream);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tray-fold svg {
+    width: 18px;
+    height: 18px;
+  }
+  .tray[data-open] .tray-fold {
+    background: var(--accent);
+    color: #1b130d;
+  }
+  .tray:not([data-open]) :is(.tray-dice, .tray-mod, .tray-mode, .tray-clear, .tray-log-toggle) {
+    display: none;
+  }
+  .tray:not([data-open]) .tray-go {
+    margin-left: auto;
+  }
+  .tray-go button {
+    white-space: nowrap;
+  }
+}
+/* A phone's row keeps the dice, the two throws and the sound; the TV's miniature waits for a
+   wider screen (the TV's menu is the bookmarks' and the TV's own window). */
+@media (max-width: 480px) {
+  .tray:not([data-open]) .tray-side .monitor {
+    display: none;
+  }
+  .tray:not([data-open]) {
+    gap: 6px;
+    padding: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .tray-go svg,
+  .tray-fold svg {
+    display: none;
   }
 }

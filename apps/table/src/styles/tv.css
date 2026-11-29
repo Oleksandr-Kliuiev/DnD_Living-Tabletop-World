@@ -407,3 +407,11 @@
   font-size: clamp(2.4rem, 6vw, 5rem);
   font-weight: 700;
 }
+
+/* The TV page opened on a phone (the web version without the apps): the hint would lie over the
+   book's title; the shelf already says what this window is. */
+@media (max-width: 700px) {
+  .tv-hint {
+    display: none;
+  }
+}

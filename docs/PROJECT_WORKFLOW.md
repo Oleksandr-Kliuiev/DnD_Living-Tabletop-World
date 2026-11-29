@@ -33,8 +33,10 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   native apps as offline shells with the bundled client) and the responsive web version for every
   screen (phone, tablet, laptop, TV) as the fallback without the apps; each its own pull request.
   Deployment, hosting the web version and switching off the VPS stay the owner's.
-- Status: Stage 1270 on `claude/offline-1270-remove-online` (`work-orders/OFFLINE_1270.md`,
-  `reports/OFFLINE_1270_COMPLETION.md`).
+- Status: Stage 1270 on `claude/offline-1270-remove-online` (PR 122, `reports/OFFLINE_1270_COMPLETION.md`);
+  Stage 1280 on `claude/offline-1280-native` (PR 123, stacked, `reports/OFFLINE_1280_COMPLETION.md`);
+  the web version on every screen on `claude/offline-web-every-screen` (stacked,
+  `reports/OFFLINE_WEB_COMPLETION.md`). None merged; Stage 1290 (closing) waits for the owner.
 
 ## Request — the whole interface as a book, 2026-11-23
 

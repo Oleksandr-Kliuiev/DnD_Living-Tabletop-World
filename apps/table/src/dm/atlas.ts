@@ -28,7 +28,7 @@ export function worldSpread(campaign: Campaign, here: string | null): SpreadView
           <img src="${map.src}" alt="Карта мира без подписей" />
           ${map.pins.map((pin) => {
             const name = campaign.places[pin.place]?.name ?? pin.place;
-            return h`<button type="button" class="map-pin ${pin.place === here ? 'is-here' : ''}" style="left:${(pin.x * 100).toFixed(2)}%;top:${(pin.y * 100).toFixed(2)}%" data-act="cast" data-view="${JSON.stringify({ kind: 'scene', place: pin.place })}" title="${name}: на ТВ"><i></i><span>${name}</span></button>`;
+            return h`<button type="button" class="map-pin ${pin.place === here ? 'is-here' : ''} ${pin.x > 0.62 ? 'is-west' : ''}" style="left:${(pin.x * 100).toFixed(2)}%;top:${(pin.y * 100).toFixed(2)}%" data-act="cast" data-view="${JSON.stringify({ kind: 'scene', place: pin.place })}" title="${name}: на ТВ"><i></i><span>${name}</span></button>`;
           })}
         </figure>
         <div class="cast-row">${castButton({ kind: 'map', here }, 'Карта на ТВ', 'is-wide')}</div>

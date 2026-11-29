@@ -24,6 +24,9 @@
   object-fit: contain;
   background: rgb(0 0 0 / 6%);
 }
+.person-head > div {
+  min-width: 0;
+}
 .person-casts {
   margin-top: 4px;
 }
@@ -207,6 +210,11 @@
   font-size: 0.68rem;
   white-space: nowrap;
 }
+/* A pin near the right edge names its place on the left, inside the map. */
+.map-pin.is-west {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 7px), -7px);
+}
 .map-pin.is-here i {
   background: #fff3c4;
   animation: pulse 1.8s ease-out infinite;
@@ -227,7 +235,7 @@
 }
 .place {
   display: grid;
-  grid-template-columns: 92px 1fr auto;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: start;
   padding-bottom: 10px;
@@ -457,7 +465,7 @@
   gap: 10px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 500px) {
   .page-body,
   .card-layer {
     font-size: 1.02rem;
@@ -467,9 +475,15 @@
     grid-template-columns: 1fr;
   }
   .place {
-    grid-template-columns: 72px 1fr auto;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
   }
   .place img {
     width: 72px;
+  }
+  .person-face {
+    width: 84px;
+  }
+  .person-head h3 {
+    font-size: 1.6rem;
   }
 }
