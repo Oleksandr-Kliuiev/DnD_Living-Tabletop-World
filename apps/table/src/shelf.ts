@@ -2,6 +2,7 @@ import { dress } from './data.ts';
 import { h, icon, must } from './html.ts';
 import { PackError } from './packs/format.ts';
 import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.ts';
+import { canScan, nativeApp, scanHero } from './native.ts';
 import { loadState, saveState, StateFileError } from './packs/state-file.ts';
 
 /**
@@ -10,14 +11,21 @@ import { loadState, saveState, StateFileError } from './packs/state-file.ts';
  * TV or a player's screen; adding and removing books; saving the table's state to a file and
  * reading it back.
  */
+/** LTW Player is a player's app: its shelf opens only players' screens (offline Stage 1280). */
+const playerOnly = () => nativeApp() === 'player';
+
 function bookTile(book: ShelfBook): string {
   return h`<article class="shelf-book" data-book="${book.id}">
     <div class="shelf-cover">${book.cover ? h`<img src="${book.cover.thumb ?? book.cover.src}" alt="" />` : ''}<span class="shelf-title">${book.title}</span></div>
     <div class="shelf-text"><p>${book.intent}</p><p class="muted">${book.duration.split('.')[0] ?? ''}</p></div>
     <div class="shelf-actions">
-      <a class="primary" href="#dm-${book.id}">${icon('book')}<span>Книга мастера</span></a>
+      ${
+        playerOnly()
+          ? h`<a class="primary" href="#player-${book.id}">${icon('people')}<span>Экран игрока</span></a>`
+          : h`<a class="primary" href="#dm-${book.id}">${icon('book')}<span>Книга мастера</span></a>
       <a class="cast is-wide" href="#tv-${book.id}">${icon('tv')}<span>Телевизор</span></a>
-      <a class="cast is-wide" href="#player-${book.id}">${icon('people')}<span>Экран игрока</span></a>
+      <a class="cast is-wide" href="#player-${book.id}">${icon('people')}<span>Экран игрока</span></a>`
+      }
       ${book.source === 'device' ? h`<button type="button" class="cast is-quiet" data-remove="${book.id}">${icon('close')}<span>Убрать с устройства</span></button>` : ''}
     </div>
   </article>`.text;
@@ -41,6 +49,11 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
       <h1>Стол без сети</h1>
       <p class="lede">Игра за одним столом, без интернета и без сервера. Мастер ведёт игру по книге, телевизор показывает столу картинки, карту, бой и кубики, у игроков на телефонах — карточки героев.</p>
     </header>
+    ${
+      canScan()
+        ? h`<section class="shelf-scan" aria-label="Код героя"><button type="button" class="primary" data-scan>${icon('people')}<span>Сканировать код героя</span></button><p class="muted">Мастер показывает QR-код героя в своей книге — наведите камеру, и откроется карточка с кубиками.</p></section>`
+        : ''
+    }
     <section class="shelf" aria-label="Книги"><p class="muted">Загружаем книги…</p></section>
     <section class="shelf-tools" aria-label="Книги и состояние на этом устройстве">
       <label class="cast is-wide file-button">${icon('book')}<span>Добавить книгу из файла</span><input type="file" accept=".ltwbook" data-add hidden /></label>
@@ -75,7 +88,9 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element;
     const remove = target.closest<HTMLElement>('[data-remove]');
-    if (remove) {
+    if (target.closest('[data-scan]')) {
+      scanHero();
+    } else if (remove) {
       const id = remove.dataset['remove'] ?? '';
       void removeBook(id).then(async () => {
         tell('Книга убрана с этого устройства.');

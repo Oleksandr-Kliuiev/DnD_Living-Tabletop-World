@@ -161,3 +161,16 @@ body[data-screen='start'] {
   min-height: 1.4em;
   margin: 0;
 }
+
+/* LTW Player's way to a hero (offline Stage 1280): the camera first, the books after. */
+.shelf-scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0 0 22px;
+}
+.shelf-scan p {
+  flex: 1 1 18rem;
+  margin: 0;
+}
