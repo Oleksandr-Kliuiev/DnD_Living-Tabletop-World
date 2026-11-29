@@ -27,7 +27,7 @@ describe('the library as table packs', () => {
     expect(missing).toEqual([]);
     const b = book as unknown as {
       chapters: { pages: unknown[] }[];
-      heroes: { sheet: { abilities: unknown } }[];
+      heroes: { sheet: { abilities: unknown }; code?: string }[];
       people: unknown[];
       places: Record<string, { name: string }>;
       encounters: { foes: Record<string, unknown> }[];
@@ -37,6 +37,10 @@ describe('the library as table packs', () => {
     expect(b.chapters.every((chapter) => chapter.pages.length > 0)).toBe(true);
     expect(b.heroes.length).toBeGreaterThanOrEqual(3);
     expect(b.heroes.every((hero) => typeof hero.sheet.abilities === 'object')).toBe(true);
+    // A hero's QR code stays readable on a screen: its text well inside a code's 2,953 bytes.
+    expect(
+      b.heroes.every((hero) => (hero.code?.length ?? 0) > 0 && (hero.code?.length ?? 0) <= 2000),
+    ).toBe(true);
     expect(b.people.length).toBeGreaterThan(0);
     expect(Object.values(b.places).every((place) => place.name.length > 0)).toBe(true);
     expect(b.encounters.every((fight) => Object.keys(fight.foes).length > 0)).toBe(true);

@@ -14,9 +14,10 @@ import './styles/throw.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
-import { must } from './html.ts';
+import { h, must } from './html.ts';
 import { bookIds, openBook } from './packs/library.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';
+import { decodeHeroCode, HeroCodeError, heroFromCode } from './player/hero-code.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
 import { keepOffline } from './offline.ts';
@@ -44,6 +45,22 @@ async function route(): Promise<{ screen: string; campaign: string | null; rest:
   return { screen: 'start', campaign: null, rest: '' };
 }
 
+/** The player's card from a hero's code, in the phone's copy of the book when it has one. */
+async function openHeroCode(text: string): Promise<() => void> {
+  try {
+    const code = await decodeHeroCode(text);
+    const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
+    const { campaign, hero } = heroFromCode(code, book);
+    document.title = `${hero.name} · ${campaign.title}`;
+    return mountPlayer(app, campaign, hero);
+  } catch (error) {
+    const reason = error instanceof HeroCodeError ? error.message : 'Код героя не открылся.';
+    app.innerHTML =
+      h`<div class="loading is-error"><p>${reason}</p><p><a href="#start">К книгам на этом устройстве</a></p></div>`.text;
+    return () => undefined;
+  }
+}
+
 async function render(): Promise<void> {
   leave?.();
   leave = null;
@@ -53,6 +70,12 @@ async function render(): Promise<void> {
     document.body.dataset['screen'] = 'tv';
     app.innerHTML =
       '<div class="tv-idle"><span>Living Tabletop World</span><b>Стол без сети</b></div>';
+    return;
+  }
+  // A hero's QR code (offline Stage 1260): the whole sheet in the address, no book needed.
+  if (location.hash.startsWith('#hero-')) {
+    document.body.dataset['screen'] = 'player';
+    leave = await openHeroCode(location.hash.slice('#hero-'.length));
     return;
   }
   const { screen, campaign: id, rest } = await route();

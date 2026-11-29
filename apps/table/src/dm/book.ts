@@ -250,6 +250,38 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       case 'cast':
         cast(JSON.parse(target.dataset['view'] ?? '{"kind":"cover"}') as TvView, target);
         break;
+      case 'qr-big': {
+        // The DM turns the tablet to the player: the hero's code across the whole screen.
+        const svg = target.querySelector('svg.qr');
+        if (!svg) break;
+        const layer = document.createElement('div');
+        layer.className = 'qr-overlay';
+        layer.setAttribute('role', 'dialog');
+        layer.setAttribute('aria-modal', 'true');
+        layer.setAttribute('aria-label', `Код героя ${target.dataset['name'] ?? ''}`);
+        const big = svg.cloneNode(true) as SVGElement;
+        big.setAttribute('class', 'qr is-big');
+        const name = document.createElement('p');
+        name.textContent = target.dataset['name'] ?? '';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'plate-button';
+        close.textContent = 'Закрыть';
+        layer.append(big, name, close);
+        const shut = () => {
+          layer.remove();
+          window.removeEventListener('keydown', onEsc);
+          target.focus();
+        };
+        const onEsc = (e: KeyboardEvent) => {
+          if (e.key === 'Escape') shut();
+        };
+        layer.addEventListener('click', shut);
+        window.addEventListener('keydown', onEsc);
+        dm.append(layer);
+        close.focus();
+        break;
+      }
       case 'person': {
         const person = campaign.people.find((p) => p.key === target.dataset['key']);
         if (!person) break;

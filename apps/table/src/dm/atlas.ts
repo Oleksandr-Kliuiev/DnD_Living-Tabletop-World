@@ -48,16 +48,18 @@ export function peopleSpread(campaign: Campaign, index: number): SpreadView {
 }
 
 /**
- * The address a player's phone opens: this app, the hero's card. Stage 1260 makes the code carry
- * the hero's sheet itself, so the phone needs no network.
+ * The address a player's phone opens: this app with the hero's whole sheet in it (offline Stage
+ * 1260), so the phone needs neither a network nor the book. A pack made before the codes opens the
+ * hero by name in the phone's own copy of the book.
  */
 export function heroLink(campaign: Campaign, hero: Hero): string {
   const base = location.href.split('#')[0] ?? '';
-  return `${base}#player-${campaign.id}-${hero.key}`;
+  return hero.code ? `${base}#hero-${hero.code}` : `${base}#player-${campaign.id}-${hero.key}`;
 }
 
 function qr(text: string, label: string): Html {
-  const code = qrcode(0, 'M');
+  // A sheet makes a long code: the lowest error correction keeps its squares large enough.
+  const code = qrcode(0, text.length > 600 ? 'L' : 'M');
   code.addData(text, 'Byte');
   code.make();
   const count = code.getModuleCount();
@@ -71,7 +73,7 @@ function qr(text: string, label: string): Html {
   }
   const size = count + 2 * quiet;
   return raw(
-    `<svg class="qr" viewBox="0 0 ${String(size)} ${String(size)}" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><rect width="${String(size)}" height="${String(size)}" fill="#fff"/><path d="${path}" fill="#111"/></svg>`,
+    `<svg class="qr" viewBox="0 0 ${String(size)} ${String(size)}" role="img" aria-label="${esc(label)}" data-link="${esc(text)}" shape-rendering="crispEdges"><rect width="${String(size)}" height="${String(size)}" fill="#fff"/><path d="${path}" fill="#111"/></svg>`,
   );
 }
 
@@ -96,8 +98,8 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
     <div class="hero-abilities">${ABILITIES.map((a) => h`<span><small>${ABILITY[a].short}</small><b>${signed(abilityMod(s, a))}</b></span>`)}</div>
     <div class="hero-text">${paragraphs(hero.description)}</div>
     <div class="handoff">
-      ${qr(heroLink(campaign, hero), `QR-код героя ${hero.name}`)}
-      <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками. В демо код открывает эту страницу; в приложении код несёт самого героя, и связь с книгой не нужна.</p>
+      <button type="button" class="qr-open" data-act="qr-big" data-name="${hero.name}" aria-label="Показать код героя ${hero.name} крупно">${qr(heroLink(campaign, hero), `QR-код героя ${hero.name}`)}<span>Показать крупно</span></button>
+      <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками. Код несёт весь лист героя: телефону не нужны ни сеть, ни эта книга.</p>
       <a class="cast is-wide is-quiet" href="#player-${campaign.id}-${hero.key}">${icon('people')}<span>Открыть экран игрока</span></a></div>
     </div>
   </article>`;
