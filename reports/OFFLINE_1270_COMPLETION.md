@@ -36,14 +36,14 @@ Work order `work-orders/OFFLINE_1270.md`; the owner's word and answer
 
 ## Checks
 
-| Check | Result |
-| --- | --- |
-| `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` | Pass |
-| `pnpm run context-budget` | Pass: 188 active files, none over the target |
-| `pnpm run test` | Pass: 15 files, 161 tests (all 53 books walked dry, the pack format, fair dice, fights, hero codes, boundaries) |
-| `pnpm run clean && pnpm run build` | Pass |
-| All 53 packs built from the moved materials | Pass: 53 files, 429 MB |
-| `pnpm run test:table` (Chromium, iPad WebKit) | 27 pass, 1 skipped by design (the offline open, Chromium only) |
+| Check                                                          | Result                                                                                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck` | Pass                                                                                                            |
+| `pnpm run context-budget`                                      | Pass: 188 active files, none over the target                                                                    |
+| `pnpm run test`                                                | Pass: 15 files, 161 tests (all 53 books walked dry, the pack format, fair dice, fights, hero codes, boundaries) |
+| `pnpm run clean && pnpm run build`                             | Pass                                                                                                            |
+| All 53 packs built from the moved materials                    | Pass: 53 files, 429 MB                                                                                          |
+| `pnpm run test:table` (Chromium, iPad WebKit)                  | 27 pass, 1 skipped by design (the offline open, Chromium only)                                                  |
 
 **Adversarial pass.** Every file the builder read under `apps/web` was listed by instrumenting a
 dry build of all 53 books (704 paths) before the move; each now resolves under
