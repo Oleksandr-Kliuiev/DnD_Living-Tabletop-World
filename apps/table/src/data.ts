@@ -148,7 +148,12 @@ export interface Encounter {
   readonly title: string;
   readonly location: string;
   readonly trigger: string;
-  readonly battlefield: { readonly width: number; readonly height: number };
+  readonly battlefield: {
+    readonly width: number;
+    readonly height: number;
+    readonly difficult?: readonly { readonly x: number; readonly y: number }[];
+    readonly cover?: readonly { readonly x: number; readonly y: number; readonly level: string }[];
+  };
   readonly combatants: readonly {
     readonly entity: string;
     readonly side: 'party' | 'hostile' | 'neutral';

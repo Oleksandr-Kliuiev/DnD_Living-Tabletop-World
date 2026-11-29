@@ -22,7 +22,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-1210-frame`, report `reports/OFFLINE_1210_COMPLETION.md`; Stage 1220 (every library
   book a pack, all 2,985 spreads walked) on `claude/offline-1220-books`; Stage 1230 (LTW DM's
   external screen shows the book's TV) on `claude/offline-1230-tv`; Stage 1240 (fair dice tested, limits,
-  the table's roll on the TV) on `claude/offline-1240-dice`.
+  the table's roll on the TV) on `claude/offline-1240-dice`; Stage 1250 (the fight; all 175 fights
+  walked) on `claude/offline-1250-fight`.
 
 ## Request — the whole interface as a book, 2026-11-23
 

@@ -358,10 +358,13 @@
   font-size: 0.85rem;
 }
 .tv-hint {
+  /* Low in the middle: the TV's own titles sit at the top left. */
   position: absolute;
-  left: max(14px, env(safe-area-inset-left, 0px));
-  top: max(14px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
   margin: 0;
+  text-align: center;
   max-width: 60ch;
   padding: 0.5em 0.8em;
   border-radius: 6px;
