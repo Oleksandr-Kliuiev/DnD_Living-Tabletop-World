@@ -9,7 +9,7 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   (the whole campaign; the interface is the book; its design the session's to propose), the TV as
   the DM's second screen, dice for the DM and for everyone on the TV, and the player's card with
   dice; «Сделай демо для мастера и игрока.» (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`).
-  Program `docs/OFFLINE_TABLE_PLAN.md` (Stages 1200–1290), ADR 0076 (proposed).
+  Program `docs/OFFLINE_TABLE_PLAN.md` (Stages 1200–1290), ADR 0076 (accepted 2026-11-29).
 - Authorized: Stages 1200–1260. Stage 1200 (the plan, the ADR, the demo) ended with the owner's
   look; then «Приступай к интеграции в проект» and his answers to §11 (record `integration`): the
   local client `apps/table` beside the online product, Stages 1210–1260 back to back, each its own
@@ -24,7 +24,17 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   external screen shows the book's TV) on `claude/offline-1230-tv`; Stage 1240 (fair dice tested, limits,
   the table's roll on the TV) on `claude/offline-1240-dice`; Stage 1250 (the fight; all 175 fights
   walked) on `claude/offline-1250-fight`; Stage 1260 (the hero by QR code carrying the sheet; all 227
-  heroes opened) on `claude/offline-1260-player`. Stages 1210-1260 done; 1270 waits for the owner.
+  heroes opened) on `claude/offline-1260-player`. Stages 1210-1260 done.
+- Owner 2026-11-29: «Делай слияние. Удаляй онлайн части. Приступай к этапу 1280. И сделай
+  адаптивную веб-версию для всех экранов чтобы не зависеть от приложений, если что-то пойдет не
+  так.», and to the question about the studio's scripts: "Remove everything" (record `removal`).
+  PRs 115–121 merged (main `194ca2ae`). Authorized: Stage 1270 (remove the online product, the
+  studio's scripts with it; the 53 books stay as data and keep turning into packs), Stage 1280 (the
+  native apps as offline shells with the bundled client) and the responsive web version for every
+  screen (phone, tablet, laptop, TV) as the fallback without the apps; each its own pull request.
+  Deployment, hosting the web version and switching off the VPS stay his.
+- Status: Stage 1270 on `claude/offline-1270-remove-online` (`work-orders/OFFLINE_1270.md`,
+  `reports/OFFLINE_1270_COMPLETION.md`).
 
 ## Request — the whole interface as a book, 2026-11-23
 

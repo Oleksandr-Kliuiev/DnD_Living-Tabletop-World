@@ -80,10 +80,10 @@ export async function buildBook(
 ): Promise<Built> {
   const id = spec.id;
   const base = join(root, spec.dir);
-  const kit = join(root, 'apps/web/src/assets/ui-kit');
+  const kit = join(root, 'campaigns/interface/kit');
   const book = await load(join(root, `fixtures/campaign-library/${id}/book.json`));
   const edition = await load(join(base, spec.edition));
-  const themes: J[] = await load(join(root, 'apps/web/src/visual/campaign-themes/catalog.json'));
+  const themes: J[] = await load(join(root, 'campaigns/interface/themes.json'));
   const theme = themes.find((t) => t.id === id) ?? {};
   // Older books keep their pictures in `assets/manifest.json` + `assets/runtime/`; the 2026
   // collections in `illustrations/` (the opening plate, portrait cards) and `assets/table/`
@@ -105,14 +105,14 @@ export async function buildBook(
   for (const name of MATERIALS) {
     const entry = await add(
       `m-${name}`,
-      join(root, 'apps/web/public/book-materials', id, `${name}.webp`),
+      join(root, 'campaigns/interface/book-materials', id, `${name}.webp`),
       'material',
     );
     if (entry) materials[name] = entry.src;
   }
   const ornament = await add(
     'm-ornament',
-    join(root, `apps/web/public/table-materials/${id}.webp`),
+    join(root, `campaigns/interface/table-materials/${id}.webp`),
     'material',
   );
   if (ornament) materials['ornament'] = ornament.src;
@@ -176,8 +176,7 @@ export async function buildBook(
     let img: Picture | null = null;
     const catalog = catalogOf.get(key);
     if (runtime.has(key)) img = await add(key, runtime.get(key), 'item');
-    else if (catalog)
-      img = await add(`kit-${catalog}`, join(kit, `catalog/items/${catalog}.webp`), 'item');
+    else if (catalog) img = await add(`kit-${catalog}`, join(kit, `items/${catalog}.webp`), 'item');
     items[key] = { key, name: e.name, description: e.description, img };
   }
 
@@ -207,7 +206,7 @@ export async function buildBook(
       if (art)
         weapons.push({
           id: w,
-          art: await add(`kit-${w}`, join(kit, `catalog/${art}.webp`), 'item'),
+          art: await add(`kit-${w}`, join(kit, `${art}.webp`), 'item'),
         });
     }
     const spells: J[] = [];
@@ -216,7 +215,7 @@ export async function buildBook(
         spells.push({
           id: s,
           art: SPELL_ART.has(s)
-            ? await add(`kit-${s}`, join(kit, `catalog/spells/${s}.webp`), 'item')
+            ? await add(`kit-${s}`, join(kit, `spells/${s}.webp`), 'item')
             : null,
         });
       }

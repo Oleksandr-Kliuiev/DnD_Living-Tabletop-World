@@ -58,5 +58,18 @@
     },
     "notAsked": "Players' rolls on the TV and the order of §10 were not asked; the plan's recommendations stand (players roll on their phones; build beside, then remove).",
     "asked": "AskUserQuestion in the session, 2026-11-29; the owner picked every recommended option."
+  },
+  "removal": {
+    "date": "2026-11-29",
+    "ownerWords": "Делай слияние. Удаляй онлайн части. Приступай к этапу 1280. И сделай адаптивную веб-версию для всех экранов чтобы не зависеть от приложений, если что-то пойдет не так.",
+    "question": "The studio's scripts that turn campaign sources into books need the server's code: keep them as a tool, or remove everything?",
+    "answer": "Remove everything (Recommended)",
+    "readAs": {
+      "merge": "PRs 115–121 merged into main in order (main 194ca2ae).",
+      "stage1270": "Remove the server, the online client, the packages only they used, the deployment, the online tests and CI jobs, and the studio's scripts; the 53 books stay as data and keep turning into packs; a new book later needs a small tool of its own.",
+      "stage1280": "LTW DM and LTW Player as offline shells around the bundled table client.",
+      "responsiveWeb": "The table client usable in a browser on a phone, a tablet, a laptop and a TV, so the table does not depend on the apps.",
+      "stillTheOwners": "Merging these new PRs, hosting or deploying the web version, App Store and Play uploads, switching off the VPS."
+    }
   }
 }

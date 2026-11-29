@@ -8,12 +8,15 @@ The model selected in the session does the work. `EFFORT_MATRIX.md` and work-ord
 
 # Living Tabletop World Agent Instructions
 
-Owner request 2026-11-29 (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`): the project's goal changes
+Owner request 2026-11-29 (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`): the project's goal changed
 to offline play only — the DM's book, the TV as the DM's second screen, dice for the DM and for the
-table, the player's card with dice; every online part to go (`docs/OFFLINE_TABLE_PLAN.md`, ADR 0076
-proposed). Authorized: Stage 1200 only (the plan and the demo for the DM and the player,
-`docs/design/offline-table/`), ending with a hard stop; nothing of the online product is removed
-before the owner opens the later stages; merges, deployment and switching off the VPS stay his.
+table, the player's card with dice (`docs/OFFLINE_TABLE_PLAN.md`, ADR 0076 accepted). Stages
+1200–1260 done and merged; then (record `removal`): Stage 1270 removes the online product and the
+studio's scripts ("Remove everything"), Stage 1280 makes the native apps offline shells, and the
+table client becomes a responsive web version for every screen; each its own pull request.
+Deployment, hosting and switching off the VPS stay his. **Since Stage 1270 the product is
+`apps/table` alone**: no server, database, AI or deployment. Many older entries below and in
+`docs/` name code that is now only in git history (up to `194ca2ae`).
 
 Owner request 2026-11-23 (`reviews/OWNER_BOOK_INTERFACE_2026-11-23.json`): the whole interface as
 a book (`docs/BOOK_INTERFACE_PLAN.md`, ADR 0075, acceptance map `docs/BOOK_INTERFACE_MAP.md`);
