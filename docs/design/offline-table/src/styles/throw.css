@@ -151,15 +151,21 @@
   gap: 0.45em;
   min-height: 40px;
   padding: 8px 13px;
-  border: 1px solid #e1cfa1a8;
+  /* The campaign's own colours: the throw's dark veil tone, its accent on the rim and on hover. */
+  border: 1px solid color-mix(in srgb, var(--accent, #e1cfa1) 65%, transparent);
   border-radius: 4px;
-  background: #131e20a8;
+  background: color-mix(in srgb, var(--throw-far) 80%, transparent);
   color: #fff6df;
   font: 560 13px/1.25 var(--font-ui);
   backdrop-filter: blur(6px);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
-.plate-button:hover {
-  background: #243b3bea;
+.plate-button:hover,
+.plate-button:focus-visible {
+  border-color: var(--accent, #e1cfa1);
+  background: color-mix(in srgb, var(--accent, #e1cfa1) 28%, var(--throw-far));
 }
 .end-throw {
   position: absolute;
