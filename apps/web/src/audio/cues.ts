@@ -1,6 +1,6 @@
 import type { RollEntry } from '@ltw/contracts';
 
-import { soundOut } from '../dice/audio.ts';
+import { soundOut } from '@ltw/sound';
 import { seeded } from './schedule.ts';
 
 /**

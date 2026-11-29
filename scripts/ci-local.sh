@@ -7,6 +7,7 @@
 #   Build and integration tests  Build, Migrate twice, Seed twice, Integration tests
 #   UI and API journeys (i/3)    Build, Chromium, a third of the journeys (--shard=i/3); here
 #                                one run of all of them, on the build above
+#   Table client                 Book packs, the table's build, its journeys (Chromium, iPad WebKit)
 #   Deployment check             deploy/verify/ci.sh (LTW_SKIP_DEPLOY_CHECK=1 skips it here)
 #   CI passed                    fails unless every job above succeeded; nothing to run here
 set -euo pipefail
@@ -31,6 +32,10 @@ step 'Seed again (idempotent)';    pnpm run seed:ravenford
 step 'Integration tests';          pnpm run test:integration
 step 'Chromium for UI journeys';  pnpm exec playwright install chromium
 step 'UI and API journeys';       pnpm run test:e2e
+step 'Book packs';                pnpm run table:packs
+step 'Build the table client';    pnpm run table:build
+step 'WebKit for table journeys'; pnpm exec playwright install webkit
+step 'Table journeys';            pnpm run test:table
 # The CI workflow's Deployment check (Docker, free ports 80/443); LTW_SKIP_DEPLOY_CHECK=1 skips it.
 if [ "${LTW_SKIP_DEPLOY_CHECK:-}" != 1 ]; then
   step 'Deployment check';         bash deploy/verify/ci.sh

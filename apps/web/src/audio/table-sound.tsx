@@ -10,7 +10,7 @@ import { useCallback, useEffect } from 'react';
 
 import type { WorldApi } from '../api/client.ts';
 import { useResource } from '../api/resource.ts';
-import { soundOut } from '../dice/audio.ts';
+import { soundOut } from '@ltw/sound';
 import { useDiceSettings } from '../dice/settings.ts';
 import { useRereadOn } from '../world/use-world-data.ts';
 import { AmbiencePlayer } from './ambience.ts';

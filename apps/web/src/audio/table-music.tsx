@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import type { WorldApi } from '../api/client.ts';
 import { useServerClock } from '../api/server-clock.ts';
-import { soundOut } from '../dice/audio.ts';
+import { soundOut } from '@ltw/sound';
 import { useDiceSettings } from '../dice/settings.ts';
 import { MusicPlayer, musicPlan } from './music.ts';
 import { useSoundRunning, useWaitForSound } from './sound-on.tsx';

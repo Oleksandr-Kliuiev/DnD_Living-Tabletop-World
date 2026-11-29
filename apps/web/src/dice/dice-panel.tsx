@@ -10,7 +10,7 @@ import { RandomTables } from '../library/random-tables.tsx';
 import { SharedScreenSheet } from '../online/shared-screen.tsx';
 import { Sheet } from '../shell/sheet.tsx';
 import type { Shell } from '../shell/use-shell.ts';
-import { unlockAudio } from './audio.ts';
+import { unlockAudio } from '@ltw/sound';
 import { AskForCheck, CheckRoller } from './check-forms.tsx';
 import { Requests, RollLog } from './requests-log.tsx';
 import { RollBuilder } from './roll-builder.tsx';

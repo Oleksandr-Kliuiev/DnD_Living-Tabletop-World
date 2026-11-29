@@ -1,17 +1,13 @@
 import { Quaternion, Vector3 } from 'three';
 
-import { landOn, rotate, topSlot } from '../../../../../../apps/web/src/dice/engine/landing.ts';
-import { dieMesh } from '../../../../../../apps/web/src/dice/engine/mesh.ts';
+import { landOn, rotate, topSlot } from '../../../../../../packages/dice/src/landing.ts';
+import { dieMesh } from '../../../../../../packages/dice/src/mesh.ts';
 import {
   simulate,
   type Simulation,
   type Wall,
-} from '../../../../../../apps/web/src/dice/engine/simulate.ts';
-import {
-  solidOf,
-  type DieKind,
-  type Solid,
-} from '../../../../../../apps/web/src/dice/engine/solids.ts';
+} from '../../../../../../packages/dice/src/simulate.ts';
+import { solidOf, type DieKind, type Solid } from '../../../../../../packages/dice/src/solids.ts';
 import { faceCanvases, type Palette } from './faces.ts';
 import { createView, type Bounds } from './view.ts';
 

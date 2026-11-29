@@ -16,10 +16,10 @@
     ],
     "ask": "A demo for the DM and for the player."
   },
-  "authorizedStages": [1200],
+  "authorizedStages": [1200, 1210, 1220, 1230, 1240, 1250, 1260],
   "stage1200": "Documents (docs/OFFLINE_TABLE_PLAN.md, ADR 0076 proposed, work-orders/STAGE_1200.md) and the demo for the DM and the player (docs/design/offline-table/), ending with a hard stop for the owner's look and his answers to the plan's questions.",
   "notAuthorized": [
-    "Removing anything of the online product (the plan's Stage 1270) or any stage after 1200: they wait for the owner's acceptance of the demo and his word.",
+    "Removing the online product (Stage 1270) and anything after 1260.",
     "Switching off the VPS or its accounts, merging, deploying: the owner's acts."
   ],
   "pictures": "The demo uses the campaigns' own pictures and book materials already in the repository; no picture was generated and no provider was called.",
@@ -31,6 +31,32 @@
       "said": "http://127.0.0.1:5173/player.html Мне нравится как модель Astra сделала бросок кубика. Сделай для экрана игрока такой же.",
       "then": "Вот ссылка https://github.com/edlung/DnD_Living-Tabletop-World/commit/f285e9b59dc0005b72f883033bd9c30f660ebe36 … там есть демо новое",
       "consequence": "The player's throw in the demo is Astra's from that commit (the veil, the caption, the painted dice tumbling across their stretch, the total and its sum, «Закрыть»), carried to every die of the card; the Lighthouse keeps Astra's lapis and emerald, the Crown of Others' Bones the same enamel in its own colours. The DM's and the TV's dice are unchanged."
+    },
+    {
+      "when": "After the player's throw was carried over",
+      "said": "другая сессия сделала демо и скопировала движок броска кубика. Но я зпметил разницу, Astra сделала это плавнее",
+      "consequence": "The DM's and the TV's dice throw as Astra's too (src/dice-stage.ts over the player's throw); published as a new page, https://claude.ai/artifact/Uw9UDiSFZbdgq87J8vb1Hg."
+    },
+    {
+      "when": "Looking at the DM's book",
+      "said": "Header и Footer занимает много места. Сделай их элементами книги.",
+      "consequence": "Running heads, the contents as a bookmark, the ribbon's end, the dice tray and the TV miniature in the binding's lower margin."
+    },
+    {
+      "when": "Then",
+      "said": "кубики в футере сделай красивыми сгенерированными; проработай экран игрока. навыки должны быть тоже с иконками; на экране броска, кнопка закрыть должна соответствовать цветам кампании",
+      "consequence": "62 pictures by Codex CLI in each campaign's style (dice with blank faces, ability and skill icons); the player's card reworked; Close in the campaign's colours."
     }
-  ]
+  ],
+  "integration": {
+    "said": "Приступай к интеграции в проект.",
+    "answers": {
+      "stages": "1210–1260 in a row (Recommended): the local client apps/table beside the online product, each stage its own pull request, back to back; removal (1270) waits for the owner's look at the finished app.",
+      "dmDevice": "iPad with LTW DM (Recommended); a laptop's browser works as well.",
+      "books": "All 55 as packs (Recommended): one starter book in the app, the rest added as files or downloads before the game.",
+      "workshopAndAi": "Out of the product (Recommended): the campaign pipeline stays the studio's tool."
+    },
+    "notAsked": "Players' rolls on the TV and the order of §10 were not asked; the plan's recommendations stand (players roll on their phones; build beside, then remove).",
+    "asked": "AskUserQuestion in the session, 2026-11-29; the owner picked every recommended option."
+  }
 }

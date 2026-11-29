@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { DieKind } from './solids.ts';
+import type { DieKind } from '@ltw/dice';
 
 /**
  * The dice's faces (Stage 510): the GPT obsidian surface (`textures/dice-obsidian.webp`) under the

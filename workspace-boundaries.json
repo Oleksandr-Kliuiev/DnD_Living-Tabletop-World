@@ -98,6 +98,18 @@
       "forbiddenGroups": ["ai-providers", "persistence-drivers", "server-io"],
       "browser": true
     },
+    "@ltw/dice": {
+      "path": "packages/dice",
+      "mayDependOn": [],
+      "forbiddenGroups": ["ai-providers", "persistence-drivers", "server-io"],
+      "browser": true
+    },
+    "@ltw/sound": {
+      "path": "packages/sound",
+      "mayDependOn": [],
+      "forbiddenGroups": ["ai-providers", "persistence-drivers", "server-io"],
+      "browser": true
+    },
     "@ltw/server": {
       "path": "apps/server",
       "mayDependOn": [
@@ -112,7 +124,13 @@
     },
     "@ltw/web": {
       "path": "apps/web",
-      "mayDependOn": ["@ltw/ui", "@ltw/contracts"],
+      "mayDependOn": ["@ltw/ui", "@ltw/dice", "@ltw/sound", "@ltw/contracts"],
+      "forbiddenGroups": ["ai-providers", "persistence-drivers", "server-io"],
+      "browser": true
+    },
+    "@ltw/table": {
+      "path": "apps/table",
+      "mayDependOn": ["@ltw/dice", "@ltw/sound"],
       "forbiddenGroups": ["ai-providers", "persistence-drivers", "server-io"],
       "browser": true
     }

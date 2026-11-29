@@ -6,7 +6,7 @@ import type { WorldApi } from '../api/client.ts';
 import { useResource } from '../api/resource.ts';
 import { cueFor, playCue } from '../audio/cues.ts';
 import { useWaitForSound } from '../audio/sound-on.tsx';
-import { playImpacts } from '../dice/audio.ts';
+import { playImpacts } from '@ltw/sound';
 import { useDiceSettings } from '../dice/settings.ts';
 import {
   purposeWords,

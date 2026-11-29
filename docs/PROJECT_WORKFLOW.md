@@ -10,12 +10,16 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   the DM's second screen, dice for the DM and for everyone on the TV, and the player's card with
   dice; «Сделай демо для мастера и игрока.» (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`).
   Program `docs/OFFLINE_TABLE_PLAN.md` (Stages 1200–1290), ADR 0076 (proposed).
-- Authorized: Stage 1200 only — the plan, the ADR and the demo (`work-orders/STAGE_1200.md`,
-  `docs/design/offline-table/`). It ends with a hard stop for the owner's look at the demo and his
-  answers to the plan's questions (§11). Nothing of the online product is removed before he opens
-  the later stages; merging, deployment and switching off the VPS stay his.
-- Status 2026-11-29: Stage 1200 done on `claude/brave-lovelace-m57zme`; the demo is the owner's
-  private page; report `reports/STAGE_1200_COMPLETION.md`.
+- Authorized: Stages 1200–1260. Stage 1200 (the plan, the ADR, the demo) ended with the owner's
+  look; then «Приступай к интеграции в проект» and his answers to §11 (record `integration`): the
+  local client `apps/table` beside the online product, Stages 1210–1260 back to back, each its own
+  pull request, documents `work-orders/OFFLINE_<stage>.md` and `reports/OFFLINE_<stage>_COMPLETION.md`
+  (another program uses `STAGE_1200`/`STAGE_1210`). Removing the online product (1270) and later
+  stages wait for his word; merging, deployment and switching off the VPS stay his.
+- Status 2026-11-29: Stage 1200 done (`claude/brave-lovelace-m57zme`, the demo's corrections on
+  `claude/offline-table-astra-dice-all`, page https://claude.ai/artifact/Uw9UDiSFZbdgq87J8vb1Hg);
+  Stage 1210 (the frame: `packages/dice`, `packages/sound`, `apps/table`, book packs, offline) on
+  `claude/offline-1210-frame`, report `reports/OFFLINE_1210_COMPLETION.md`.
 
 ## Request — the whole interface as a book, 2026-11-23
 

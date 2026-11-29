@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { cueFor, playCue } from '../audio/cues.ts';
 import { nativeHaptic } from '../native/signals.ts';
-import { listenForUnlock, playImpacts, type Impact } from './audio.ts';
+import { listenForUnlock, playImpacts, type Impact } from '@ltw/sound';
 import type { DiceEngine, DieRequest, Landing } from './engine/index.ts';
 import { animates, useDiceSettings, type DiceSettings } from './settings.ts';
 import { useDiceTable } from './table.tsx';
@@ -39,7 +39,7 @@ const within = <T,>(promise: Promise<T | null>, ms: number): Promise<T | null> =
 
 /** The engine's first load (a chunk, textures, shaders) may take this long before a roll goes on. */
 const ENGINE_WAIT_MS = 2500;
-/** A throw lasts at most five seconds (`engine/simulate.ts`); past this the plate tells the numbers. */
+/** A throw lasts at most five seconds (`@ltw/dice` `simulate.ts`); past this the plate tells the numbers. */
 const LANDING_WAIT_MS = 5500;
 
 const requestsOf = (group: RollGroup): DieRequest[] =>

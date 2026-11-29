@@ -4,22 +4,23 @@ import type { Sides } from './roll.ts';
 /**
  * Pictures each campaign has painted for the table's controls, by Codex CLI in that campaign's own
  * style (originals and prompts: ~/Documents/living-tabletop-world-art/offline-table-dice-2026-11-29/
- * and offline-table-skills-2026-11-29/): the dice of the DM's tray and the player's thumb, the
+ * and offline-table-skills-2026-11-29/; in the repository campaigns/interface/table-ui/): the dice of the DM's tray and the player's thumb, the
  * icons of the six abilities and eighteen skills. The dice faces are blank; numerals are printed
  * over them in code.
  */
-const ART = import.meta.glob<string>('./art/*/*.webp', {
+const UI = '../../../../campaigns/interface/table-ui';
+const ART = import.meta.glob<string>('../../../../campaigns/interface/table-ui/*/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
 export const diceArt = (campaign: string, sides: Sides): string | undefined =>
-  ART[`./art/${campaign}/dice-d${String(sides)}.webp`];
+  ART[`${UI}/${campaign}/dice-d${String(sides)}.webp`];
 
 /** An ability (`str` … `cha`) or a skill (`acrobatics` …). */
 export const skillArt = (campaign: string, key: string): string | undefined =>
-  ART[`./art/${campaign}/skill-${key}.webp`];
+  ART[`${UI}/${campaign}/skill-${key}.webp`];
 
 /** A die of the tray or the player's thumb: the campaign's painted die, its numeral printed over. */
 export const dieFace = (campaign: string, s: Sides) => {

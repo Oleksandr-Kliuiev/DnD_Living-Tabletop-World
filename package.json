@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "node scripts/lint-parts.ts",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/table",
     "context-budget": "node scripts/context-budget/cli.ts",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
@@ -51,7 +51,10 @@
     "pearl:book": "node --conditions=@ltw/source scripts/moon-pearl/render.ts",
     "pearl:art": "node --input-type=module -e \"import('./scripts/moon-pearl/assets.ts').then(m => m.prepareAssets())\"",
     "pearl:check": "vitest run --project unit scripts/moon-pearl",
-    "pearl:import-art": "node --conditions=@ltw/source scripts/moon-pearl/import-art.ts"
+    "pearl:import-art": "node --conditions=@ltw/source scripts/moon-pearl/import-art.ts",
+    "table:packs": "node scripts/table-packs/build.ts",
+    "table:build": "pnpm --filter @ltw/table run build",
+    "test:table": "playwright test -c playwright.table.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

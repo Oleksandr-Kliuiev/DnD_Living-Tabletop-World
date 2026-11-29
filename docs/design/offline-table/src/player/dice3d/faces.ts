@@ -1,4 +1,4 @@
-import type { Solid } from '../../../../../../apps/web/src/dice/engine/solids.ts';
+import type { Solid } from '../../../../../../packages/dice/src/solids.ts';
 import lapisUrl from './art/item-d20-face.webp?url';
 import emeraldUrl from './art/item-d6-face.webp?url';
 

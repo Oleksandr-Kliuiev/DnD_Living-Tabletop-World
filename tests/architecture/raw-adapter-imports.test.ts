@@ -116,9 +116,12 @@ describe('raw adapter imports', () => {
 
   it('keeps the offline tools out of the application', async () => {
     const reaching: string[] = [];
+    // A bundler's config runs at build time, not in the application: the table client's
+    // (apps/table/vite.config.ts) uses the build tool that writes its service worker.
     for (const file of await sources(join(ROOT, 'apps')))
       if (
         !file.endsWith('.test.ts') &&
+        !file.endsWith('vite.config.ts') &&
         /from ['"][./]*scripts\//.test(await readFile(file, 'utf8'))
       )
         reaching.push(relative(ROOT, file).split(sep).join('/'));

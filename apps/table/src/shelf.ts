@@ -1,0 +1,127 @@
+import { dress } from './data.ts';
+import { h, icon, must } from './html.ts';
+import { PackError } from './packs/format.ts';
+import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.ts';
+import { loadState, saveState, StateFileError } from './packs/state-file.ts';
+
+/**
+ * The first screen (offline Stage 1210): the shelf of books on this table — the starter book the
+ * app ships with and the books added from `.ltwbook` files — each opening as the DM's book, the
+ * TV or a player's screen; adding and removing books; saving the table's state to a file and
+ * reading it back.
+ */
+function bookTile(book: ShelfBook): string {
+  return h`<article class="shelf-book" data-book="${book.id}">
+    <div class="shelf-cover">${book.cover ? h`<img src="${book.cover.thumb ?? book.cover.src}" alt="" />` : ''}<span class="shelf-title">${book.title}</span></div>
+    <div class="shelf-text"><p>${book.intent}</p><p class="muted">${book.duration.split('.')[0] ?? ''}</p></div>
+    <div class="shelf-actions">
+      <a class="primary" href="#dm-${book.id}">${icon('book')}<span>Книга мастера</span></a>
+      <a class="cast is-wide" href="#tv-${book.id}">${icon('tv')}<span>Телевизор</span></a>
+      <a class="cast is-wide" href="#player-${book.id}">${icon('people')}<span>Экран игрока</span></a>
+      ${book.source === 'device' ? h`<button type="button" class="cast is-quiet" data-remove="${book.id}">${icon('close')}<span>Убрать с устройства</span></button>` : ''}
+    </div>
+  </article>`.text;
+}
+
+function download(name: string, text: string): void {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  link.download = name;
+  link.click();
+  window.setTimeout(() => {
+    URL.revokeObjectURL(link.href);
+  }, 1000);
+}
+
+export async function mountShelf(app: HTMLElement): Promise<() => void> {
+  document.title = 'Стол без сети';
+  app.innerHTML = h`<div class="start">
+    <header class="start-head">
+      <span class="eyebrow">Living Tabletop World</span>
+      <h1>Стол без сети</h1>
+      <p class="lede">Игра за одним столом, без интернета и без сервера. Мастер ведёт игру по книге, телевизор показывает столу картинки, карту, бой и кубики, у игроков на телефонах — карточки героев.</p>
+    </header>
+    <section class="shelf" aria-label="Книги"><p class="muted">Загружаем книги…</p></section>
+    <section class="shelf-tools" aria-label="Книги и состояние на этом устройстве">
+      <label class="cast is-wide file-button">${icon('book')}<span>Добавить книгу из файла</span><input type="file" accept=".ltwbook" data-add hidden /></label>
+      <button type="button" class="cast is-wide" data-save>${icon('flag')}<span>Сохранить состояние в файл</span></button>
+      <label class="cast is-wide file-button">${icon('flag')}<span>Загрузить состояние из файла</span><input type="file" accept=".json,application/json" data-load hidden /></label>
+      <p class="shelf-note muted" role="status" aria-live="polite"></p>
+    </section>
+    <ol class="devices">
+      <li><span class="device-icon">${icon('book')}</span><b>Книга мастера</b><span>Планшет или ноутбук: вся кампания — сценарий, описания, реплики, подсказки.</span></li>
+      <li><span class="device-icon">${icon('tv')}</span><b>Телевизор</b><span>Второй экран того же устройства: кабель, AirPlay или трансляция. Показывает только то, что выводит мастер.</span></li>
+      <li><span class="device-icon">${icon('dice')}</span><b>Кубики</b><span>Мастер бросает себе или на стол: 3D-кубики катятся по приглушённой картинке телевизора.</span></li>
+      <li><span class="device-icon">${icon('people')}</span><b>Экран игрока</b><span>Карточка героя в стиле кампании и свои 3D-кубики.</span></li>
+    </ol>
+  </div>`.text;
+  const shelf = must<HTMLElement>(app, '.shelf');
+  const note = must<HTMLElement>(app, '.shelf-note');
+  const tell = (text: string) => {
+    note.textContent = text;
+  };
+
+  const paint = async () => {
+    const books = await listBooks();
+    shelf.innerHTML = books.length
+      ? books.map(bookTile).join('')
+      : '<p class="muted">На этом устройстве пока нет книг. Добавьте книгу из файла.</p>';
+    for (const tile of shelf.querySelectorAll<HTMLElement>('.shelf-book')) {
+      const book = books.find((b) => b.id === tile.dataset['book']);
+      if (book) dress(tile, book);
+    }
+  };
+
+  const onClick = (event: MouseEvent) => {
+    const target = event.target as Element;
+    const remove = target.closest<HTMLElement>('[data-remove]');
+    if (remove) {
+      const id = remove.dataset['remove'] ?? '';
+      void removeBook(id).then(async () => {
+        tell('Книга убрана с этого устройства.');
+        await paint();
+      });
+    } else if (target.closest('[data-save]')) {
+      const day = new Date().toISOString().slice(0, 10);
+      download(`стол-${day}.json`, JSON.stringify(saveState(localStorage)));
+      tell('Состояние стола сохранено в файл.');
+    }
+  };
+  const onChange = (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (input.matches('[data-add]')) {
+      tell('Добавляем книгу…');
+      void addBook(file)
+        .then(async (book) => {
+          tell(`Книга «${book.title}» добавлена на это устройство.`);
+          await paint();
+        })
+        .catch((error: unknown) => {
+          tell(error instanceof PackError ? error.message : 'Книга не добавилась.');
+        });
+    } else if (input.matches('[data-load]')) {
+      void file.text().then((text) => {
+        try {
+          const count = loadState(localStorage, text);
+          tell(`Состояние загружено: ${String(count)} записей.`);
+        } catch (error) {
+          tell(error instanceof StateFileError ? error.message : 'Файл не прочитался.');
+        }
+      });
+    }
+  };
+  app.addEventListener('click', onClick);
+  app.addEventListener('change', onChange);
+  try {
+    await paint();
+  } catch {
+    shelf.innerHTML = '<p class="muted">Книги не загрузились. Обновите страницу.</p>';
+  }
+  return () => {
+    app.removeEventListener('click', onClick);
+    app.removeEventListener('change', onChange);
+  };
+}

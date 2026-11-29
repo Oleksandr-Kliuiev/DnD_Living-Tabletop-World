@@ -1,0 +1,31 @@
+# The local client (`apps/table`, offline Stages 1210-1260)
+
+Play at one table with no server, account or network: the DM's book, the TV (a second window or
+screen of the DM's device) and a player's card. Plan `docs/OFFLINE_TABLE_PLAN.md`; ADR 0076
+(proposed); work orders `work-orders/OFFLINE_<stage>.md`. Grown from the demo
+`docs/design/offline-table/` (TypeScript modules rendering template strings, no React); the online
+client `apps/web` stays until Stage 1270 and shares only `@ltw/dice` and `@ltw/sound`.
+
+Start with `src/main.ts` (routes `#dm-<book>`, `#tv-<book>`, `#player-<book>[-<hero>]`, else the
+shelf), then only the part the task needs:
+
+| Folder / file    | Role                                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/shelf.ts`   | The first screen: books on this table, adding a `.ltwbook` file, the state file                                                                                                                        |
+| `src/packs/`     | `format.ts` the pack file, `paths.ts` picture paths, `library.ts` starters and added books, `device.ts` IndexedDB, `shelf.ts` shelf entries, `state-file.ts` saving and reading back the table's state |
+| `src/dm/`        | The DM's book: spreads (`book.ts`, `leaves.ts`, `story.ts`, `atlas.ts`, `notes.ts`), cards, the fight, the tray, the TV miniature                                                                      |
+| `src/tv/`        | The TV: views and the screen that follows the book                                                                                                                                                     |
+| `src/player/`    | The player's card and the throw (`throw.ts`, `dice3d/` Astra's painted dice)                                                                                                                           |
+| `src/link.ts`    | Book → TV messages inside one browser (window messages and a broadcast channel)                                                                                                                        |
+| `src/art.ts`     | The controls a book painted for itself (`ui/` of its pack)                                                                                                                                             |
+| `src/offline.ts` | Registers the service worker the build writes (`scripts/table-packs/offline-worker.ts`)                                                                                                                |
+
+Book packs are made by `scripts/table-packs/build.ts` (`pnpm run table:packs`): the starter book
+into `public/packs/` (git-ignored), every book as `packs-out/<id>.ltwbook`. Every word in a book is
+the campaign's own; the client writes none. Text from a pack is data: render it through `h`
+(escaped) or `esc`, never `raw`. State on the device uses `store` (`html.ts`, prefix
+`ltw-table:`), which the state file carries.
+
+Checks: `tsc -p apps/table` (part of `pnpm run typecheck`), unit tests beside the modules
+(`src/packs/*.test.ts`), journeys `tests/table/` (`pnpm run test:table` after `table:packs` and
+`table:build`). Keep the TV free of the DM's text, difficulties, secrets and hit points.

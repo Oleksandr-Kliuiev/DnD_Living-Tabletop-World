@@ -2,11 +2,21 @@ import type { DieSides } from '@ltw/contracts';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { d10Label, landOn, percentile, topSlot, type Quat } from './landing.ts';
+import {
+  d10Label,
+  dieMesh,
+  landOn,
+  percentile,
+  simulate,
+  solidOf,
+  topSlot,
+  type DieKind,
+  type DieMesh,
+  type Hit,
+  type Quat,
+  type Wall,
+} from '@ltw/dice';
 import { d4FaceTextures, faceTextures, type FaceArt } from './labels.ts';
-import { dieMesh, type DieMesh } from './mesh.ts';
-import { simulate, type Hit, type Wall } from './simulate.ts';
-import { solidOf, type DieKind } from './solids.ts';
 
 /**
  * The 3D dice (Stage 510): three.js over a transparent canvas laid across the screen. A throw is
