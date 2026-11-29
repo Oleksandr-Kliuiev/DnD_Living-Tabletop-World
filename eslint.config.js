@@ -133,6 +133,7 @@ export default defineConfig(
     name: 'ltw/standalone-browser-pages',
     files: [
       'deploy/proxy/trust/**/*.js',
+      'apps/web/offline/*.js',
       'docs/design/dm-book/*.js',
       'docs/design/lighthouse-shelf/**/*.js',
     ],
@@ -153,6 +154,8 @@ export default defineConfig(
     name: 'ltw/standalone-node-tools',
     files: [
       'deploy/local/**/*.mjs',
+      'scripts/offline-table/*.mjs',
+      'apps/web/vite.config.mjs',
       'docs/design/lighthouse-shelf/*.mjs',
       'scripts/campaign-library/*.mjs',
       'scripts/campaign-rehearsal/*.mjs',
@@ -163,7 +166,12 @@ export default defineConfig(
   },
   {
     name: 'ltw/cli-entry-points',
-    files: ['scripts/**/cli.ts', 'apps/server/src/**/*-cli.ts', 'apps/server/src/main.ts'],
+    files: [
+      'scripts/**/cli.ts',
+      'scripts/offline-table/verify.mjs',
+      'apps/server/src/**/*-cli.ts',
+      'apps/server/src/main.ts',
+    ],
     rules: { 'no-console': 'off' },
   },
   ...boundaryConfigs,

@@ -2,7 +2,11 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
-## Current request — the DM's book, 2026-11-22
+## Current request — offline tabletop demo, 2026-11-29
+
+The owner's current brief centres play on a local campaign book, a second display for the table, private and public 3D dice, and a player's illustrated character sheet. The playable demonstration uses the complete Lighthouse campaign. Scope and verification are in `work-orders/OFFLINE_TABLE_DEMO_2026-11-29.md`. The desktop web build and both local play commands open the offline edition.
+
+## Earlier request — the DM's book, 2026-11-22
 
 - Owner, in one working session: the brief of a book as the DM's screen; «Да, развиваем» to the
   demo; «мне для всех компаний книжный формат нужен … 55 кампаний» to a plan that began with one

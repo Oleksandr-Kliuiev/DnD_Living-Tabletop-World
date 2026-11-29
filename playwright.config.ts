@@ -63,9 +63,10 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      command: 'pnpm dev:web --host 127.0.0.1 --port 4310',
+      command:
+        'pnpm --filter @ltw/web exec vite --config vite.historical.config.ts --host 127.0.0.1 --port 4310',
       // A page that lost its connection to the dev server is not reloaded under its journey:
-      // LTW_VITE_NO_RELOAD in apps/web/vite.config.ts.
+      // LTW_VITE_NO_RELOAD in apps/web/vite.historical.config.ts.
       env: { LTW_API_TARGET: 'http://127.0.0.1:4311', LTW_VITE_NO_RELOAD: '1' },
       url: 'http://127.0.0.1:4310',
       reuseExistingServer: false,
@@ -80,7 +81,8 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      command: 'pnpm dev:web --host 127.0.0.1 --port 4312',
+      command:
+        'pnpm --filter @ltw/web exec vite --config vite.historical.config.ts --host 127.0.0.1 --port 4312',
       env: {
         LTW_API_TARGET: 'http://127.0.0.1:4313',
         LTW_VITE_CACHE_DIR: 'node_modules/.vite-sign-in',

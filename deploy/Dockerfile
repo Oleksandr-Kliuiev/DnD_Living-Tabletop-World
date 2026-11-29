@@ -30,6 +30,12 @@ RUN --mount=type=cache,id=ltw-pnpm-store,target=/pnpm-store \
 COPY tsconfig.base.json tsconfig.build.json ./
 COPY apps apps
 COPY packages packages
+COPY scripts/offline-table/edition.mjs scripts/offline-table/edition.mjs
+COPY NOTICE.md ./
+COPY fixtures/campaign-library/lighthouse/book.json fixtures/campaign-library/lighthouse/book.json
+COPY docs/design/lighthouse-shelf docs/design/lighthouse-shelf
+COPY campaigns/lighthouse/assets/manifest.json campaigns/lighthouse/assets/manifest.json
+COPY campaigns/lighthouse/assets/runtime campaigns/lighthouse/assets/runtime
 RUN pnpm build
 # What the server runs: compiled packages without declarations, migrations, runtime fixtures.
 RUN mkdir -p /out/apps/server /out/fixtures \

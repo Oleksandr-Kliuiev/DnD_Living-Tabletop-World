@@ -75,7 +75,29 @@ function keepsPagesAfterLostConnection(): Plugin {
 const cacheDir = process.env['LTW_VITE_CACHE_DIR'];
 const noReload = process.env['LTW_VITE_NO_RELOAD'] !== undefined;
 export default defineConfig({
-  plugins: [uiKitUrlsInDevelopment(), ...(noReload ? [keepsPagesAfterLostConnection()] : [])],
+  plugins: [
+    {
+      name: 'ltw:historical-test-shell',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const path = req.url?.split('?')[0];
+          if (
+            path === '/' ||
+            path === '/index.html' ||
+            (req.headers.accept?.includes('text/html') &&
+              path &&
+              !path.includes('.') &&
+              !path.startsWith('/api/'))
+          ) {
+            req.url = '/historical-index.html';
+          }
+          next();
+        });
+      },
+    },
+    uiKitUrlsInDevelopment(),
+    ...(noReload ? [keepsPagesAfterLostConnection()] : []),
+  ],
   ...(cacheDir === undefined ? {} : { cacheDir }),
   resolve: { conditions: ['@ltw/source', 'browser', 'development|production'] },
   server: {

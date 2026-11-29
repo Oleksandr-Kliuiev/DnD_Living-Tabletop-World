@@ -24,7 +24,19 @@ const api = fork('apps/server/src/testing/ui-sign-in-server.ts', ['--lighthouse-
 });
 const web = spawn(
   'pnpm',
-  ['dev:web', '--host', '127.0.0.1', '--strictPort', '--port', String(port)],
+  [
+    '--filter',
+    '@ltw/web',
+    'exec',
+    'vite',
+    '--config',
+    'vite.historical.config.ts',
+    '--host',
+    '127.0.0.1',
+    '--strictPort',
+    '--port',
+    String(port),
+  ],
   { cwd, env, stdio: 'inherit' },
 );
 const stop = () => {

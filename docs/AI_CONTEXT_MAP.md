@@ -8,6 +8,8 @@ Noir collection (3–8 adults): `campaigns/noir-2026/AGENTS.md`, `campaigns/noir
 
 ## Process and product
 
+Offline tabletop demo (2026-11-29): [scope](../work-orders/OFFLINE_TABLE_DEMO_2026-11-29.md). The default web edition is the Lighthouse book (`apps/web/index.html`, `apps/web/offline/book.js`), character sheet (`offline/player.html`) and TV (`offline/tv.html`). `scripts/offline-table/edition.mjs` selects local files for the portable build and preview. `scripts/offline-table/verify.mjs` plays the three windows from disk with the network disabled.
+
 The DM's book (Stages 900–930, 2026-11-22): the accepted sample in `design/dm-book-sample/` (README, archive of sources, four states); the second concept of the same day — [the offline Hollowmere spread](design/dm-book/index.html), [its scope](../work-orders/DM_BOOK_CONCEPT_2026-11-22.md).
 
 One-campaign bookshelf concept (2026-11-26): [the Lighthouse shelf, DM book and full-screen battlefield](design/lighthouse-shelf/index.html), [pilot scope](../work-orders/LIGHTHOUSE_SHELF_CONCEPT_2026-11-26.md).

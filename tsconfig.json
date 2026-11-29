@@ -12,7 +12,7 @@
   "include": [
     "apps/*/src/**/*.ts",
     "apps/*/src/**/*.tsx",
-    "apps/web/vite.config.ts",
+    "apps/web/vite.historical.config.ts",
     "packages/*/src/**/*.ts",
     "packages/*/src/**/*.tsx",
     "tests/**/*.ts",

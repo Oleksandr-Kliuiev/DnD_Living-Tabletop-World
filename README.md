@@ -1,5 +1,19 @@
 # Living Tabletop World
 
+Очная ролевая игра с книгой мастера, личным листом героя и телевизором для общего стола. В демо «Маяк Между Ветрами» доступны 12 глав и 36 сцен.
+
+## Открыть демо
+
+Распакуйте [издание для стола](docs/design/offline-table/lighthouse-offline.zip) и откройте `index.html` в браузере. Все материалы и 3D-кубики находятся в папке. На отдельном устройстве игрока можно распаковать [издание игрока](docs/design/offline-table/lighthouse-player.zip) и открыть `player.html`.
+
+- **Мастеру.** «Сцена» содержит текст вслух, «За ширмой» — сценарий и варианты действий, «Материалы» — персонажей, улики, раздатки и финал главы. Лента наверху ставит закладку.
+- **Телевизор.** Подключите его как второй дисплей. Выберите кадр, нажмите «Показать на ТВ», перенесите открывшееся окно и разверните его кнопкой «Во весь экран».
+- **Игроку.** «Лист игрока» в книге открывает карточку в отдельном окне того же стола. Нажатие на характеристику бросает личный d20. В «Кубиках» можно выбрать модификатор и общий показ. На отдельном устройстве карточка и броски работают самостоятельно.
+
+Для сборки из репозитория выполните `pnpm --filter @ltw/web run build`. Открывайте `apps/web/build/index.html` или `apps/web/build/player.html`. Для локального предпросмотра используйте `pnpm dev:web`. Демо также запускается командой `pnpm lighthouse:play`.
+
+## История серверной версии и инструменты разработки
+
 AI-native tabletop RPG platform where the world is the interface. Product and architecture authority lives in the root documents: `PRODUCT_BLUEPRINT.md`, `ARCHITECTURE.md`, `ARCHITECTURE_INVARIANTS.md`, `RAVENFORD_SPEC.md`. Development proceeds in gated stages (`EXECUTION_PLAN.md`, `AGENT_WORKFLOW.md`, `work-orders/`).
 
 **Current state:** Stages 0–240 are implemented and Astra Gates 01–05 passed (Gate 05 at retest 2, `reviews/ASTRA_GATE_05_RETEST_2.md`). Stage 250 prepared a release candidate, tagged `v0.1.0-rc.1`, that is **not released** (`docs/RELEASE_CANDIDATE.md`, `reports/STAGE_250_RELEASE.md`). The alpha phase in `EXECUTION_PLAN.md` (Stages 290–360 and Gate 06) leads to a closed alpha with real people, in Russian, and then to the v0.1 release; its first stage, 290, requires separate owner authorization. Capabilities so far:
@@ -42,7 +56,7 @@ pnpm db:migrate       # bootstrap/upgrade the database schema
 pnpm seed:ravenford   # seed the Ravenford kernel fixture (idempotent)
 pnpm dev:server       # API on http://127.0.0.1:3000
 # In another terminal:
-pnpm dev:web          # open http://127.0.0.1:5173
+pnpm --filter @ltw/web exec vite --config vite.historical.config.ts
 ```
 
 Configuration is optional in development: safe defaults point at the docker-compose database. Copy `.env.example` to `.env` to override. Production requires `DATABASE_URL`.
@@ -69,9 +83,7 @@ write Chronicle chapters; the DM can preview the Player View. **Refresh world**
 discards the current projection and reloads it; **Leave session** clears the session.
 See [`docs/RELEASE_CANDIDATE.md`](docs/RELEASE_CANDIDATE.md) for the release candidate.
 
-`LTW_API_TARGET=http://127.0.0.1:3000 pnpm dev:web` overrides the local API proxy target.
-No AI provider is needed. The client bundle is in `apps/web/build`; this is a build
-artifact, not a production deployment.
+`LTW_API_TARGET` overrides the API proxy target of the historical Vite configuration.
 
 Install the browser once with `pnpm exec playwright install chromium`, then run
 `pnpm test:e2e`. The test suite owns isolated API/Vite servers on ports 4311/4310 (development
@@ -97,7 +109,7 @@ requires no database or external AI.
 | `pnpm ai:operator monetary-policy-set --scope text --account <id> --mode unlimited --owner <owner> --authorized-on <YYYY-MM-DD> --authorization-source <reference>` | Records explicit unlimited monetary policy for the text billing account; eligibility and usage accounting remain. Use `--scope images` without `--account` for the installation's image ledger. |
 | `pnpm ai:operator preparation-grant --approval <id> --workshop-owner <uuid> --enable --owner <owner> --authorized-on <YYYY-MM-DD> --authorization-source <reference>` | Explicitly grants an independently invited workshop owner preparation usage of the selected approval. Requires the account's stored UNLIMITED policy; `--disable` revokes the grant. Configure the existing verified model in the `campaign-preparation` route; no fake play session or local-generated substitute. |
 | `pnpm ai:operator monetary-policy-status --scope images` | Shows the selected policy. Use `--scope text --account <id>` for text. Historical finite ceilings remain stored; `--mode finite` restores their enforcement explicitly. |
-| `pnpm dev:web` | Local Player/DM web client and API proxy |
+| `pnpm dev:web` | Offline edition preview on this computer |
 | `pnpm build` / `pnpm clean` | Compile all projects and bundle the web app / remove TypeScript outputs |
 | `pnpm db:up` / `pnpm db:down` | Start / stop local PostgreSQL |
 | `pnpm db:migrate` | Apply pending SQL migrations (run `pnpm build` first) |
