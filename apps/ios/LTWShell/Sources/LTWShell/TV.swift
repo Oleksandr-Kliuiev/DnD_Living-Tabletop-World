@@ -29,10 +29,29 @@ final class TVHub {
         didSet {
             guard origin != oldValue else { return }
             sound = nil
+            book = nil
             guard let tv else { return }
             state = .connected
             tv.open(origin)
         }
+    }
+
+    /// The book the local table client shows on the TV (offline Stage 1230), or nil for the
+    /// online table display.
+    private var book: String?
+
+    /// The table client's DM book opened `book`: the TV shows that book's TV screen.
+    func showTable(book: String) {
+        guard book != self.book else { return }
+        self.book = book
+        guard let tv, !origin.isEmpty else { return }
+        state = .connected
+        tv.openTable(origin, book: book)
+    }
+
+    /// A table client's message from the DM's book to its TV, passed on unread.
+    func toTV(_ data: String) {
+        tv?.send(.table(data))
     }
 
     private weak var tv: TVController?
@@ -44,7 +63,9 @@ final class TVHub {
         tv = controller
         state = .connected
         Alerts.shared.keepAwake(true, reason: "tv")
-        if !origin.isEmpty { controller.open(origin) }
+        if !origin.isEmpty {
+            if let book { controller.openTable(origin, book: book) } else { controller.open(origin) }
+        }
     }
 
     func detach() {
@@ -71,6 +92,7 @@ final class TVHub {
         case .tvCode(let code): state = .pairing(code: code)
         case .tvPaired(let campaign): state = .paired(campaign: campaign)
         case .tvUnpaired: state = .connected
+        case .tableState(let data): for window in windows.allObjects { window.fromTV(data) }
         default: break
         }
     }
@@ -88,17 +110,30 @@ final class TVHub {
 final class TVController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     private var webView: WKWebView!
     private var origin = ""
+    /// Whether the web view shows the local table client's TV (the DM's own data store, where its
+    /// added books are) rather than the online table display (a data store of its own).
+    private var showsTable = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.inkUI
+        makeWebView(table: false)
+    }
+
+    /// The TV's web view: for the online table display in a data store of its own (it never holds
+    /// the DM's session); for the local table client in the default one, which holds no session
+    /// and keeps the books the DM added (offline Stage 1230).
+    private func makeWebView(table: Bool) {
+        webView?.removeFromSuperview()
+        showsTable = table
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: Self.storeIdentifier)
+        configuration.websiteDataStore =
+            table ? WKWebsiteDataStore.default() : WKWebsiteDataStore(forIdentifier: Self.storeIdentifier)
         configuration.mediaTypesRequiringUserActionForPlayback = []
         let bridge = Bridge(
             origin: { [weak self] in self?.origin ?? "" },
             onMessage: { message in TVHub.shared.report(message) })
-        bridge.install(into: configuration, app: "tv", features: ["awake", "sound"])
+        bridge.install(into: configuration, app: "tv", features: table ? ["awake", "sound", "table-tv"] : ["awake", "sound"])
         webView = WKWebView(frame: view.bounds, configuration: configuration)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
@@ -112,7 +147,17 @@ final class TVController: UIViewController, WKNavigationDelegate, WKUIDelegate {
 
     func open(_ origin: String) {
         loadViewIfNeeded()
+        if showsTable { makeWebView(table: false) }
         guard let url = URL(string: origin + "/display") else { return }
+        self.origin = origin
+        webView.load(URLRequest(url: url))
+    }
+
+    /// The local table client's TV screen for `book`, from the same origin as the DM's book.
+    func openTable(_ origin: String, book: String) {
+        loadViewIfNeeded()
+        if !showsTable { makeWebView(table: true) }
+        guard PageMessage.bookID(book) != nil, let url = URL(string: origin + "/#tv-" + book) else { return }
         self.origin = origin
         webView.load(URLRequest(url: url))
     }

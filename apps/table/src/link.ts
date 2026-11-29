@@ -75,8 +75,44 @@ function isMessage(data: unknown): data is Message {
   return typeof data === 'object' && data !== null && (data as { ltw?: unknown }).ltw === MARK;
 }
 
+/**
+ * LTW DM on an iPad (offline Stage 1230): the app's shell shows this book's TV screen on the external
+ * screen in a web view of its own, where window messages and the broadcast channel do not reach;
+ * the shell carries the messages both ways (`table-state` out, `table` in), unread.
+ */
+interface NativeShell {
+  readonly app: string;
+  readonly features: readonly string[];
+  post(message: unknown): void;
+}
+function nativeShell(): NativeShell | null {
+  const shell = (window as { ltwNative?: NativeShell }).ltwNative;
+  return shell?.features.includes('table-tv') ? shell : null;
+}
+
+/** The DM's book tells LTW DM which book's TV screen its external screen shows. */
+export function showBookOnNativeTv(book: string): void {
+  const shell = nativeShell();
+  if (shell?.app === 'dm') shell.post({ type: 'table-tv', book });
+}
+
+window.addEventListener('ltw-native', (event: Event) => {
+  const detail = (event as CustomEvent<unknown>).detail as {
+    type?: unknown;
+    data?: unknown;
+  } | null;
+  if (detail?.type !== 'table' || typeof detail.data !== 'string') return;
+  try {
+    const message: unknown = JSON.parse(detail.data);
+    if (isMessage(message)) receive(message);
+  } catch {
+    // Not a table message: ignored.
+  }
+});
+
 function send(message: Message): void {
   channel?.postMessage(message);
+  nativeShell()?.post({ type: 'table-state', data: JSON.stringify(message) });
   for (const target of [tvWindow, window.opener as Window | null]) {
     try {
       if (target && !target.closed) target.postMessage(message, location.origin);

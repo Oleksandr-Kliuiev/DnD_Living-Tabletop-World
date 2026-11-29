@@ -119,3 +119,13 @@
     Android's two notification questions. Not verified: sound heard from a real TV, the iOS
     notification question, anything on hardware. Android's target SDK stays 36: no Android 17
     system image is published to test on.
+- 2026-11-29 (offline Stage 1230, `docs/OFFLINE_TABLE_PLAN.md` §3, ADR 0076 proposed): LTW DM shows the
+  local table client's TV. Bridge additions, parsed strictly on both shells and the web client
+  (`native-shim/cases.json`): the page's `table-tv` (`book`, a pack id) and `table-state` (`data`, an
+  opaque string up to 64 KiB, the only message allowed past 1 KiB), the shell's `table` (`data`). On
+  `table-tv` the TV window loads `<origin>/#tv-<book>` in the default website data store (the table
+  client holds no session; the DM's added books live there) instead of `/display` in its own; the
+  shell passes `table-state` from either window to the other as `table`, unread. Features: LTW DM's
+  game window `table-tv`, the TV window in this mode `table-tv`. The online `/display` path is
+  unchanged. Verified on the iPad simulator (the TV window following the book); Android parses the
+  new messages like iOS but has no LTW DM, and its tests were not run (no JDK on the machine).

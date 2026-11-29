@@ -381,3 +381,26 @@
 .tv.is-idle .tv-chrome {
   opacity: 0;
 }
+
+/* LTW DM's TV before the DM opens a book: a quiet title on black. */
+.tv-idle {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  background: #000;
+  color: #e9dcc0;
+  text-align: center;
+}
+.tv-idle span {
+  font-size: 0.8rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #c9a45c;
+}
+.tv-idle b {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  font-weight: 700;
+}
