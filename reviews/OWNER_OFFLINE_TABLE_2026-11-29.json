@@ -71,5 +71,10 @@
       "responsiveWeb": "The table client usable in a browser on a phone, a tablet, a laptop and a TV, so the table does not depend on the apps.",
       "stillTheOwners": "Merging these new PRs, hosting or deploying the web version, App Store and Play uploads, switching off the VPS."
     }
+  },
+  "closing": {
+    "date": "2026-11-29",
+    "ownerWords": ["Yes, merge all", "выполняй весь этап 1290"],
+    "readAs": "PRs 122–124 merged (main 7ab7cf6c). Stage 1290: painted dice and skill icons for the other 51 books, every book walked, release builds made ready, a guide for the owner's evening at a real table, the program's report. Uploads, hosting and the VPS stay the owner's; Ravenford and Hollowmere stay closed until read."
   }
 }
