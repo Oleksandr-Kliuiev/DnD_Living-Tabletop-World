@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { WorldApi } from '../api/client.ts';
 import { BreakReminder } from '../comforts/break-reminder.tsx';
-import { playChime } from '../dice/audio.ts';
+import { playChime } from '@ltw/sound';
 import { checkWords } from '../dice/checks.ts';
 import { AnswerCheck } from '../dice/own-dice.tsx';
 import { useDiceSettings } from '../dice/settings.ts';

@@ -195,6 +195,56 @@ jobs:
         timeout-minutes: 25
         run: pnpm run test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
+  table:
+    name: Table client (build and journeys)
+    # The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): book packs made
+    # from the repository, the static build, and its journeys in Chromium and in WebKit on an iPad.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+
+    env:
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Book packs
+        run: pnpm run table:packs
+
+      - name: Build the table client
+        run: pnpm run table:build
+
+      - name: Playwright version
+        id: playwright
+        run: |
+          version=$(pnpm exec playwright --version | awk '{print $2}')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Chromium and WebKit
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium and WebKit
+        timeout-minutes: 30
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Table journeys
+        timeout-minutes: 15
+        run: pnpm run test:table
+
   deploy:
     name: Deployment check
     # Docker Engine with BuildKit and the Compose plugin are preinstalled on this image.
@@ -235,7 +285,7 @@ jobs:
     # The one check for branch protection. It runs whatever happened before it (a failure, a
     # skip, a cancel) and fails unless every job succeeded, since a skipped check counts as passed.
     if: always()
-    needs: [static, unit, integration, e2e, deploy]
+    needs: [static, unit, integration, e2e, table, deploy]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
 

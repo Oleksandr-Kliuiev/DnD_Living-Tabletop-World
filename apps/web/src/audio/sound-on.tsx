@@ -1,7 +1,7 @@
 import { useT } from '@ltw/ui';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { onSoundChange, soundRunning, unlockAudio } from '../dice/audio.ts';
+import { onSoundChange, soundRunning, unlockAudio } from '@ltw/sound';
 
 /**
  * The one "Sound on" (docs/adr/0059-atmosphere.md §6): a browser plays only after a press, so

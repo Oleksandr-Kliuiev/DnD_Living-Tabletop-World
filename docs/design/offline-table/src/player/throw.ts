@@ -1,4 +1,4 @@
-import { playImpacts } from '../../../../../apps/web/src/dice/audio.ts';
+import { playImpacts } from '../../../../../packages/sound/src/audio.ts';
 import { soundOn } from '../sound.ts';
 import { esc, icon } from '../html.ts';
 import type { RollResult } from '../roll.ts';

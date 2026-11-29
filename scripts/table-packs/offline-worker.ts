@@ -1,0 +1,81 @@
+import { createHash } from 'node:crypto';
+import { readdir, stat, writeFile } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+
+import type { Plugin } from 'vite';
+
+/**
+ * Writes `dist/sw.js` after each build (offline Stage 1210, plan §8.1): a service worker that keeps
+ * every file of the built app — its page, scripts, styles, fonts, icons and the starter books — so
+ * the second open works without a network. Its cache is named by a hash of the file list and
+ * sizes, so a new build replaces the old cache instead of mixing with it. Same-origin GETs are
+ * answered from the cache first; books added from files never pass through it (they live in
+ * IndexedDB and are shown through object URLs).
+ */
+async function filesUnder(dir: string): Promise<{ path: string; size: number }[]> {
+  const out: { path: string; size: number }[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile()) continue;
+    const full = join(entry.parentPath, entry.name);
+    const path = relative(dir, full).split(sep).join('/');
+    if (path === 'sw.js' || path.endsWith('.tsbuildinfo') || path.endsWith('.d.ts')) continue;
+    out.push({ path, size: (await stat(full)).size });
+  }
+  return out.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+const worker = (
+  cache: string,
+  files: readonly string[],
+) => `/* Written by scripts/table-packs/offline-worker.ts at build time. */
+const CACHE = ${JSON.stringify(cache)};
+const FILES = ${JSON.stringify(['./', ...files])};
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then(async (cache) => {
+      for (let i = 0; i < FILES.length; i += 24) await cache.addAll(FILES.slice(i, i + 24));
+    }).then(() => self.skipWaiting()),
+  );
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('ltw-table-') && key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(
+    caches.match(request, { ignoreSearch: true, ignoreVary: true }).then(
+      (hit) => hit || fetch(request).catch(() => (request.mode === 'navigate' ? caches.match('./') : Response.error())),
+    ),
+  );
+});
+`;
+
+export function offlineWorker(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'ltw:table-offline-worker',
+    apply: 'build',
+    configResolved(config) {
+      outDir = join(config.root, config.build.outDir);
+    },
+    async closeBundle() {
+      const files = await filesUnder(outDir);
+      const hash = createHash('sha256')
+        .update(files.map((file) => `${file.path}:${String(file.size)}`).join('\n'))
+        .digest('hex')
+        .slice(0, 16);
+      await writeFile(
+        join(outDir, 'sw.js'),
+        worker(
+          `ltw-table-${hash}`,
+          files.map((file) => file.path),
+        ),
+      );
+    },
+  };
+}

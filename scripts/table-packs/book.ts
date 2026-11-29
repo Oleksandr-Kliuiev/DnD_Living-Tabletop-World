@@ -1,0 +1,283 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import type { BookLike } from '../../apps/table/src/packs/shelf.ts';
+import { Pictures, type Picture } from './pictures.ts';
+import { firstPlace } from './places.ts';
+
+/**
+ * One book of the table, assembled from the repository (carried over from the demo's tool,
+ * `docs/design/offline-table/tools/build_data.py`): the DM book (`fixtures/campaign-library/<id>/
+ * book.json`), the table edition (heroes, creatures, fights, the world map's pins), the picture
+ * manifests, the book materials and the controls painted for the book. Every word is the
+ * campaign's own; nothing is written here.
+ */
+export interface BookSource {
+  readonly id: string;
+  /** The campaign's folder under the repository. */
+  readonly dir: string;
+  /** Its table edition, relative to `dir`. */
+  readonly edition: string;
+}
+
+/* The repository's JSON read as it is: these records are datasets, checked by their own audits. */
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment,
+   @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call,
+   @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return */
+type J = any;
+
+const load = async (path: string): Promise<J> => JSON.parse(await readFile(path, 'utf8'));
+
+/** Pictures for the heroes' weapons and spells: the product's GPT UI kit (decorative art only). */
+const WEAPON_ART: Readonly<Record<string, string>> = {
+  longsword: 'items/arming-sword',
+  handaxe: 'items/guard-battleaxe',
+  rapier: 'items/duelist-rapier',
+  shortbow: 'weapons/shortbow',
+  quarterstaff: 'items/ash-staff',
+};
+const SPELL_ART = new Set(['healing-word', 'detect-magic', 'misty-step']);
+const MATERIALS = [
+  'cover',
+  'paper',
+  'tray',
+  'ribbon',
+  'part-story',
+  'part-world',
+  'part-heroes',
+  'part-hero',
+  'part-scene',
+  'part-journal',
+  'part-rules',
+  'part-table',
+];
+const DICE = [4, 6, 8, 10, 12, 20, 100];
+const SKILL_ICONS = [
+  ...['str', 'dex', 'con', 'int', 'wis', 'cha'],
+  ...['acrobatics', 'animal-handling', 'arcana', 'athletics', 'deception', 'history', 'insight'],
+  ...['intimidation', 'investigation', 'medicine', 'nature', 'perception', 'performance'],
+  ...['persuasion', 'religion', 'sleight-of-hand', 'stealth', 'survival'],
+];
+
+export interface Built {
+  readonly book: BookLike & Readonly<Record<string, unknown>>;
+  readonly pictures: Pictures;
+}
+
+export async function buildBook(root: string, spec: BookSource): Promise<Built> {
+  const id = spec.id;
+  const base = join(root, spec.dir);
+  const kit = join(root, 'apps/web/src/assets/ui-kit');
+  const book = await load(join(root, `fixtures/campaign-library/${id}/book.json`));
+  const edition = await load(join(base, spec.edition));
+  const themes: J[] = await load(join(root, 'apps/web/src/visual/campaign-themes/catalog.json'));
+  const theme = themes.find((t) => t.id === id) ?? {};
+  const manifest: J[] = (await load(join(base, 'assets/manifest.json'))).assets;
+  const battle: J[] = (await load(join(base, 'assets/battle-maps/manifest.json'))).maps;
+  const pictures = new Pictures();
+  const runtime = new Map<string, string>(
+    manifest.filter((a) => a.runtimeFile).map((a) => [a.id, join(base, 'assets', a.runtimeFile)]),
+  );
+  const entities = new Map<string, J>(edition.entities.map((e: J) => [e.key, e]));
+  const add = (key: string, source: string | undefined, kind: Parameters<Pictures['add']>[2]) =>
+    source ? pictures.add(key, source, kind) : Promise.resolve(null);
+
+  const materials: Record<string, string> = {};
+  for (const name of MATERIALS) {
+    const entry = await add(
+      `m-${name}`,
+      join(root, 'apps/web/public/book-materials', id, `${name}.webp`),
+      'material',
+    );
+    if (entry) materials[name] = entry.src;
+  }
+  const ornament = await add(
+    'm-ornament',
+    join(root, `apps/web/public/table-materials/${id}.webp`),
+    'material',
+  );
+  if (ornament) materials['ornament'] = ornament.src;
+
+  const ui: Record<string, string> = {};
+  const painted = join(root, 'campaigns/interface/table-ui', id);
+  for (const name of [
+    ...DICE.map((d) => `dice-d${String(d)}`),
+    ...SKILL_ICONS.map((s) => `skill-${s}`),
+  ]) {
+    const path = await pictures.ui(name, join(painted, `${name}.webp`));
+    if (path) ui[name] = path;
+  }
+
+  const cover = await add('cover', runtime.get('cover'), 'scene');
+
+  const places: Record<string, J> = {};
+  for (const [key, e] of entities) {
+    if (e.kind !== 'location' || key === 'world-map') continue;
+    places[key] = {
+      key,
+      name: e.name,
+      description: e.description,
+      img: await add(key, runtime.get(key), 'scene'),
+    };
+  }
+  const pins = edition.maps?.[0]?.pins ?? [];
+  const world = await add('world-map', join(base, 'assets/world-map/world-map.webp'), 'map');
+
+  const items: Record<string, J> = {};
+  const catalogOf = new Map<string, string | undefined>(
+    (edition.possessions ?? []).map((p: J) => [p.item, p.catalog]),
+  );
+  for (const [key, e] of entities) {
+    if (e.kind !== 'item') continue;
+    let img: Picture | null = null;
+    const catalog = catalogOf.get(key);
+    if (runtime.has(key)) img = await add(key, runtime.get(key), 'item');
+    else if (catalog)
+      img = await add(`kit-${catalog}`, join(kit, `catalog/items/${catalog}.webp`), 'item');
+    items[key] = { key, name: e.name, description: e.description, img };
+  }
+
+  const mini = (prefix: string, key: string) =>
+    add(`mini-${key}`, join(base, `assets/table/${prefix}-${key}.webp`), 'token');
+
+  const people: J[] = [];
+  for (const person of book.people) {
+    const entity = entities.get(person.key) ?? {};
+    people.push({
+      ...person,
+      description: entity.description ?? '',
+      img: await add(person.key, runtime.get(person.key), 'portrait'),
+      mini: await mini('npcs', person.key),
+    });
+  }
+
+  const heroes: J[] = [];
+  for (const key of edition.party) {
+    const e = entities.get(key);
+    const held: string[] = (edition.possessions ?? [])
+      .filter((p: J) => p.holder === key)
+      .map((p: J) => p.item);
+    const weapons: J[] = [];
+    for (const w of e.sheet.weapons as string[]) {
+      const art = WEAPON_ART[w];
+      if (art)
+        weapons.push({
+          id: w,
+          art: await add(`kit-${w}`, join(kit, `catalog/${art}.webp`), 'item'),
+        });
+    }
+    const spells: J[] = [];
+    for (const block of e.sheet.spellcasting) {
+      for (const s of block.spells as string[]) {
+        spells.push({
+          id: s,
+          art: SPELL_ART.has(s)
+            ? await add(`kit-${s}`, join(kit, `catalog/spells/${s}.webp`), 'item')
+            : null,
+        });
+      }
+    }
+    heroes.push({
+      key,
+      name: e.name,
+      description: e.description,
+      sheet: e.sheet,
+      img: await add(key, runtime.get(key), 'portrait'),
+      mini: await mini('heroes', key),
+      weapons,
+      spells,
+      items: held.filter((i) => i in items && !i.endsWith('travel-kit')).map((i) => items[i]),
+    });
+  }
+
+  const tokens = manifest.filter((a) => a.kind === 'token').map((a) => a.id as string);
+  const encounters: J[] = [];
+  for (const enc of edition.encounters) {
+    const bmap = battle.find((m) => m.encounter === enc.key);
+    const foes: Record<string, J> = {};
+    for (const c of enc.combatants) {
+      if (c.side === 'party') continue;
+      const e = entities.get(c.entity);
+      let token: Picture | null = null;
+      for (const tid of tokens) {
+        const tail = tid.replace(/^token-/, '');
+        if (tail && (c.entity as string).includes(tail))
+          token = await add(tid, runtime.get(tid), 'token');
+      }
+      if (!token) {
+        // A picture whose subjects name this creature (the lighthouse's service automaton).
+        const shown = manifest.find((a) => (a.subjects ?? []).includes(c.entity));
+        if (shown && runtime.has(shown.id))
+          token = await add(`token-${shown.id as string}`, runtime.get(shown.id), 'token');
+      }
+      token ??= await mini('npcs', c.entity);
+      foes[c.entity] = {
+        key: c.entity,
+        name: e.name,
+        description: e.description,
+        statBlock: e.statBlock,
+        token,
+      };
+    }
+    const map = bmap
+      ? await add(`battle-${enc.key as string}`, join(base, 'assets/battle-maps', bmap.file), 'map')
+      : null;
+    encounters.push({
+      key: enc.key,
+      title: enc.title,
+      location: enc.location,
+      trigger: enc.trigger,
+      battlefield: enc.battlefield,
+      combatants: enc.combatants,
+      map: map ? { ...map, grid: bmap.grid } : null,
+      foes,
+    });
+  }
+
+  const chapters = book.chapters.map((chapter: J) => {
+    const pages: J[] = chapter.pages.map((page: J) => ({
+      ...page,
+      place: firstPlace([page.title, page.readAloud, page.text], places, chapter.place),
+    }));
+    for (const key of chapter.encounters as string[]) {
+      const enc = encounters.find((e) => e.key === key);
+      if (!enc) continue;
+      const target =
+        pages.find((p) => p.place === enc.location) ??
+        pages.find((p) => (p.text as string).toLowerCase().includes('бой')) ??
+        pages.at(-1);
+      if (target) (target.encounters ??= []).push(key);
+    }
+    return { ...chapter, pages };
+  });
+
+  return {
+    pictures,
+    book: {
+      id,
+      title: book.title,
+      accent: theme.accent ?? '#c9a45c',
+      lettering: theme.lettering ?? 'serif',
+      brief: edition.brief,
+      world: {
+        worldName: edition.world?.worldName,
+        opening: edition.world?.opening,
+        startLocation: edition.world?.startLocation,
+      },
+      materials,
+      ui,
+      cover,
+      worldMap: world ? { ...world, pins } : null,
+      places,
+      people,
+      heroes,
+      items,
+      encounters,
+      chapters,
+      clues: book.clues,
+      handouts: book.handouts,
+      routes: book.routes ?? null,
+      pocket: book.pocket ?? null,
+    },
+  };
+}

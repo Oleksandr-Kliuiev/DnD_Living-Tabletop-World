@@ -19,10 +19,12 @@ Owner request 2026-11-29, typed in a working session (record
 >
 > Сделай демо для мастера и игрока.
 
-**Authorized now: Stage 1200 only** — this plan, ADR 0076 (proposed) and the demo for the DM and
-the player. It ends with a hard stop: the owner looks at the demo, answers the questions at the end
-of this plan and opens the next stages himself. Nothing of the online product is removed before he
-does; merging and deployment stay his.
+**Authorized: Stages 1200–1260.** Stage 1200 (this plan, ADR 0076 proposed, the demo) ended with
+the owner's look; on 2026-11-29 he wrote «Приступай к интеграции в проект» and answered §11 (below):
+the local client is built beside the online product in Stages 1210–1260, each in its own pull
+request, back to back. Removing the online product (1270) and everything after wait for his word;
+merging and deployment stay his. The stages' documents are named `OFFLINE_<stage>` (work orders
+and reports), since another program's Stages 1150–1210 already use `STAGE_1200` and `STAGE_1210`.
 
 ## Кратко по-русски
 
@@ -194,8 +196,10 @@ need the server. ADR 0061's "local mode" goes with them: it is the same server o
 
 ## 8. Architecture after the change
 
-1. **One local client**, `apps/table` (new): the DM's book, the TV, the player's card; React and
-   the product's parts; built for the browser (installable, working offline after the first open)
+1. **One local client**, `apps/table` (new): the DM's book, the TV, the player's card; grown from
+   the demo's own code (TypeScript modules and Vite, no React: the demo the owner accepted is the
+   look and the behaviour, and its 3,800 lines are kept rather than rewritten) and the product's
+   parts — the dice's physics, faces and sound move into a shared package `packages/dice`; built for the browser (installable, working offline after the first open)
    and bundled into LTW DM and LTW Player.
 2. **Books as packs**: a book's JSON and its pictures, installed with the app or added once from a
    file or a download before the game. (S) The app ships with one starter book; the rest are packs.
@@ -241,6 +245,14 @@ the online parts go in one stage (1270) once the four parts work, so the product
 broken. The owner can ask for the removal first; the cost is a product that cannot be played until 1260.
 
 ## 11. Questions for the owner
+
+**Answered 2026-11-29** (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`, `integration`): 1 — the iPad
+with LTW DM first, a laptop's browser as well; 3 — the workshop and AI leave the product, the
+pipeline stays the studio's tool; 4 — all 55 books as packs, one starter book in the app; 6 —
+build beside, then remove, Stages 1210–1260 now. Not asked, the recommendations stand: 2 — players
+roll on their phones; 5 — the VPS is the owner's, after 1280; 7 — the demo's corrections made the
+same day (Astra's throw everywhere, the book without bars, painted dice and skill icons, the
+player's card).
 
 1. **The DM's device.** (S) Recommended: the iPad with LTW DM first (the TV over an adapter or
    AirPlay), any laptop's browser as well. Or the laptop first.

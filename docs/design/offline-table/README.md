@@ -3,8 +3,8 @@
 The demo for the DM and the player that the owner asked for on 2026-11-29
 (`reviews/OWNER_OFFLINE_TABLE_2026-11-29.json`, `work-orders/STAGE_1200.md`,
 `docs/OFFLINE_TABLE_PLAN.md`, ADR 0076 proposed). It is a page to look at and to play with, not the
-product: Stages 1210–1260 build the local client from the product's own parts after the owner has
-accepted it.
+product. The owner accepted it on 2026-11-29; the local client grows from its code in `apps/table`
+(offline Stages 1210–1260), and this folder stays as the demo he saw.
 
 - The page: the owner's private page, named in `reports/STAGE_1200_COMPLETION.md`.
 - One page, three screens chosen by the address: `#start`, `#dm-<campaign>`, `#tv-<campaign>`,

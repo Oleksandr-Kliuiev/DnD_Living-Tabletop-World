@@ -1,4 +1,4 @@
-import { listenForUnlock } from '../../../../apps/web/src/dice/audio.ts';
+import { listenForUnlock } from '../../../../packages/sound/src/audio.ts';
 import { store } from './html.ts';
 
 /** The dice's knocks (the product's synthesized ones): on or off, kept on this device. */

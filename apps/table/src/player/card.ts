@@ -1,0 +1,230 @@
+import { dieFace, skillArt } from '../art.ts';
+import { dress, type Campaign, type Hero } from '../data.ts';
+import { setSound, soundOn } from '../sound.ts';
+import { h, icon, must, paragraphs, raw, store, type Html } from '../html.ts';
+import { parse, roll, type RollSpec, type Sides } from '../roll.ts';
+import {
+  abilityMod,
+  initiative,
+  passivePerception,
+  proficiency,
+  saveBonus,
+  skillBonus,
+  spellPower,
+  weaponRoll,
+} from '../sheet.ts';
+import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '../words.ts';
+import { closeThrow, openThrow } from './throw.ts';
+
+/**
+ * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
+ * the player's own phone. Everything rolls with a press — the background dims and the obsidian
+ * dice fall across the card. Hit points and spent spell slots stay on this phone.
+ */
+interface Kept {
+  readonly hp: number;
+  readonly slots: readonly number[];
+}
+
+const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
+
+function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
+  const s = hero.sheet;
+  const classes = s.classes
+    .map((c) => `${CLASSES[c.classId] ?? c.classId}, ${String(c.level)} уровень`)
+    .join(' · ');
+  const power = spellPower(s);
+  const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
+  return h`<div class="player-scroll">
+    <header class="player-top">
+      <a class="dm-home" href="#player-${campaign.id}" aria-label="Другой герой">${icon('left')}</a>
+      <span class="player-campaign">${campaign.title}</span>
+      <button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button>
+    </header>
+    <div class="sheet"><div class="sheet-side">
+    <section class="hero-plate">
+      ${hero.img ? h`<img class="hero-art" src="${hero.img.src}" alt="" />` : ''}
+      <div class="hero-name-plate"><span class="eyebrow">${classes}</span><h1>${hero.name}</h1></div>
+    </section>
+    <section class="vitals">
+      <div class="vital shield"><b>${s.armorClass}</b><span>КД</span></div>
+      <div class="vital hp" aria-label="Хиты">
+        <button type="button" data-p="hp" data-delta="-1" aria-label="Минус хит">${icon('minus')}</button>
+        <div><b class="hp-now">${kept.hp}</b><small>из ${s.hitPoints.max}</small><span>Хиты</span></div>
+        <button type="button" data-p="hp" data-delta="1" aria-label="Плюс хит">${icon('plus')}</button>
+      </div>
+      <div class="vital"><b>${s.speedFt}</b><span>футов</span></div>
+      <button type="button" class="vital is-roll" data-p="roll" data-formula="1к20${signed(initiative(s)).replace('−', '-')}" data-label="Инициатива" data-d20="1"><b>${signed(initiative(s))}</b><span>Инициатива</span></button>
+    </section>
+    <section class="abilities">${ABILITIES.map((a) => {
+      const m = abilityMod(s, a);
+      const save = saveBonus(s, a);
+      const art = skillArt(campaign.ui, a);
+      return h`<div class="ability">
+        <button type="button" class="ability-check" data-p="roll" data-formula="1к20${signed(m).replace('−', '-')}" data-label="Проверка: ${ABILITY[a].name}" data-d20="1">
+          ${art ? h`<img class="ability-icon" src="${art}" alt="" />` : ''}<span class="ability-name">${ABILITY[a].name}</span><b>${signed(m)}</b><small>${s.abilities[a]}</small></button>
+        <button type="button" class="ability-save ${s.savingThrows.includes(a) ? 'is-proficient' : ''}" data-p="roll" data-formula="1к20${signed(save).replace('−', '-')}" data-label="Спасбросок: ${ABILITY[a].name}" data-d20="1">спас ${signed(save)}</button>
+      </div>`;
+    })}</section>
+    <p class="player-note">Бонус мастерства ${signed(proficiency(s))} · Пассивная внимательность ${passivePerception(s)}</p>
+    </div><div class="sheet-main">
+    <section class="panel"><h2>Атаки</h2><div class="weapons">${hero.weapons.map((w) => {
+      const r = weaponRoll(s, w.id);
+      const weapon = WEAPONS[w.id];
+      if (!r || !weapon) return raw('');
+      return h`<article class="weapon">${w.art ? h`<img src="${w.art.src}" alt="" />` : ''}<div><h3>${weapon.name}</h3><p>${weapon.ranged ? 'дальнобойное' : 'рукопашное'} · ${weapon.type}</p></div>
+        <button type="button" class="roll-pill" data-p="roll" data-formula="1к20${signed(r.attack).replace('−', '-')}" data-label="${weapon.name}: атака" data-d20="1">Атака ${signed(r.attack)}</button>
+        <button type="button" class="roll-pill is-damage" data-p="roll" data-formula="${r.damage.replace('−', '-')}" data-label="${weapon.name}: урон">Урон ${r.damage}</button></article>`;
+    })}</div></section>
+    ${
+      hero.spells.length && power
+        ? h`<section class="panel"><h2>Заклинания <small>атака ${signed(power.attack)} · Сл ${power.dc}</small></h2>
+      <div class="slots">${s.spellSlots.max.map((max, level) =>
+        max > 0
+          ? h`<div class="slot-row"><span>${level + 1} круг</span>${Array.from({ length: max }, (_v, i) => h`<button type="button" class="slot ${i < (kept.slots[level] ?? 0) ? 'is-spent' : ''}" data-p="slot" data-level="${level}" data-i="${i}" aria-label="Ячейка ${level + 1} круга"></button>`)}</div>`
+          : raw(''),
+      )}</div>
+      <div class="spells">${hero.spells.map((sp) => {
+        const spell = SPELLS[sp.id];
+        if (!spell) return raw('');
+        const heal =
+          sp.id === 'healing-word'
+            ? h`<button type="button" class="roll-pill" data-p="roll" data-formula="1к4${signed(abilityMod(s, power.ability)).replace('−', '-')}" data-label="${spell.name}">Лечение 1к4${signed(abilityMod(s, power.ability))}</button>`
+            : '';
+        return h`<article class="spell">${sp.art ? h`<img src="${sp.art.src}" alt="" />` : ''}<div><h3>${spell.name} <small>${spell.level} круг</small></h3><p>${spell.line}</p></div>${heal}</article>`;
+      })}</div>
+      <button type="button" class="rest" data-p="rest">Долгий отдых: вернуть хиты и ячейки</button></section>`
+        : ''
+    }
+    <section class="panel"><h2>Навыки</h2><ul class="skills">${skills.map(([id, skill]) => {
+      const bonus = skillBonus(s, id);
+      const mark = s.skills.expertise.includes(id)
+        ? 'is-expert'
+        : s.skills.proficient.includes(id)
+          ? 'is-proficient'
+          : '';
+      const art = skillArt(campaign.ui, id);
+      const status = mark === 'is-expert' ? 'экспертиза' : mark ? 'владение' : '';
+      return h`<li><button type="button" class="${mark}" data-p="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${skill.name}" data-d20="1" aria-label="${skill.name} ${signed(bonus)}${status ? `, ${status}` : ''}">
+        ${art ? h`<img src="${art}" alt="" />` : h`<i></i>`}<span class="skill-name">${skill.name}<small>${ABILITY[skill.ability].short}${status ? h`<span class="skill-status"> · ${status}</span>` : ''}</small></span><b>${signed(bonus)}</b></button></li>`;
+    })}</ul></section>
+    ${
+      hero.items.length
+        ? h`<section class="panel"><h2>Снаряжение</h2><div class="items">${hero.items.map(
+            (item) =>
+              h`<article class="item">${item.img ? h`<img src="${item.img.thumb ?? item.img.src}" alt="" />` : ''}<div><h3>${item.name}</h3>${item.description !== item.name ? h`<p>${item.description}</p>` : ''}</div></article>`,
+          )}</div></section>`
+        : ''
+    }
+    <section class="panel story"><h2>Кто ты</h2>${paragraphs(hero.description)}</section>
+  </div></div>
+  </div>
+  <nav class="player-dice" aria-label="Кубики">
+    <div class="player-mode" role="group" aria-label="Преимущество или помеха">
+      <button type="button" data-p="mode" data-mode="advantage" aria-pressed="false">Преим.</button>
+      <button type="button" data-p="mode" data-mode="disadvantage" aria-pressed="false">Помеха</button>
+    </div>
+    <div class="player-free">${SIDES.map((d) => h`<button type="button" class="die-button" data-p="roll" data-formula="1к${d}" data-label="к${d}" ${d === 20 ? raw('data-d20="1"') : ''}>${dieFace(campaign.ui, d)}</button>`)}</div>
+  </nav>`;
+}
+
+export function mountPlayer(host: HTMLElement, campaign: Campaign, hero: Hero): () => void {
+  const key = `hero:${campaign.id}:${hero.key}`;
+  let kept = store.get<Kept>(key, { hp: hero.sheet.hitPoints.max, slots: [] });
+  let mode: 'advantage' | 'disadvantage' | null = null;
+  host.innerHTML = h`<div class="player">${cardMarkup(campaign, hero, kept)}</div>`.text;
+  const root = must<HTMLElement>(host, '.player');
+  dress(root, campaign);
+  const save = (next: Kept) => {
+    kept = next;
+    store.set(key, kept);
+  };
+  const paintMode = () => {
+    for (const b of root.querySelectorAll<HTMLElement>('[data-mode]')) {
+      b.setAttribute('aria-pressed', String(b.dataset['mode'] === mode));
+    }
+  };
+  root.addEventListener('click', (event) => {
+    const target = (event.target as Element).closest<HTMLElement>('[data-p]');
+    if (!target) return;
+    const what = target.dataset['p'];
+    if (what === 'roll') {
+      const parsed = parse(
+        target.dataset['formula'] ?? '1к20',
+        target.dataset['label'] ?? 'Бросок',
+      );
+      const spec: RollSpec = target.dataset['d20'] ? { ...parsed, mode } : parsed;
+      const { title, kind } = caption(spec.label);
+      void openThrow(root, {
+        campaign: campaign.id,
+        who: kind ? `${hero.name} · ${kind}` : hero.name,
+        title,
+        result: roll(spec),
+      });
+      mode = null;
+      paintMode();
+    } else if (what === 'mode') {
+      const wanted = target.dataset['mode'] as 'advantage' | 'disadvantage';
+      mode = mode === wanted ? null : wanted;
+      paintMode();
+    } else if (what === 'hp') {
+      const hp = Math.max(
+        0,
+        Math.min(hero.sheet.hitPoints.max, kept.hp + Number(target.dataset['delta'] ?? 0)),
+      );
+      save({ ...kept, hp });
+      must<HTMLElement>(root, '.hp-now').textContent = String(hp);
+      root.classList.toggle('is-down', hp === 0);
+    } else if (what === 'slot') {
+      const level = Number(target.dataset['level'] ?? 0);
+      const i = Number(target.dataset['i'] ?? 0);
+      const slots = [...kept.slots];
+      slots[level] = (slots[level] ?? 0) > i ? i : i + 1;
+      save({ ...kept, slots });
+      for (const slot of root.querySelectorAll<HTMLElement>(
+        `.slot[data-level="${String(level)}"]`,
+      )) {
+        slot.classList.toggle('is-spent', Number(slot.dataset['i']) < (slots[level] ?? 0));
+      }
+    } else if (what === 'rest') {
+      save({ hp: hero.sheet.hitPoints.max, slots: [] });
+      must<HTMLElement>(root, '.hp-now').textContent = String(hero.sheet.hitPoints.max);
+      for (const slot of root.querySelectorAll('.slot')) slot.classList.remove('is-spent');
+      root.classList.remove('is-down');
+    } else if (what === 'sound') {
+      setSound(!soundOn());
+      target.setAttribute('aria-pressed', String(soundOn()));
+      target.innerHTML = icon(soundOn() ? 'sound' : 'mute').text;
+    }
+  });
+  root.classList.toggle('is-down', kept.hp === 0);
+  return () => {
+    closeThrow();
+  };
+}
+
+/** What the throw's caption says: «Сила» large and «проверка» small, as Astra's sheet does. */
+function caption(label: string): { title: string; kind: string } {
+  if (/^к\d+$/.test(label)) return { title: 'Бросок кубиков', kind: '' };
+  const [first, second] = label.split(': ');
+  if (!second || !first) return { title: label, kind: '' };
+  return first === 'Проверка' || first === 'Спасбросок'
+    ? { title: second, kind: first.toLowerCase() }
+    : { title: first, kind: second };
+}
+
+export function mountPicker(host: HTMLElement, campaign: Campaign): () => void {
+  host.innerHTML = h`<div class="picker">
+    <header class="player-top"><a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}</a><span class="player-campaign">${campaign.title}</span><span></span></header>
+    <h1>Кто вы в этой истории?</h1>
+    <p class="muted">Обычно мастер показывает QR-код героя из своей книги. Здесь можно выбрать самому.</p>
+    <div class="picker-grid">${campaign.heroes.map(
+      (hero) => h`<a class="picker-hero" href="#player-${campaign.id}-${hero.key}">
+        ${hero.img ? h`<img src="${hero.img.thumb ?? hero.img.src}" alt="" />` : ''}
+        <span class="picker-name">${hero.name}</span>
+        <span class="picker-class">${hero.sheet.classes.map((c) => CLASSES[c.classId] ?? c.classId).join(', ')}</span></a>`,
+    )}</div>
+  </div>`.text;
+  dress(must<HTMLElement>(host, '.picker'), campaign);
+  return () => undefined;
+}

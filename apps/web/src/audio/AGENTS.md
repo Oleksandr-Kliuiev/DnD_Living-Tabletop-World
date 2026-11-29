@@ -15,7 +15,7 @@ screen and, online, on every member's screen.
 | `table-music.tsx` | `TableMusic`: the track the table's state plays, by the server's clock (`api/server-clock.ts`), its address from `WorldApi.trackSource`, the ambience ducked beneath it                                            |
 | `table-sound.tsx` | `TableAmbience` (the choice, by the scene from `entities` → `scenePlaceId` → the scene's `setting`, weather and hour), `useSoundWaiting`, `SoundOnButton` (the world's top bar), the one player a page             |
 
-- Sound runs only after a press (`dice/audio.ts`: `unlockAudio`, `soundOut`, `onSoundChange`): the dice,
+- Sound runs only after a press (`@ltw/sound`: `unlockAudio`, `soundOut`, `onSoundChange`): the dice,
   the chime and the ambience share one context and its limiter.
 - `div.table-sound` carries `data-ambience` and `data-sound` for tests; it is `hidden`, so it never takes
   a share of a grid's height (the world's column is a one-column grid).

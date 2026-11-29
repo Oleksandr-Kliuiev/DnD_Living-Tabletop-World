@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { unlockAudio } from '../dice/audio.ts';
+import { unlockAudio } from '@ltw/sound';
 import { changeDiceSettings } from '../dice/settings.ts';
 import { nativeShell, onShellMessage, type NativeShell } from './shell.ts';
 

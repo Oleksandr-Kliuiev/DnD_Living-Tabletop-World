@@ -2,7 +2,7 @@ import { useT } from '@ltw/ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { useSoundWaiting } from '../audio/sound-on.tsx';
-import { unlockAudio } from '../dice/audio.ts';
+import { unlockAudio } from '@ltw/sound';
 import { changeDiceSettings, useDiceSettings } from '../dice/settings.ts';
 import { hostedTv } from '../native/tv-sound.ts';
 
