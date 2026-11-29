@@ -6,6 +6,7 @@ import { abilityMod, initiative, passivePerception } from '../sheet.ts';
 import { ABILITIES, ABILITY, CLASSES, signed } from '../words.ts';
 import { castButton, personCard, readAloud } from './cards.ts';
 import type { SpreadView } from './leaves.ts';
+import { heroAddress, nativeApp } from '../native.ts';
 
 /** The world, the people and the heroes: the parts of the book the DM reaches for in play. */
 export function worldSpread(campaign: Campaign, here: string | null): SpreadView {
@@ -53,8 +54,7 @@ export function peopleSpread(campaign: Campaign, index: number): SpreadView {
  * hero by name in the phone's own copy of the book.
  */
 export function heroLink(campaign: Campaign, hero: Hero): string {
-  const base = location.href.split('#')[0] ?? '';
-  return hero.code ? `${base}#hero-${hero.code}` : `${base}#player-${campaign.id}-${hero.key}`;
+  return heroAddress(hero.code ? `hero-${hero.code}` : `player-${campaign.id}-${hero.key}`);
 }
 
 function qr(text: string, label: string): Html {
@@ -99,7 +99,7 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
     <div class="hero-text">${paragraphs(hero.description)}</div>
     <div class="handoff">
       <button type="button" class="qr-open" data-act="qr-big" data-name="${hero.name}" aria-label="Показать код героя ${hero.name} крупно">${qr(heroLink(campaign, hero), `QR-код героя ${hero.name}`)}<span>Показать крупно</span></button>
-      <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками. Код несёт весь лист героя: телефону не нужны ни сеть, ни эта книга.</p>
+      <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками${nativeApp() ? ' (в приложении LTW Player)' : ''}. Код несёт весь лист героя: телефону не нужны ни сеть, ни эта книга.</p>
       <a class="cast is-wide is-quiet" href="#player-${campaign.id}-${hero.key}">${icon('people')}<span>Открыть экран игрока</span></a></div>
     </div>
   </article>`;
