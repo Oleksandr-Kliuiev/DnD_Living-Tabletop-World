@@ -1,5 +1,5 @@
 import { dress, type Campaign, type Hero } from '../data.ts';
-import { setSound, soundOn } from '../dice-stage.ts';
+import { setSound, soundOn } from '../sound.ts';
 import { h, icon, must, paragraphs, raw, store, type Html } from '../html.ts';
 import { parse, roll, type RollSpec, type Sides } from '../roll.ts';
 import {

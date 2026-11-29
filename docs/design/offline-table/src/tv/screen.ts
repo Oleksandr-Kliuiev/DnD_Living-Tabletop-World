@@ -29,7 +29,6 @@ export function mountTv(host: HTMLElement, campaignId: string, options: TvOption
   host.innerHTML = h`<div class="tv ${options.embedded ? 'is-embedded' : ''}" tabindex="-1">
     <div class="tv-stage"></div>
     <div class="tv-call" hidden></div>
-    <div class="tv-dice"></div>
     <div class="tv-chrome">
       ${options.embedded ? h`<button type="button" class="tv-button" data-tv="close">${icon('book')}<span>К книге</span></button>` : ''}
       <button type="button" class="tv-button" data-tv="full">${icon('full')}<span>На весь экран</span></button>
@@ -39,14 +38,12 @@ export function mountTv(host: HTMLElement, campaignId: string, options: TvOption
   const tv = must<HTMLElement>(host, '.tv');
   const stage = must<HTMLElement>(tv, '.tv-stage');
   const callBox = must<HTMLElement>(tv, '.tv-call');
-  const dice = new DiceStage(must<HTMLElement>(tv, '.tv-dice'), {
-    set: 'ivory',
-    ornament: null,
-    hold: 6500,
-    plate: 'center',
-    dim: 'deep',
-  });
   let campaign: Campaign | null = null;
+  const dice = new DiceStage(tv, {
+    campaign: () => campaign?.id ?? campaignId,
+    who: 'Мастер бросает',
+    hold: 4500,
+  });
   let shown = '';
   let callTimer = 0;
   const cleanups: (() => void)[] = [];
@@ -126,7 +123,7 @@ export function mountTv(host: HTMLElement, campaignId: string, options: TvOption
     }),
   );
   const throwRoll = (result: RollResult) => {
-    void dice.show(result, `Мастер бросает · ${result.label}`);
+    void dice.show(result);
   };
   if (options.listenRolls ?? true) {
     cleanups.push(

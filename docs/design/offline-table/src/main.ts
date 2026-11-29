@@ -9,11 +9,10 @@ import './styles/tv.css';
 import './styles/board.css';
 import './styles/player.css';
 import './styles/picker.css';
-import './styles/dice.css';
 import './styles/throw.css';
 
 import { CAMPAIGN_IDS, dress, loadCampaign, loadShelf, type ShelfBook } from './data.ts';
-import { allowSound } from './dice-stage.ts';
+import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
 import { h, icon, must } from './html.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';

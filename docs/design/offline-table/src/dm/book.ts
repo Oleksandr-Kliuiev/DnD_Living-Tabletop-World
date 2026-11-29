@@ -1,5 +1,6 @@
 import { dress, type Campaign } from '../data.ts';
-import { DiceStage, setSound, soundOn } from '../dice-stage.ts';
+import { DiceStage } from '../dice-stage.ts';
+import { setSound, soundOn } from '../sound.ts';
 import { h, icon, must, raw, store } from '../html.ts';
 import { current, onRoll, show, tvAnswers, type TvView } from '../link.ts';
 import { mountTv, type TvHandle } from '../tv/screen.ts';
@@ -56,7 +57,6 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     <div class="pip" hidden><div class="pip-tv"></div><div class="pip-bar"><span>Так видит стол</span>
       <button type="button" data-act="tv-here">${icon('full')}<span>Развернуть</span></button><button type="button" data-act="pip-close" aria-label="Скрыть">${icon('close')}</button></div></div>
     <div class="tv-here" hidden></div>
-    <div class="dm-dice"></div>
   </div>`.text;
 
   const dm = must<HTMLElement>(host, '.dm');
@@ -67,13 +67,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   const toasts = must<HTMLElement>(dm, '.toasts');
   const pip = must<HTMLElement>(dm, '.pip');
   const tvHere = must<HTMLElement>(dm, '.tv-here');
-  const privateDice = new DiceStage(must<HTMLElement>(dm, '.dm-dice'), {
-    set: 'ivory',
-    ornament: campaign.materials['ornament'] ?? null,
-    hold: 5000,
-    plate: 'near',
-    dim: 'soft',
-  });
+  const privateDice = new DiceStage(dm, { campaign: () => campaign.id, who: 'Только вам' });
   const tray = new Tray(must<HTMLElement>(dm, '.tray'), campaign, privateDice);
   const cleanups: (() => void)[] = [];
 

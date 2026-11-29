@@ -1,5 +1,5 @@
 import { playImpacts } from '../../../../../apps/web/src/dice/audio.ts';
-import { soundOn } from '../dice-stage.ts';
+import { soundOn } from '../sound.ts';
 import { esc, icon } from '../html.ts';
 import type { RollResult } from '../roll.ts';
 import { paletteOf } from './dice3d/faces.ts';
@@ -22,13 +22,27 @@ export interface ThrowRequest {
   readonly result: RollResult;
 }
 
+/**
+ * How the throw sits on its screen. The player's card and the DM's book: a dialog over the page,
+ * «Закрыть» or Esc. The TV: nobody presses there, so no button, nothing made inert, and the throw
+ * goes by itself `hold` ms after the dice are still.
+ */
+export interface ThrowOptions {
+  readonly closable?: boolean;
+  readonly hold?: number;
+  /** A denser veil, for a light page (the DM's book) or a busy picture (the TV). */
+  readonly deep?: boolean;
+}
+
 let generation = 0;
 let open: {
   host: HTMLElement;
   stages: Thrown[];
   restore: Element | null;
   inert: HTMLElement[];
+  closable: boolean;
 } | null = null;
+let holdTimer = 0;
 
 /** The dice as thrown: a d100 is a tens die and a units die; `shown` is a die's face as a figure. */
 type Physical = DieSpec & { readonly dropped: boolean; readonly shown: string };
@@ -76,6 +90,7 @@ function sum(result: RollResult): string {
 
 export function closeThrow(): void {
   generation += 1;
+  window.clearTimeout(holdTimer);
   if (!open) return;
   const { host, stages, restore, inert } = open;
   open = null;
@@ -96,15 +111,27 @@ function seeded(): () => number {
   };
 }
 
-export async function openThrow(root: HTMLElement, request: ThrowRequest): Promise<void> {
+/** Loads the dice ahead of the first throw, so that one starts at once too. */
+export function warmThrow(): void {
+  void import('./dice3d/stage.ts').catch(() => null);
+}
+
+export async function openThrow(
+  root: HTMLElement,
+  request: ThrowRequest,
+  options: ThrowOptions = {},
+): Promise<void> {
+  const closable = options.closable ?? true;
   closeThrow();
   const run = generation;
   const palette = paletteOf(request.campaign);
   const dice = physical(request.result);
   const host = document.createElement('section');
-  host.className = 'throw';
-  host.setAttribute('role', 'dialog');
-  host.setAttribute('aria-modal', 'true');
+  host.className = options.deep ? 'throw is-deep' : 'throw';
+  if (closable) {
+    host.setAttribute('role', 'dialog');
+    host.setAttribute('aria-modal', 'true');
+  }
   host.setAttribute('aria-label', `Бросок: ${request.title}`);
   host.style.setProperty('--throw-near', palette.backdrop[0]);
   host.style.setProperty('--throw-far', palette.backdrop[1]);
@@ -116,14 +143,22 @@ export async function openThrow(root: HTMLElement, request: ThrowRequest): Promi
       )
       .join('')}</div>
     <div class="throw-receipt" role="status"><span class="fine pale">${esc(request.result.formula)}</span><strong data-roll-result>…</strong><span class="arithmetic"></span></div>
-    <button type="button" class="plate-button end-throw" aria-label="Закрыть результат">${icon('close').text}Закрыть</button>`;
+    ${closable ? `<button type="button" class="plate-button end-throw" aria-label="Закрыть результат">${icon('close').text}Закрыть</button>` : ''}`;
   root.append(host);
-  const inert = [...root.children].filter(
-    (element): element is HTMLElement =>
-      element !== host && element instanceof HTMLElement && !element.inert,
-  );
+  const inert = closable
+    ? [...root.children].filter(
+        (element): element is HTMLElement =>
+          element !== host && element instanceof HTMLElement && !element.inert,
+      )
+    : [];
   for (const element of inert) element.inert = true;
-  open = { host, stages: [], restore: document.activeElement, inert };
+  open = {
+    host,
+    stages: [],
+    restore: closable ? document.activeElement : null,
+    inert,
+    closable,
+  };
   const button = host.querySelector<HTMLButtonElement>('.end-throw');
   button?.addEventListener('click', closeThrow);
   button?.focus({ preventScroll: true });
@@ -188,10 +223,15 @@ export async function openThrow(root: HTMLElement, request: ThrowRequest): Promi
   const arithmetic = host.querySelector('.arithmetic');
   if (arithmetic) arithmetic.textContent = sum(request.result);
   host.classList.add('is-done');
+  if (options.hold !== undefined) {
+    holdTimer = window.setTimeout(() => {
+      if (run === generation) closeThrow();
+    }, options.hold);
+  }
 }
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && open) {
+  if (event.key === 'Escape' && open?.closable) {
     event.preventDefault();
     closeThrow();
   }

@@ -62,9 +62,12 @@ d20, the one not counted dimmed).
 - **Pictures**: the campaigns' runtime pictures, battle maps, world maps and miniatures, the book
   and table materials of `apps/web/public/`, and the UI kit's weapon, item and spell art, re-encoded
   by `tools/build_data.py`. Nothing was generated.
-- **Dice of the DM and the TV**: the product's engine `apps/web/src/dice/engine/engine.ts`
-  (three.js and cannon-es) and its synthesized knocks `apps/web/src/dice/audio.ts`, imported
-  unchanged.
+- **Dice of the DM and the TV**: the same throw as the player's (below), through
+  `src/dice-stage.ts`; the owner found Astra's smoother than the product's full-screen engine
+  (2026-11-29). The DM's book shows it as a dialog with «Закрыть» or Esc; the TV shows it without a
+  button and lets it go 4.5 s after the dice are still. Both have a denser veil (`.throw.is-deep`),
+  since the DM's page is light and the TV's picture busy. The knocks are the product's
+  `apps/web/src/dice/audio.ts` (`src/sound.ts`).
 - **The player's throw**: Astra's, from the Lighthouse demo the owner pointed to on 2026-11-29
   (commit `f285e9b5`, `apps/web/offline/rolls.js` and `dice.css`; its dice
   `docs/design/lighthouse-shelf/dice-3d/` from `f3c05a2e`), carried into `src/player/throw.ts`,

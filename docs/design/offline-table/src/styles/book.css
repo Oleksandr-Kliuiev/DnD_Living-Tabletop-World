@@ -344,15 +344,6 @@
   z-index: 80;
   background: #000;
 }
-.dm-dice {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-}
-.dm-dice .dice-layer:not([hidden]) {
-  pointer-events: auto;
-}
 
 /* One page at a time on a narrow screen: read, or turn to the table. */
 @media (max-width: 900px) {

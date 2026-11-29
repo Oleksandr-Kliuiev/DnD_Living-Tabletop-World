@@ -15,6 +15,11 @@
   color: #fff4d8;
   animation: throw-in 0.25s ease-out;
 }
+.throw.is-deep {
+  /* The DM's light page and the TV's picture would show through Astra's veil. */
+  background:
+    radial-gradient(ellipse at center, var(--throw-near), var(--throw-far)), rgb(4 7 11 / 0.74);
+}
 @keyframes throw-in {
   from {
     opacity: 0;
@@ -111,9 +116,10 @@
 .throw-receipt strong {
   margin: 4px;
   font:
-    700 clamp(57px, 8vw, 110px)/0.9 'Cormorant Garamond',
+    700 clamp(57px, 8vw, 110px)/1.15 'Cormorant Garamond',
     Georgia,
     serif;
+  /* Room below: the font's old-style 3, 5 and 9 hang under the line, into the sum. */
 }
 .throw.is-done .throw-receipt strong {
   animation: total-in 0.45s ease-out;

@@ -157,6 +157,6 @@ export class Tray {
       )
       .join('');
     if (where === 'table') rollOnTable({ campaign: this.#campaign.id, result });
-    else void this.#stage.show(result, `Только вам · ${result.label}`);
+    else void this.#stage.show(result);
   }
 }
