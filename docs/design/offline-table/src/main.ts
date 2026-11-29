@@ -8,6 +8,7 @@ import './styles/tray.css';
 import './styles/tv.css';
 import './styles/board.css';
 import './styles/player.css';
+import './styles/skills.css';
 import './styles/picker.css';
 import './styles/throw.css';
 

@@ -1,3 +1,4 @@
+import { dieFace } from '../art.ts';
 import type { Campaign } from '../data.ts';
 import type { DiceStage } from '../dice-stage.ts';
 import { h, icon, must, raw } from '../html.ts';
@@ -13,11 +14,11 @@ import { signed } from '../words.ts';
 const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
 
 /** The dice tray; `aside` (the sound and the TV's miniature) closes its row on the right. */
-export function trayMarkup(aside = ''): string {
+export function trayMarkup(campaign: string, aside = ''): string {
   return h`<footer class="tray" aria-label="Кубики мастера">
     <div class="tray-dice" role="group" aria-label="Кубики">${SIDES.map(
       (s) =>
-        h`<button type="button" class="die-button" data-die="${s}" aria-label="Добавить к${s}"><span class="die-shape d${s}">${s === 100 ? '%' : s}</span><b class="die-count" hidden></b></button>`,
+        h`<button type="button" class="die-button" data-die="${s}" aria-label="Добавить к${s}">${dieFace(campaign, s)}<b class="die-count" hidden></b></button>`,
     )}</div>
     <div class="tray-mod" role="group" aria-label="Модификатор">
       <button type="button" data-mod="-1" aria-label="Меньше">${icon('minus')}</button><output class="tray-mod-value">+0</output><button type="button" data-mod="1" aria-label="Больше">${icon('plus')}</button>

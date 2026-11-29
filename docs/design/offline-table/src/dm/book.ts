@@ -45,7 +45,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
           </section>
           <span class="ribbon-mark" hidden></span>
           <button type="button" class="ribbon-tail" data-act="to-ribbon" hidden title="К ленте" aria-label="К ленте: страница, где остановились"></button>
-          ${raw(trayMarkup(h`<button type="button" class="tray-sound" data-act="sound" aria-pressed="true" aria-label="Звук кубиков">${icon('sound')}</button>${raw(monitorMarkup())}`.text))}
+          ${raw(trayMarkup(campaign.id, h`<button type="button" class="tray-sound" data-act="sound" aria-pressed="true" aria-label="Звук кубиков">${icon('sound')}</button>${raw(monitorMarkup())}`.text))}
         </div>
         <nav class="bookmarks" aria-label="Закладки">
           <button type="button" class="bookmark is-contents" data-act="contents" title="Оглавление" aria-label="Оглавление">${icon('list')}<span>Оглавление</span></button>

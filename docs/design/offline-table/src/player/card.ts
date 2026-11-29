@@ -1,3 +1,4 @@
+import { dieFace, skillArt } from '../art.ts';
 import { dress, type Campaign, type Hero } from '../data.ts';
 import { setSound, soundOn } from '../sound.ts';
 import { h, icon, must, paragraphs, raw, store, type Html } from '../html.ts';
@@ -40,6 +41,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
       <span class="player-campaign">${campaign.title}</span>
       <button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button>
     </header>
+    <div class="sheet"><div class="sheet-side">
     <section class="hero-plate">
       ${hero.img ? h`<img class="hero-art" src="${hero.img.src}" alt="" />` : ''}
       <div class="hero-name-plate"><span class="eyebrow">${classes}</span><h1>${hero.name}</h1></div>
@@ -57,13 +59,15 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
     <section class="abilities">${ABILITIES.map((a) => {
       const m = abilityMod(s, a);
       const save = saveBonus(s, a);
+      const art = skillArt(campaign.id, a);
       return h`<div class="ability">
         <button type="button" class="ability-check" data-p="roll" data-formula="1к20${signed(m).replace('−', '-')}" data-label="Проверка: ${ABILITY[a].name}" data-d20="1">
-          <span class="ability-name">${ABILITY[a].name}</span><b>${signed(m)}</b><small>${s.abilities[a]}</small></button>
+          ${art ? h`<img class="ability-icon" src="${art}" alt="" />` : ''}<span class="ability-name">${ABILITY[a].name}</span><b>${signed(m)}</b><small>${s.abilities[a]}</small></button>
         <button type="button" class="ability-save ${s.savingThrows.includes(a) ? 'is-proficient' : ''}" data-p="roll" data-formula="1к20${signed(save).replace('−', '-')}" data-label="Спасбросок: ${ABILITY[a].name}" data-d20="1">спас ${signed(save)}</button>
       </div>`;
     })}</section>
     <p class="player-note">Бонус мастерства ${signed(proficiency(s))} · Пассивная внимательность ${passivePerception(s)}</p>
+    </div><div class="sheet-main">
     <section class="panel"><h2>Атаки</h2><div class="weapons">${hero.weapons.map((w) => {
       const r = weaponRoll(s, w.id);
       const weapon = WEAPONS[w.id];
@@ -99,8 +103,10 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
         : s.skills.proficient.includes(id)
           ? 'is-proficient'
           : '';
-      return h`<li><button type="button" class="${mark}" data-p="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${skill.name}" data-d20="1">
-        <i></i><span>${skill.name}</span><small>${ABILITY[skill.ability].short}</small><b>${signed(bonus)}</b></button></li>`;
+      const art = skillArt(campaign.id, id);
+      const status = mark === 'is-expert' ? 'экспертиза' : mark ? 'владение' : '';
+      return h`<li><button type="button" class="${mark}" data-p="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${skill.name}" data-d20="1" aria-label="${skill.name} ${signed(bonus)}${status ? `, ${status}` : ''}">
+        ${art ? h`<img src="${art}" alt="" />` : h`<i></i>`}<span class="skill-name">${skill.name}<small>${ABILITY[skill.ability].short}${status ? h`<span class="skill-status"> · ${status}</span>` : ''}</small></span><b>${signed(bonus)}</b></button></li>`;
     })}</ul></section>
     ${
       hero.items.length
@@ -111,13 +117,14 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
         : ''
     }
     <section class="panel story"><h2>Кто ты</h2>${paragraphs(hero.description)}</section>
+  </div></div>
   </div>
   <nav class="player-dice" aria-label="Кубики">
     <div class="player-mode" role="group" aria-label="Преимущество или помеха">
       <button type="button" data-p="mode" data-mode="advantage" aria-pressed="false">Преим.</button>
       <button type="button" data-p="mode" data-mode="disadvantage" aria-pressed="false">Помеха</button>
     </div>
-    <div class="player-free">${SIDES.map((d) => h`<button type="button" class="die-button" data-p="roll" data-formula="1к${d}" data-label="к${d}" ${d === 20 ? raw('data-d20="1"') : ''}><span class="die-shape d${d}">${d === 100 ? '%' : d}</span></button>`)}</div>
+    <div class="player-free">${SIDES.map((d) => h`<button type="button" class="die-button" data-p="roll" data-formula="1к${d}" data-label="к${d}" ${d === 20 ? raw('data-d20="1"') : ''}>${dieFace(campaign.id, d)}</button>`)}</div>
   </nav>`;
 }
 

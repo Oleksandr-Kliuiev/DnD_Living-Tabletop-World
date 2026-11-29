@@ -152,3 +152,21 @@ be set from its Share menu.
 - **Measured.** Text area of the left page: 642 → 711 px at 1440×900, 430 → 539 px at 766×799.
   Contents, ribbon, sound, TV menu, page switch, a roll and the roll log checked at 1440, 766 and
   390; no horizontal scroll, no console errors; the fight and the player's card unchanged.
+
+## Later the same day: painted dice and the player's screen
+
+**On whose word.** «кубики в футере сделай красивыми сгенерированными», then «проработай экран
+игрока. навыки должны быть тоже с иконками».
+
+- **Pictures.** 62 by Codex CLI in each campaign's own style (the house-style text and reference
+  pictures of its book set): seven dice per campaign with blank faces (the Lighthouse in Astra's
+  lapis and emerald, the Crown in marrow-red stone and smoked bone; numerals printed in code) and
+  24 icons per campaign for the six abilities and eighteen skills. None failed; none redrawn.
+  Originals and prompts: `~/Documents/living-tabletop-world-art/offline-table-dice-2026-11-29/`
+  and `offline-table-skills-2026-11-29/`; the demo keeps 120–128 px webp in `src/art/` (576 KB).
+- **The player's screen.** The portrait no longer fills the first screen; from 960 px the card is
+  two columns (portrait and numbers, then attacks, spells, skills, things); every ability and skill
+  has its icon; owned skills are tinted and say so (to a screen reader as well); the thumb's dice
+  are the campaign's painted dice. The DM's tray uses the same dice.
+- **Checked** at 1440, 766 and 390 for both campaigns: rolls, the TV menu, no horizontal scroll, no
+  console errors; type check, ESLint and Prettier pass.
