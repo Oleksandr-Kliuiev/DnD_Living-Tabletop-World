@@ -7,31 +7,21 @@ import { parseArgs } from 'node:util';
 import { encodePack, type PackSource } from '../../apps/table/src/packs/format.ts';
 import { pathsIn } from '../../apps/table/src/packs/paths.ts';
 import { shelfOf, type ShelfEntry } from '../../apps/table/src/packs/shelf.ts';
-import { buildBook, type BookSource } from './book.ts';
+import { buildBook } from './book.ts';
+import { libraryBooks } from './sources.ts';
 
 /**
  * Makes the table's book packs (offline Stage 1210; docs/OFFLINE_TABLE_PLAN.md §8.2):
  *
  *   node scripts/table-packs/build.ts [--books a,b] [--starter id] [--out dir]
  *
+ * Without `--books` it makes every library book (`sources.ts`).
+ *
  * Each book becomes `<out>/<id>.ltwbook` (one file the DM adds to the table); the starter book is
  * also laid out as files under `apps/table/public/packs/<id>/` with `packs/index.json`, so the app
  * ships with it and works offline from its first open. A book that names a picture its pack lacks
  * fails the build. Paths are the repository's, wherever it is run from.
  */
-const BOOKS: readonly BookSource[] = [
-  {
-    id: 'lighthouse',
-    dir: 'campaigns/lighthouse',
-    edition: 'assets/table-editions/four-players.json',
-  },
-  {
-    id: 'marrow-crown',
-    dir: 'campaigns/dark-fantasy-2026/marrow-crown',
-    edition: 'assets/table-editions/4-players.json',
-  },
-];
-
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({
   options: {
@@ -41,8 +31,12 @@ const { values } = parseArgs({
   },
 });
 const wanted = values.books ? new Set(values.books.split(',')) : null;
-const books = BOOKS.filter((book) => !wanted || wanted.has(book.id));
+// `--starter all` (or a list) ships several books in the app: a test build that walks them all.
+const starterIds = new Set(values.starter.split(','));
+const isStarter = (id: string) => starterIds.has('all') || starterIds.has(id);
+const books = (await libraryBooks(root)).filter((book) => !wanted || wanted.has(book.id));
 const starterDir = join(root, 'apps/table/public/packs');
+await rm(starterDir, { recursive: true, force: true });
 
 await mkdir(join(root, values.out), { recursive: true });
 const starters: ShelfEntry[] = [];
@@ -59,7 +53,7 @@ for (const spec of books) {
   ];
   const pack = encodePack({ id: spec.id, title: book.title, version }, files);
   await writeFile(join(root, values.out, `${spec.id}.ltwbook`), pack);
-  if (spec.id === values.starter) {
+  if (isStarter(spec.id)) {
     const dir = join(starterDir, spec.id);
     await rm(dir, { recursive: true, force: true });
     for (const file of files) {

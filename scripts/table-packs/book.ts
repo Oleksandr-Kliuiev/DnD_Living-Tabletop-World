@@ -27,6 +27,13 @@ export interface BookSource {
 type J = any;
 
 const load = async (path: string): Promise<J> => JSON.parse(await readFile(path, 'utf8'));
+const loadOr = async (path: string, fallback: J): Promise<J> => {
+  try {
+    return await load(path);
+  } catch {
+    return fallback;
+  }
+};
 
 /** Pictures for the heroes' weapons and spells: the product's GPT UI kit (decorative art only). */
 const WEAPON_ART: Readonly<Record<string, string>> = {
@@ -64,7 +71,11 @@ export interface Built {
   readonly pictures: Pictures;
 }
 
-export async function buildBook(root: string, spec: BookSource): Promise<Built> {
+export async function buildBook(
+  root: string,
+  spec: BookSource,
+  options: { readonly encode: boolean } = { encode: true },
+): Promise<Built> {
   const id = spec.id;
   const base = join(root, spec.dir);
   const kit = join(root, 'apps/web/src/assets/ui-kit');
@@ -72,9 +83,15 @@ export async function buildBook(root: string, spec: BookSource): Promise<Built> 
   const edition = await load(join(base, spec.edition));
   const themes: J[] = await load(join(root, 'apps/web/src/visual/campaign-themes/catalog.json'));
   const theme = themes.find((t) => t.id === id) ?? {};
-  const manifest: J[] = (await load(join(base, 'assets/manifest.json'))).assets;
+  // Older books keep their pictures in `assets/manifest.json` + `assets/runtime/`; the 2026
+  // collections in `illustrations/` (the opening plate, portrait cards) and `assets/table/`
+  // (cut-out places, people and foes). Either may be absent.
+  const manifest: J[] = (await loadOr(join(base, 'assets/manifest.json'), { assets: [] })).assets;
+  const tableArt: J[] = (await loadOr(join(base, 'assets/table/manifest.json'), { pictures: [] }))
+    .pictures;
+  const opening = await loadOr(join(base, 'illustrations/manifest.json'), null);
   const battle: J[] = (await load(join(base, 'assets/battle-maps/manifest.json'))).maps;
-  const pictures = new Pictures();
+  const pictures = new Pictures(options);
   const runtime = new Map<string, string>(
     manifest.filter((a) => a.runtimeFile).map((a) => [a.id, join(base, 'assets', a.runtimeFile)]),
   );
@@ -108,7 +125,32 @@ export async function buildBook(root: string, spec: BookSource): Promise<Built> 
     if (path) ui[name] = path;
   }
 
-  const cover = await add('cover', runtime.get('cover'), 'scene');
+  const openingFile = opening?.file
+    ? join(base, 'illustrations', opening.file as string)
+    : undefined;
+  const cover =
+    (await add('cover', runtime.get('cover'), 'scene')) ??
+    (await add('cover', openingFile, 'scene'));
+  const tableFile = (kind: string, key: string): string | undefined => {
+    const found = tableArt.find(
+      (p) => p.kind === kind && (p.key === key || (p.subjects ?? []).includes(key)),
+    );
+    return found ? join(base, 'assets/table', found.file) : undefined;
+  };
+  const battleOf = (location: string): string | undefined => {
+    const found = battle.find((m) => m.location === location);
+    return found ? join(base, 'assets/battle-maps', found.file) : undefined;
+  };
+  /** A place's picture: its own, the opening plate set there, its battle map, its cut-out. */
+  const placePicture = async (key: string) =>
+    (await add(key, runtime.get(key), 'scene')) ??
+    (opening?.location === key ? await add(`opening-${key}`, openingFile, 'scene') : null) ??
+    (await add(`place-${key}`, battleOf(key), 'scene')) ??
+    (await add(`place-${key}`, tableFile('place', key), 'scene'));
+  /** A person's portrait: their own picture, or their portrait card. */
+  const portrait = async (key: string) =>
+    (await add(key, runtime.get(key), 'portrait')) ??
+    (await add(key, join(base, 'illustrations/cards', `${key}.webp`), 'portrait'));
 
   const places: Record<string, J> = {};
   for (const [key, e] of entities) {
@@ -117,7 +159,7 @@ export async function buildBook(root: string, spec: BookSource): Promise<Built> 
       key,
       name: e.name,
       description: e.description,
-      img: await add(key, runtime.get(key), 'scene'),
+      img: await placePicture(key),
     };
   }
   const pins = edition.maps?.[0]?.pins ?? [];
@@ -146,7 +188,7 @@ export async function buildBook(root: string, spec: BookSource): Promise<Built> 
     people.push({
       ...person,
       description: entity.description ?? '',
-      img: await add(person.key, runtime.get(person.key), 'portrait'),
+      img: await portrait(person.key),
       mini: await mini('npcs', person.key),
     });
   }
@@ -182,7 +224,7 @@ export async function buildBook(root: string, spec: BookSource): Promise<Built> 
       name: e.name,
       description: e.description,
       sheet: e.sheet,
-      img: await add(key, runtime.get(key), 'portrait'),
+      img: await portrait(key),
       mini: await mini('heroes', key),
       weapons,
       spells,
@@ -210,6 +252,7 @@ export async function buildBook(root: string, spec: BookSource): Promise<Built> 
         if (shown && runtime.has(shown.id))
           token = await add(`token-${shown.id as string}`, runtime.get(shown.id), 'token');
       }
+      token ??= await add(`foe-${c.entity as string}`, tableFile('foe', c.entity), 'token');
       token ??= await mini('npcs', c.entity);
       foes[c.entity] = {
         key: c.entity,

@@ -19,7 +19,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 - Status 2026-11-29: Stage 1200 done (`claude/brave-lovelace-m57zme`, the demo's corrections on
   `claude/offline-table-astra-dice-all`, page https://claude.ai/artifact/Uw9UDiSFZbdgq87J8vb1Hg);
   Stage 1210 (the frame: `packages/dice`, `packages/sound`, `apps/table`, book packs, offline) on
-  `claude/offline-1210-frame`, report `reports/OFFLINE_1210_COMPLETION.md`.
+  `claude/offline-1210-frame`, report `reports/OFFLINE_1210_COMPLETION.md`; Stage 1220 (every library
+  book a pack, all 2,985 spreads walked) on `claude/offline-1220-books`.
 
 ## Request — the whole interface as a book, 2026-11-23
 

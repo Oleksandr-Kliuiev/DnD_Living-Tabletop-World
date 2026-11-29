@@ -32,7 +32,7 @@ step 'Seed again (idempotent)';    pnpm run seed:ravenford
 step 'Integration tests';          pnpm run test:integration
 step 'Chromium for UI journeys';  pnpm exec playwright install chromium
 step 'UI and API journeys';       pnpm run test:e2e
-step 'Book packs';                pnpm run table:packs
+step 'Book packs';                node scripts/table-packs/build.ts --books lighthouse,marrow-crown
 step 'Build the table client';    pnpm run table:build
 step 'WebKit for table journeys'; pnpm exec playwright install webkit
 step 'Table journeys';            pnpm run test:table

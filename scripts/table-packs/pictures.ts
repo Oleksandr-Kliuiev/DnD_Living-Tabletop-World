@@ -64,19 +64,30 @@ async function exists(path: string): Promise<boolean> {
 /** Collects one book's pictures once each and answers the paths its JSON names them by. */
 export class Pictures {
   readonly files = new Map<string, PackSource>();
-  readonly #done = new Map<string, Picture | null>();
+  readonly #encode: boolean;
+
+  /** `encode: false` checks that every source exists and records its path, writing no bytes. */
+  constructor(options: { readonly encode: boolean } = { encode: true }) {
+    this.#encode = options.encode;
+  }
+  readonly #done = new Map<string, Picture>();
 
   /** Adds `source` as `img/<key>.webp` (and `img/<key>.t.webp`), or null if it is missing. */
   async add(key: string, source: string, kind: Kind): Promise<Picture | null> {
     const known = this.#done.get(key);
-    if (known !== undefined) return known;
-    if (!(await exists(source))) {
-      this.#done.set(key, null);
-      return null;
-    }
+    if (known) return known;
+    // A missing source is not remembered: the caller may try the next one under the same key.
+    if (!(await exists(source))) return null;
     const path = `img/${key}.webp`;
     const size = SIZES[kind];
     let picture: Picture;
+    if (!this.#encode) {
+      this.#put(path, new Uint8Array(0));
+      picture = size?.[2] ? { src: path, thumb: `img/${key}.t.webp` } : { src: path };
+      if (picture.thumb) this.#put(picture.thumb, new Uint8Array(0));
+      this.#done.set(key, picture);
+      return picture;
+    }
     if (!size) {
       this.#put(path, new Uint8Array(await readFile(source)));
       picture = { src: path };
@@ -99,7 +110,7 @@ export class Pictures {
   async ui(name: string, source: string): Promise<string | null> {
     if (!(await exists(source))) return null;
     const path = `ui/${name}.webp`;
-    this.#put(path, new Uint8Array(await readFile(source)));
+    this.#put(path, this.#encode ? new Uint8Array(await readFile(source)) : new Uint8Array(0));
     return path;
   }
 
