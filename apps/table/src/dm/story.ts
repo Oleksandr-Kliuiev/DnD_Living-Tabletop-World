@@ -1,3 +1,4 @@
+import { partySizes } from '../party.ts';
 import type { Campaign, Chapter } from '../data.ts';
 import { h, icon, paragraphs, raw } from '../html.ts';
 import { evening, plural } from '../words.ts';
@@ -31,7 +32,16 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
       <div class="ornament-rule"></div>
       ${paragraphs(brief.intent)}
       <dl class="facts compact">
-        ${fact('Игроков', brief['partySize'])}
+        ${
+          partySizes(campaign).length > 1
+            ? h`<div class="fact"><dt>Игроков</dt><dd class="party-sizes" role="group" aria-label="Сколько игроков за столом">${partySizes(
+                campaign,
+              ).map(
+                (n) =>
+                  h`<button type="button" data-act="party" data-size="${n}" aria-pressed="${String(n === campaign.heroes.length)}">${n}</button>`,
+              )}</dd></div>`
+            : fact('Игроков', brief['partySize'])
+        }
         ${fact('Уровень героев', brief['partyLevel'])}
         ${fact('Длительность', brief.duration)}
       </dl>

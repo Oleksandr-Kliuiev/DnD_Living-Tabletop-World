@@ -11,6 +11,7 @@ import './styles/player.css';
 import './styles/skills.css';
 import './styles/picker.css';
 import './styles/throw.css';
+import './styles/party.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
@@ -18,6 +19,7 @@ import { h, must } from './html.ts';
 import { bookIds, openBook } from './packs/library.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';
 import { decodeHeroCode, HeroCodeError, heroFromCode } from './player/hero-code.ts';
+import { atTable } from './party.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
 import { keepOffline } from './offline.ts';
@@ -88,7 +90,7 @@ async function render(): Promise<void> {
   const campaign = await openBook(id);
   document.title = `${campaign.title} · ${screen === 'dm' ? 'книга мастера' : screen === 'tv' ? 'телевизор' : 'игрок'}`;
   if (screen === 'dm') {
-    leave = mountBook(app, campaign);
+    leave = mountBook(app, atTable(campaign));
   } else if (screen === 'tv') {
     const tv = mountTv(app, campaign.id, { embedded: false });
     leave = tv.destroy;

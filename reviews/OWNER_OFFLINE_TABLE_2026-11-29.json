@@ -76,5 +76,12 @@
     "date": "2026-11-29",
     "ownerWords": ["Yes, merge all", "выполняй весь этап 1290"],
     "readAs": "PRs 122–124 merged (main 7ab7cf6c). Stage 1290: painted dice and skill icons for the other 51 books, every book walked, release builds made ready, a guide for the owner's evening at a real table, the program's report. Uploads, hosting and the VPS stay the owner's; Ravenford and Hollowmere stay closed until read."
+  },
+  "gaps": {
+    "date": "2026-11-30",
+    "question": "What could we have missed for offline play? Are all needed functions done?",
+    "answer": "The session's review: four gaps block a normal campaign — party size fixed in the pack, no level-up, the table's data can be lost in a browser, no way to get the books onto a device; more (player card, loot, DM notes, fights, new heroes) are for after the owner's evening.",
+    "ownerWords": "Yes, all four",
+    "readAs": "Stages 1300 (every party size), 1310 (level-up), 1320 (data safety), 1330 (the library on the device), each its own pull request; the art of Stage 1290 finishes meanwhile."
   }
 }
