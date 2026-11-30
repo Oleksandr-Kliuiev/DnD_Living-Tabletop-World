@@ -39,7 +39,7 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `reports/OFFLINE_WEB_COMPLETION.md`). All three merged on the owner's «Yes, merge all» (main
   `7ab7cf6c`). Stage 1290 («выполняй весь этап 1290») on `claude/offline-1290-closing`
   (`reports/OFFLINE_1290_COMPLETION.md`, the program's report `reports/OFFLINE_TABLE_PROGRAM.md`):
-  painted controls for 29 of 53 books (24 wait for the image service after 2026-12-04), every book
+  painted controls for all 53 books, every book
   walked, release builds, `docs/OFFLINE_RELEASE.md`, `docs/OFFLINE_EVENING_RU.md`. Open: the owner's
   evening at a real table, uploads, hosting, the VPS.
 
