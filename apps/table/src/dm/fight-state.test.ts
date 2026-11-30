@@ -8,6 +8,7 @@ import {
   moveFighter,
   nextTurn,
   rollInitiative,
+  withCurrentArt,
 } from './fight-state.ts';
 
 const sheet = (dex: number) => ({
@@ -65,6 +66,18 @@ describe('a fight at the table', () => {
       ['keeper', 10],
     ]);
     expect(gridOf(encounter)).toEqual([12, 8]);
+  });
+
+  it('shows a saved fight with the pictures the book has now, keeping the rest', () => {
+    const saved = changeHp(freshFight(campaign, encounter), 'keeper', -4);
+    const stale = {
+      ...saved,
+      fighters: saved.fighters.map((f) => (f.id === 'keeper' ? { ...f, img: 'img/old.webp' } : f)),
+    };
+    const fresh = freshFight(campaign, encounter).fighters.find((f) => f.id === 'keeper');
+    const now = withCurrentArt(campaign, encounter, stale).fighters.find((f) => f.id === 'keeper');
+    expect(now?.img).toBe(fresh?.img);
+    expect(now?.hp).toBe(6);
   });
 
   it('orders by initiative; a tie goes to the higher bonus, then to the heroes', () => {

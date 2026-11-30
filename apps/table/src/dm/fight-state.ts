@@ -30,6 +30,22 @@ export function freshFight(campaign: Campaign, encounter: Encounter): FightState
   return { encounter: encounter.key, round: 1, turn: 0, fighters };
 }
 
+/** A saved fight with every figure's picture taken from the book as it is now (a book's art can change). */
+export function withCurrentArt(
+  campaign: Campaign,
+  encounter: Encounter,
+  state: FightState,
+): FightState {
+  const art = new Map(freshFight(campaign, encounter).fighters.map((f) => [f.id, f.img]));
+  return {
+    ...state,
+    fighters: state.fighters.map((f) => ({
+      ...f,
+      img: art.has(f.id) ? (art.get(f.id) ?? null) : f.img,
+    })),
+  };
+}
+
 /** The grid a fight is played on: its battle map's, or the battlefield's when there is no map. */
 export function gridOf(encounter: Encounter): readonly [number, number] {
   return encounter.map?.grid ?? [encounter.battlefield.width, encounter.battlefield.height];

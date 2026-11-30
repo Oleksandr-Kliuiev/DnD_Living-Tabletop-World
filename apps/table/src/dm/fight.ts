@@ -11,6 +11,7 @@ import {
   moveFighter,
   nextTurn,
   rollInitiative,
+  withCurrentArt,
 } from './fight-state.ts';
 import type { SpreadView } from './leaves.ts';
 
@@ -31,10 +32,10 @@ function local(campaign: Campaign, encounter: Encounter): Local {
   const key = `${campaign.id}:${String(campaign.heroes.length)}:${encounter.key}`;
   let found = fights.get(key);
   if (!found) {
-    found = store.get<Local | null>(`fight:${key}`, null) ?? {
-      started: false,
-      state: freshFight(campaign, encounter),
-    };
+    const saved = store.get<Local | null>(`fight:${key}`, null);
+    found = saved
+      ? { ...saved, state: withCurrentArt(campaign, encounter, saved.state) }
+      : { started: false, state: freshFight(campaign, encounter) };
     fights.set(key, found);
   }
   return found;
