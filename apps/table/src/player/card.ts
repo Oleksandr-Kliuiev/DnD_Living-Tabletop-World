@@ -6,6 +6,7 @@ import { parse, roll, type RollSpec, type Sides } from '../roll.ts';
 import {
   abilityMod,
   initiative,
+  level,
   passivePerception,
   proficiency,
   saveBonus,
@@ -15,6 +16,7 @@ import {
 } from '../sheet.ts';
 import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '../words.ts';
 import { closeThrow, openThrow } from './throw.ts';
+import { atLevel, MAX_LEVEL } from '../levels.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
@@ -24,11 +26,13 @@ import { closeThrow, openThrow } from './throw.ts';
 interface Kept {
   readonly hp: number;
   readonly slots: readonly number[];
+  /** The maximum the hit points were kept against: a new level adds its gain (offline Stage 1310). */
+  readonly max?: number;
 }
 
 const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
 
-function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
+function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number): Html {
   const s = hero.sheet;
   const classes = s.classes
     .map((c) => `${CLASSES[c.classId] ?? c.classId}, ${String(c.level)} уровень`)
@@ -46,6 +50,12 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
       ${hero.img ? h`<img class="hero-art" src="${hero.img.src}" alt="" />` : ''}
       <div class="hero-name-plate"><span class="eyebrow">${classes}</span><h1>${hero.name}</h1></div>
     </section>
+    <div class="player-level" role="group" aria-label="Уровень героя">
+      <span>Уровень</span>
+      <button type="button" data-p="level" data-delta="-1" aria-label="Уровень ниже" ${level(s) <= lowest ? 'disabled' : ''}>${icon('minus')}</button>
+      <b>${level(s)}</b>
+      <button type="button" data-p="level" data-delta="1" aria-label="Уровень выше" ${level(s) >= MAX_LEVEL ? 'disabled' : ''}>${icon('plus')}</button>
+    </div>
     <section class="vitals">
       <div class="vital shield"><b>${s.armorClass}</b><span>КД</span></div>
       <div class="vital hp" aria-label="Хиты">
@@ -68,14 +78,16 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
     })}</section>
     <p class="player-note">Бонус мастерства ${signed(proficiency(s))} · Пассивная внимательность ${passivePerception(s)}</p>
     </div><div class="sheet-main">
-    <section class="panel"><h2>Атаки</h2><div class="weapons">${hero.weapons.map((w) => {
-      const r = weaponRoll(s, w.id);
-      const weapon = WEAPONS[w.id];
-      if (!r || !weapon) return raw('');
-      return h`<article class="weapon">${w.art ? h`<img src="${w.art.src}" alt="" />` : ''}<div><h3>${weapon.name}</h3><p>${weapon.ranged ? 'дальнобойное' : 'рукопашное'} · ${weapon.type}</p></div>
+    <section class="panel"><h2>Атаки</h2>${(s.attacksPerAction ?? 1) > 1 ? h`<p class="muted attacks-note">Атак за одно действие «Атака»: ${s.attacksPerAction ?? 1}</p>` : ''}<div class="weapons">${hero.weapons.map(
+      (w) => {
+        const r = weaponRoll(s, w.id);
+        const weapon = WEAPONS[w.id];
+        if (!r || !weapon) return raw('');
+        return h`<article class="weapon">${w.art ? h`<img src="${w.art.src}" alt="" />` : ''}<div><h3>${weapon.name}</h3><p>${weapon.ranged ? 'дальнобойное' : 'рукопашное'} · ${weapon.type}</p></div>
         <button type="button" class="roll-pill" data-p="roll" data-formula="1к20${signed(r.attack).replace('−', '-')}" data-label="${weapon.name}: атака" data-d20="1">Атака ${signed(r.attack)}</button>
         <button type="button" class="roll-pill is-damage" data-p="roll" data-formula="${r.damage.replace('−', '-')}" data-label="${weapon.name}: урон">Урон ${r.damage}</button></article>`;
-    })}</div></section>
+      },
+    )}</div></section>
     ${
       hero.spells.length && power
         ? h`<section class="panel"><h2>Заклинания <small>атака ${signed(power.attack)} · Сл ${power.dc}</small></h2>
@@ -128,11 +140,28 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept): Html {
   </nav>`;
 }
 
-export function mountPlayer(host: HTMLElement, campaign: Campaign, hero: Hero): () => void {
+export function mountPlayer(
+  host: HTMLElement,
+  campaign: Campaign,
+  written: Hero,
+  from = 0,
+): () => void {
+  // The hero's level: the code's or the table's, or what the player set on this phone, never below
+  // the campaign's own (offline Stage 1310).
+  const lowest = Math.max(level(written.sheet), Math.min(MAX_LEVEL, from));
+  const levelKey = `herolevel:${campaign.id}:${written.key}`;
+  const at = Math.min(MAX_LEVEL, Math.max(lowest, store.get<number>(levelKey, lowest)));
+  const hero: Hero = { ...written, sheet: atLevel(written.sheet, at) };
+  const max = hero.sheet.hitPoints.max;
   const key = `hero:${campaign.id}:${hero.key}`;
-  let kept = store.get<Kept>(key, { hp: hero.sheet.hitPoints.max, slots: [] });
+  const found = store.get<Kept>(key, { hp: max, slots: [], max });
+  let kept: Kept =
+    found.max === undefined || found.max === max
+      ? { ...found, max }
+      : { ...found, hp: Math.max(0, Math.min(max, found.hp + max - found.max)), max };
+  store.set(key, kept);
   let mode: 'advantage' | 'disadvantage' | null = null;
-  host.innerHTML = h`<div class="player">${cardMarkup(campaign, hero, kept)}</div>`.text;
+  host.innerHTML = h`<div class="player">${cardMarkup(campaign, hero, kept, lowest)}</div>`.text;
   const root = must<HTMLElement>(host, '.player');
   dress(root, campaign);
   const save = (next: Kept) => {
@@ -187,10 +216,13 @@ export function mountPlayer(host: HTMLElement, campaign: Campaign, hero: Hero): 
         slot.classList.toggle('is-spent', Number(slot.dataset['i']) < (slots[level] ?? 0));
       }
     } else if (what === 'rest') {
-      save({ hp: hero.sheet.hitPoints.max, slots: [] });
+      save({ hp: max, slots: [], max });
       must<HTMLElement>(root, '.hp-now').textContent = String(hero.sheet.hitPoints.max);
       for (const slot of root.querySelectorAll('.slot')) slot.classList.remove('is-spent');
       root.classList.remove('is-down');
+    } else if (what === 'level') {
+      store.set(levelKey, at + Number(target.dataset['delta'] ?? 0));
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
     } else if (what === 'sound') {
       setSound(!soundOn());
       target.setAttribute('aria-pressed', String(soundOn()));

@@ -2,7 +2,7 @@ import qrcode from 'qrcode-generator';
 
 import type { Campaign, Hero } from '../data.ts';
 import { esc, h, icon, paragraphs, raw, type Html } from '../html.ts';
-import { abilityMod, initiative, passivePerception } from '../sheet.ts';
+import { abilityMod, initiative, level, passivePerception } from '../sheet.ts';
 import { ABILITIES, ABILITY, CLASSES, signed } from '../words.ts';
 import { castButton, personCard, readAloud } from './cards.ts';
 import type { SpreadView } from './leaves.ts';
@@ -54,7 +54,12 @@ export function peopleSpread(campaign: Campaign, index: number): SpreadView {
  * hero by name in the phone's own copy of the book.
  */
 export function heroLink(campaign: Campaign, hero: Hero): string {
-  return heroAddress(hero.code ? `hero-${hero.code}` : `player-${campaign.id}-${hero.key}`);
+  // The code carries the campaign's sheet; a table that has levelled up adds its level (`.5`).
+  const at = level(hero.sheet);
+  const suffix = hero.code && at > (hero.baseLevel ?? at) ? `.${String(at)}` : '';
+  return heroAddress(
+    hero.code ? `hero-${hero.code}${suffix}` : `player-${campaign.id}-${hero.key}`,
+  );
 }
 
 function qr(text: string, label: string): Html {

@@ -20,7 +20,7 @@ Stage 1280 amendment first; the bridge's cases are `../native-shim/cases.json`.
   client's origin from the assets, and other web addresses open outside (Custom Tabs). The app
   stores nothing of its own; the table's state is the WebView's storage. No SDK, analytics or push.
 - Links (`Origins.hero`; the scanner, the `ltwplayer` intent filter and `--es link` alike): any
-  `https`, `http`, `ltw` or `ltwplayer` address whose fragment is `hero-<code>` opens that hero's
+  `https`, `http`, `ltw` or `ltwplayer` address whose fragment is `hero-<code>` (or `hero-<code>.<level>`) opens that hero's
   card in the bundled client; anything else is "not a hero's code". Never log a link: the hero's
   sheet rides in it.
 - The page gets no microphone, camera, MIDI, protected media or location; the camera is the

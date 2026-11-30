@@ -31,3 +31,56 @@
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
+
+/* The table's level (offline Stage 1310): on the book's front page and on the player's card. */
+.level-step,
+.player-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.level-step button,
+.player-level button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.level-step button:disabled,
+.player-level button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.level-step button:not(:disabled):hover,
+.player-level button:not(:disabled):hover {
+  border-color: var(--accent);
+}
+.level-step b,
+.player-level b {
+  min-width: 1.6em;
+  text-align: center;
+  font-size: 1.15em;
+}
+.player-level {
+  justify-content: center;
+  width: 100%;
+  margin: 10px 0 2px;
+  color: var(--cream);
+}
+.player-level span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cream) 70%, transparent);
+}
+.player-level button {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: rgb(0 0 0 / 35%);
+}

@@ -102,7 +102,7 @@ public enum Origins {
     }
 
     private static func isHeroCode(_ text: String) -> Bool {
-        text.range(of: "^hero-[A-Za-z0-9_-]{1,4000}$", options: .regularExpression) != nil
+        text.range(of: "^hero-[A-Za-z0-9_-]{1,4000}(\\.[0-9]{1,2})?$", options: .regularExpression) != nil
     }
 
     /// Characters no URL of the product carries: blanks, controls and the ones RFC 3986 excludes.

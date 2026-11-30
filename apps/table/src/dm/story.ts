@@ -1,4 +1,5 @@
-import { partySizes } from '../party.ts';
+import { MAX_LEVEL } from '../levels.ts';
+import { baseLevel, chosenLevel, partySizes } from '../party.ts';
 import type { Campaign, Chapter } from '../data.ts';
 import { h, icon, paragraphs, raw } from '../html.ts';
 import { evening, plural } from '../words.ts';
@@ -42,7 +43,11 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
               )}</dd></div>`
             : fact('Игроков', brief['partySize'])
         }
-        ${fact('Уровень героев', brief['partyLevel'])}
+        <div class="fact"><dt>Уровень героев</dt><dd class="level-step" role="group" aria-label="Уровень героев">
+          <button type="button" data-act="level" data-delta="-1" aria-label="Уровень ниже" ${chosenLevel(campaign) <= baseLevel(campaign) ? 'disabled' : ''}>${icon('minus')}</button>
+          <b>${chosenLevel(campaign)}</b>
+          <button type="button" data-act="level" data-delta="1" aria-label="Уровень выше" ${chosenLevel(campaign) >= MAX_LEVEL ? 'disabled' : ''}>${icon('plus')}</button>
+        </dd></div>
         ${fact('Длительность', brief.duration)}
       </dl>
       <h3>Перед первым вечером</h3>

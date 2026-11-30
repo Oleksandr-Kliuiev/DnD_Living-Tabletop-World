@@ -1,5 +1,7 @@
 import type { Campaign, Encounter } from './data.ts';
 import { store } from './html.ts';
+import { atLevel, MAX_LEVEL } from './levels.ts';
+import { level } from './sheet.ts';
 
 /**
  * How many play at this table (offline Stage 1300). A pack carries every party size its campaign
@@ -27,12 +29,40 @@ export function chooseSize(campaign: Campaign, size: number): void {
   if (partySizes(campaign).includes(size)) store.set(`party:${campaign.id}`, size);
 }
 
-/** The book as this table plays it: its party's heroes and the fights written for them. */
-export function atTable(campaign: Campaign, size = chosenSize(campaign)): Campaign {
+/** The level the campaign's heroes are written at (offline Stage 1310). */
+export const baseLevel = (campaign: Campaign): number =>
+  campaign.heroes[0] ? level(campaign.heroes[0].sheet) : 1;
+
+/** The level this table has reached: the DM's choice, never below the campaign's own. */
+export function chosenLevel(campaign: Campaign): number {
+  const kept = store.get<number | null>(`level:${campaign.id}`, null);
+  const base = baseLevel(campaign);
+  return kept === null ? base : Math.min(MAX_LEVEL, Math.max(base, kept));
+}
+
+export function chooseLevel(campaign: Campaign, value: number): void {
+  store.set(`level:${campaign.id}`, Math.min(MAX_LEVEL, Math.max(baseLevel(campaign), value)));
+}
+
+/**
+ * The book as this table plays it: its party's heroes at the table's level and the fights written
+ * for that party.
+ */
+export function atTable(
+  campaign: Campaign,
+  size = chosenSize(campaign),
+  at = chosenLevel(campaign),
+): Campaign {
   const party = campaign.parties?.find((p) => p.size === size);
-  if (!party) return campaign;
-  const heroes = party.party
-    .map((key) => campaign.heroes.find((h) => h.key === key))
-    .filter((h) => h !== undefined);
-  return { ...campaign, heroes, encounters: party.encounters };
+  const chosen = party
+    ? party.party
+        .map((key) => campaign.heroes.find((h) => h.key === key))
+        .filter((h) => h !== undefined)
+    : campaign.heroes;
+  const heroes = chosen.map((hero) => ({
+    ...hero,
+    sheet: atLevel(hero.sheet, at),
+    baseLevel: level(hero.sheet),
+  }));
+  return { ...campaign, heroes, encounters: party?.encounters ?? campaign.encounters };
 }

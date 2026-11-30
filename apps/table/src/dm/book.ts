@@ -1,4 +1,4 @@
-import { chooseSize } from '../party.ts';
+import { chooseLevel, chooseSize, chosenLevel } from '../party.ts';
 import { dress, type Campaign } from '../data.ts';
 import { DiceStage } from '../dice-stage.ts';
 import { setSound, soundOn } from '../sound.ts';
@@ -243,6 +243,12 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       case 'party': {
         // Another party size: the book opens again with that table's heroes and fights.
         chooseSize(campaign, Number(target.dataset['size']));
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        break;
+      }
+      case 'level': {
+        // The table reached another level: the heroes' sheets and QR codes follow (offline Stage 1310).
+        chooseLevel(campaign, chosenLevel(campaign) + Number(target.dataset['delta'] ?? 0));
         window.dispatchEvent(new HashChangeEvent('hashchange'));
         break;
       }
