@@ -152,7 +152,17 @@ export async function openThrow(
   open.stages = prepared.filter((stage): stage is Thrown => stage !== null);
   if (soundOn())
     playImpacts(
-      prepared.flatMap((stage) => stage?.hits ?? []),
+      prepared.flatMap((stage, index) => {
+        const surface = surfaces[index];
+        // One big die rings low and heavy; the small dice of a handful, higher and lighter.
+        const size = surface
+          ? Math.min(
+              1,
+              Math.max(0.15, Math.min(surface.clientWidth, surface.clientHeight * 1.3) / 620),
+            )
+          : 0.6;
+        return (stage?.hits ?? []).map((hit) => ({ ...hit, size }));
+      }),
       0.8,
     );
   await Promise.all(

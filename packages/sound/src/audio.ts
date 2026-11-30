@@ -1,6 +1,8 @@
 /**
- * The dice's sound (Stage 510, docs/PRODUCT_COMPLETION_PLAN.md decision 3): synthesized, never a
- * recording. Each bounce the throw's simulation reports plays one impact — a resin die on a wooden
+ * The dice's sound. Since 2026-11-30 (owner) the impacts are real: single hits cut from recordings
+ * of dice on a table (`hits-data.ts`, CC0), played lower and heavier for a large die and higher
+ * and lighter for the small dice of a big handful. Until they are decoded, or where decoding fails,
+ * the synthesized impacts of Stage 510 (docs/PRODUCT_COMPLETION_PLAN.md decision 3) stand in. Each bounce the throw's simulation reports plays one impact — a resin die on a wooden
  * table (a sharp click, the die's ring, the table's knock) or two dice knocking together — at its
  * time, loudness from its speed, panned to where it happened. The browser lets sound start only
  * after a gesture, so the context is created on the first press or key.
@@ -9,6 +11,10 @@ let context: AudioContext | null = null;
 let master: GainNode | null = null;
 let limiter: DynamicsCompressorNode | null = null;
 const banks = new Map<'table' | 'die', AudioBuffer[]>();
+/** The real impacts once decoded: a die on the table, dice among dice. */
+let recorded: { table: AudioBuffer[]; dice: AudioBuffer[] } | null = null;
+let recordedLoading = false;
+let nextHit = 0;
 const soundListeners = new Set<() => void>();
 
 const tell = () => {
@@ -28,9 +34,35 @@ export function unlockAudio(): void {
     master = context.createGain();
     master.connect(limiter);
     context.addEventListener('statechange', tell);
+    void loadRecorded();
   }
   if (context.state === 'suspended') void context.resume();
   tell();
+}
+
+function bytesOf(base64: string): ArrayBuffer {
+  const text = atob(base64);
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i);
+  return bytes.buffer;
+}
+
+/** Decodes the recorded impacts (a separate chunk, fetched once sound is unlocked). */
+async function loadRecorded(): Promise<void> {
+  const audio = context;
+  if (!audio || recorded || recordedLoading) return;
+  recordedLoading = true;
+  try {
+    const { hits } = await import('./hits-data.ts');
+    const decode = (list: readonly string[]) =>
+      Promise.all(list.map((item) => audio.decodeAudioData(bytesOf(item))));
+    const [table, dice] = await Promise.all([decode(hits.table), decode(hits.dice)]);
+    if (table.length && dice.length) recorded = { table, dice };
+  } catch {
+    recorded = null;
+  } finally {
+    recordedLoading = false;
+  }
 }
 
 /** Whether sound plays on this screen: a press unlocked it and the browser lets it run. */
@@ -155,6 +187,14 @@ export interface Impact {
   /** −1 (left) to 1 (right). */
   readonly pan: number;
   readonly withDie: boolean;
+  /** How large the die looks on its screen, 0 (a speck among many) to 1 (one big die). */
+  readonly size?: number;
+}
+
+/** The pitch and loudness a die of this look-size gives its recorded hit. */
+export function voiceOf(size: number): { readonly rate: number; readonly level: number } {
+  const s = Math.min(1, Math.max(0, size));
+  return { rate: 1.34 - 0.56 * s, level: 0.5 + 0.5 * s };
 }
 
 /** Plays a throw's impacts at their times; `volume` is 0–1. Silent until unlocked. */
@@ -162,14 +202,31 @@ export function playImpacts(impacts: readonly Impact[], volume: number): void {
   if (!context || !master || context.state !== 'running' || volume <= 0) return;
   master.gain.value = volume * 0.8;
   const start = context.currentTime + 0.02;
+  if (!recorded) void loadRecorded();
   for (const [index, hit] of impacts.entries()) {
+    const strength = Math.min(1, hit.speed / 14);
+    if (recorded) {
+      const list = hit.withDie ? recorded.dice : recorded.table;
+      const real = list[nextHit++ % list.length];
+      if (!real) continue;
+      const voice = voiceOf(hit.size ?? 0.6);
+      const source = context.createBufferSource();
+      source.buffer = real;
+      source.playbackRate.value = voice.rate * (0.97 + strength * 0.06);
+      const gain = context.createGain();
+      gain.gain.value = voice.level * (0.1 + 0.9 * strength * strength);
+      const pan = context.createStereoPanner();
+      pan.pan.value = hit.pan * 0.7;
+      source.connect(gain).connect(pan).connect(master);
+      source.start(start + hit.time);
+      continue;
+    }
     const sounds = bank(hit.withDie ? 'die' : 'table');
     const buffer = sounds[index % sounds.length];
     if (!buffer) continue;
     const source = context.createBufferSource();
     source.buffer = buffer;
     // Harder knocks ring a little higher; loudness follows speed, softly capped.
-    const strength = Math.min(1, hit.speed / 14);
     source.playbackRate.value = 0.94 + strength * 0.12;
     const gain = context.createGain();
     gain.gain.value = 0.08 + 0.92 * strength * strength;
