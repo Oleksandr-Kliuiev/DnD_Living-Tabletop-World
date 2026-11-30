@@ -23,6 +23,7 @@ import { atTable, chosenLevel } from './party.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
 import { keepOffline } from './offline.ts';
+import { askToKeep } from './keep.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -107,6 +108,7 @@ async function render(): Promise<void> {
 
 allowSound();
 keepOffline();
+void askToKeep();
 window.addEventListener('hashchange', () => {
   void render();
 });

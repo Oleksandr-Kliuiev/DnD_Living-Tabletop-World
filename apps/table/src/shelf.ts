@@ -2,6 +2,7 @@ import { dress } from './data.ts';
 import { h, icon, must } from './html.ts';
 import { PackError } from './packs/format.ts';
 import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.ts';
+import { KEEPING_WORDS, keeping, markSaved, unsaved } from './keep.ts';
 import { canScan, nativeApp, scanHero } from './native.ts';
 import { loadState, saveState, StateFileError } from './packs/state-file.ts';
 
@@ -41,7 +42,16 @@ function download(name: string, text: string): void {
   }, 1000);
 }
 
+/** The reminder to save, shown while the table changed since its last save (offline Stage 1320). */
+function paintKeepIn(app: HTMLElement): void {
+  const box = app.querySelector<HTMLElement>('.keep-unsaved');
+  if (box) box.hidden = !unsaved();
+}
+
 export async function mountShelf(app: HTMLElement): Promise<() => void> {
+  const paintKeep = () => {
+    paintKeepIn(app);
+  };
   document.title = 'Стол без сети';
   app.innerHTML = h`<div class="start">
     <header class="start-head">
@@ -54,6 +64,10 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
         ? h`<section class="shelf-scan" aria-label="Код героя"><button type="button" class="primary" data-scan>${icon('people')}<span>Сканировать код героя</span></button><p class="muted">Мастер показывает QR-код героя в своей книге — наведите камеру, и откроется карточка с кубиками.</p></section>`
         : ''
     }
+    <section class="shelf-keep" aria-label="Сохранность стола">
+      <div class="keep-unsaved" hidden><p><b>Стол изменился с последнего сохранения.</b> Сохраните состояние в файл: если браузер или устройство сотрёт данные, из файла всё вернётся.</p><button type="button" class="primary" data-save>${icon('flag')}<span>Сохранить сейчас</span></button></div>
+      <p class="keep-line muted"></p>
+    </section>
     <section class="shelf" aria-label="Книги"><p class="muted">Загружаем книги…</p></section>
     <section class="shelf-tools" aria-label="Книги и состояние на этом устройстве">
       <label class="cast is-wide file-button">${icon('book')}<span>Добавить книгу из файла</span><input type="file" accept=".ltwbook" data-add hidden /></label>
@@ -98,8 +112,10 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
       });
     } else if (target.closest('[data-save]')) {
       const day = new Date().toISOString().slice(0, 10);
+      markSaved();
       download(`стол-${day}.json`, JSON.stringify(saveState(localStorage)));
       tell('Состояние стола сохранено в файл.');
+      paintKeep();
     }
   };
   const onChange = (event: Event) => {
@@ -130,6 +146,11 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   };
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
+  paintKeep();
+  void keeping().then((state) => {
+    must<HTMLElement>(app, '.keep-line').textContent = KEEPING_WORDS[state];
+    app.querySelector<HTMLElement>('.shelf-keep')?.setAttribute('data-keeping', state);
+  });
   try {
     await paint();
   } catch {

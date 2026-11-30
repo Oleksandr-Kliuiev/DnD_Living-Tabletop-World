@@ -79,6 +79,9 @@ export const store = {
   set(key: string, value: unknown): void {
     try {
       localStorage.setItem(`${STATE_PREFIX}${key}`, JSON.stringify(value));
+      // When the table last changed, for the reminder to save it (offline Stage 1320).
+      if (!key.startsWith('meta:'))
+        localStorage.setItem(`${STATE_PREFIX}meta:changed`, JSON.stringify(Date.now()));
     } catch {
       // The page works without it.
     }
