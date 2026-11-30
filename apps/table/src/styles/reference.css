@@ -112,7 +112,7 @@
 }
 .handoff {
   display: grid;
-  grid-template-columns: 140px 1fr;
+  grid-template-columns: 160px 1fr;
   gap: 16px;
   align-items: center;
   margin-top: 14px;
