@@ -11,8 +11,7 @@ ADR 0076 (accepted). Every stage in its own pull request; the owner's words in
 то, что он выводит, кубики катятся по телевизору или только у мастера, у игроков на телефонах —
 карточка героя с кубиками, полученная по QR-коду. Ничего не нужно, кроме устройств в одной комнате.
 53 кампании — 53 книги. Сервер, аккаунты, онлайн-игра, мастерская и ИИ удалены. Есть приложения LTW
-Мастер и LTW Игрок и веб-версия для любого экрана. Осталось: ваш вечер за столом, картинки для 24
-книг после 4 декабря, выпуск в магазины и хостинг — на ваших аккаунтах.
+Мастер и LTW Игрок и веб-версия для любого экрана. Осталось: ваш вечер за столом, выпуск в магазины и хостинг — на ваших аккаунтах.
 
 ## Stages
 
@@ -28,7 +27,7 @@ ADR 0076 (accepted). Every stage in its own pull request; the owner's words in
 | 1270  | The online product removed: server, client, deployment, studio scripts (3,289 files)                                                                                                 | #122        |
 | 1280  | LTW DM and LTW Player carry the client; `ltwplayer://` opens a hero                                                                                                                  | #123        |
 | —     | The web version on every screen (phones, phones held wide, tablets, laptops, TVs)                                                                                                    | #124        |
-| 1290  | Painted dice and icons for 29 books, every book walked, release builds, the evening guide, this report                                                                               | this branch |
+| 1290  | Painted dice and icons for every book, every book walked, release builds, the evening guide, this report                                                                             | this branch |
 
 ## The product now
 
@@ -46,6 +45,5 @@ ADR 0076 (accepted). Every stage in its own pull request; the owner's words in
 
 1. The owner's evening at a real table — `docs/OFFLINE_EVENING_RU.md`; its corrections become the
    next work.
-2. Painted controls for 24 books — after 2026-12-04 or more credits (`campaigns/interface/table-ui/README.md`).
-3. Signing, TestFlight and Google Play; hosting the web version; switching off the VPS.
-4. Reading Ravenford's and Hollowmere's books, which opens their packs.
+2. Signing, TestFlight and Google Play; hosting the web version; switching off the VPS.
+3. Reading Ravenford's and Hollowmere's books, which opens their packs.
