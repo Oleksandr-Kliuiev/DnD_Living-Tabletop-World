@@ -8,11 +8,14 @@ Android builds a release bundle (`app-release.aab`, unsigned).
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run table:build                 # apps/table/dist, with the starter book inside
+pnpm run table:library               # apps/table/dist with all 53 books (offline Stage 1330)
 pnpm run table:packs                 # every library book as apps/table/packs-out/<id>.ltwbook
 ```
 
-The apps copy `apps/table/dist` in at build time; rebuild it before every app build.
+The apps copy `apps/table/dist` in at build time; rebuild it before every app build. LTW DM carries
+the whole library (about 480 MB); LTW Player keeps only the starter book (about 20 MB): players
+open their heroes from QR codes. `pnpm run table:build` makes a small client with the starter book
+only (the journeys use it).
 
 ## 1. iPad and iPhone: LTW DM and LTW Player
 
@@ -37,10 +40,11 @@ The apps copy `apps/table/dist` in at build time; rebuild it before every app bu
 
 ## 3. The web version (any static host)
 
-Upload the contents of `apps/table/dist/` to any HTTPS static host (a folder on the existing VPS
-behind Caddy, GitHub Pages, Netlify, Cloudflare Pages). After the first open it works with the
-network off (service worker). Books other than the starter one are added from their `.ltwbook`
-files on each device. A hero's QR code from a book in a browser carries that host's address, so
+Upload the contents of `apps/table/dist/` (after `pnpm run table:library`) to any HTTPS static host
+(a folder on the existing VPS behind Caddy, GitHub Pages, Netlify, Cloudflare Pages). After the
+first open it works with the network off (service worker) with the starter book; every other book
+is on the shelf and is kept for play without a network with its «Сохранить для игры без сети»
+button. A book can also be added from its `.ltwbook` file. A hero's QR code from a book in a browser carries that host's address, so
 players' phones need to reach it once.
 
 ## 4. The old server

@@ -51,6 +51,20 @@ targetTemplates:
           target="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/table"
           mkdir -p "$target"
           rsync -a --delete --exclude sw.js "$source/" "$target/"
+          # LTW Player carries only the starter books of a library build (offline Stage 1330): the
+          # players' phones open heroes from their codes, the DM's iPad holds the library.
+          if [ "$PRODUCT_NAME" = "LTWPlayer" ] && [ -f "$target/packs/precache.json" ]; then
+            /usr/bin/python3 - "$target/packs" <<'PY'
+          import json, shutil, sys, pathlib
+          packs = pathlib.Path(sys.argv[1])
+          keep = set(json.loads((packs / "precache.json").read_text()))
+          for folder in packs.iterdir():
+              if folder.is_dir() and folder.name not in keep:
+                  shutil.rmtree(folder)
+          index = [b for b in json.loads((packs / "index.json").read_text()) if b["id"] in keep]
+          (packs / "index.json").write_text(json.dumps(index, ensure_ascii=False))
+          PY
+          fi
     info:
       properties:
         CFBundleDisplayName: $(PRODUCT_NAME)

@@ -29,3 +29,9 @@ the campaign's own; the client writes none. Text from a pack is data: render it 
 Checks: `tsc -p apps/table` (part of `pnpm run typecheck`), unit tests beside the modules
 (`src/packs/*.test.ts`), journeys `tests/table/` (`pnpm run test:table` after `table:packs` and
 `table:build`). Keep the TV free of the DM's text, difficulties, secrets and hit points.
+
+Offline Stages 1300–1330 added: `party.ts` (party size and the table's level, `atTable`), `levels.ts`
+(SRD level tables), `keep.ts` (keeping the state, the save reminder), `library-find.ts` with
+`packs/families.ts` and `packs/keep-books.ts` (the library's filter and keeping a book offline in a
+browser). `pnpm run table:library` builds the client with every book; `table:build` with the starter
+only (the journeys use it).

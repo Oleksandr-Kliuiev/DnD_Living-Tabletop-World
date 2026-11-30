@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdir, stat, writeFile } from 'node:fs/promises';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
 import type { Plugin } from 'vite';
@@ -9,9 +9,20 @@ import type { Plugin } from 'vite';
  * every file of the built app — its page, scripts, styles, fonts, icons and the starter books — so
  * the second open works without a network. Its cache is named by a hash of the file list and
  * sizes, so a new build replaces the old cache instead of mixing with it. Same-origin GETs are
- * answered from the cache first; books added from files never pass through it (they live in
- * IndexedDB and are shown through object URLs).
+ * answered from the caches first; books added from files never pass through it (they live in
+ * IndexedDB and are shown through object URLs). A library build (offline Stage 1330) keeps only the
+ * books `packs/precache.json` names; the others are kept when the DM asks for one (the page puts
+ * its files into `ltw-table-books`, which no new build deletes).
  */
+async function precached(dir: string): Promise<Set<string> | null> {
+  try {
+    return new Set(
+      JSON.parse(await readFile(join(dir, 'packs/precache.json'), 'utf8')) as string[],
+    );
+  } catch {
+    return null;
+  }
+}
 async function filesUnder(dir: string): Promise<{ path: string; size: number }[]> {
   const out: { path: string; size: number }[] = [];
   for (const entry of await readdir(dir, { withFileTypes: true, recursive: true })) {
@@ -40,7 +51,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('ltw-table-') && key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('ltw-table-') && key !== CACHE && key !== 'ltw-table-books').map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -64,7 +75,12 @@ export function offlineWorker(): Plugin {
       outDir = join(config.root, config.build.outDir);
     },
     async closeBundle() {
-      const files = await filesUnder(outDir);
+      const kept = await precached(outDir);
+      // A library's other books stay out of the first open: the DM keeps them one by one.
+      const files = (await filesUnder(outDir)).filter((file) => {
+        const book = /^packs\/([^/]+)\//.exec(file.path)?.[1];
+        return !book || !kept || kept.has(book);
+      });
       const hash = createHash('sha256')
         .update(files.map((file) => `${file.path}:${String(file.size)}`).join('\n'))
         .digest('hex')

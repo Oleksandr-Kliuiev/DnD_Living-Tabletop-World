@@ -19,7 +19,10 @@ import { libraryBooks } from './sources.ts';
  *
  * Each book becomes `<out>/<id>.ltwbook` (one file the DM adds to the table); the starter book is
  * also laid out as files under `apps/table/public/packs/<id>/` with `packs/index.json`, so the app
- * ships with it and works offline from its first open. A book that names a picture its pack lacks
+ * ships with it and works offline from its first open. `--library` lays out every book so (offline
+ * Stage 1330): the DM's app carries the whole library, and the web version keeps a book for play
+ * without a network when the DM asks (`packs/<id>/files.json`); `packs/precache.json` names the
+ * starter books its service worker keeps from the first open. A book that names a picture its pack lacks
  * fails the build. Paths are the repository's, wherever it is run from.
  */
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -27,19 +30,22 @@ const { values } = parseArgs({
   options: {
     books: { type: 'string' },
     starter: { type: 'string', default: 'lighthouse' },
+    library: { type: 'boolean', default: false },
     out: { type: 'string', default: 'apps/table/packs-out' },
   },
 });
 const wanted = values.books ? new Set(values.books.split(',')) : null;
 // `--starter all` (or a list) ships several books in the app: a test build that walks them all.
 const starterIds = new Set(values.starter.split(','));
-const isStarter = (id: string) => starterIds.has('all') || starterIds.has(id);
+const isFirst = (id: string) => starterIds.has('all') || starterIds.has(id);
+const isStarter = (id: string) => values.library || isFirst(id);
 const books = (await libraryBooks(root)).filter((book) => !wanted || wanted.has(book.id));
 const starterDir = join(root, 'apps/table/public/packs');
 await rm(starterDir, { recursive: true, force: true });
 
 await mkdir(join(root, values.out), { recursive: true });
 const starters: ShelfEntry[] = [];
+const first: string[] = [];
 for (const spec of books) {
   const { book, pictures } = await buildBook(root, spec);
   const text = new TextEncoder().encode(JSON.stringify(book));
@@ -60,7 +66,9 @@ for (const spec of books) {
       await mkdir(dirname(join(dir, file.path)), { recursive: true });
       await writeFile(join(dir, file.path), file.bytes);
     }
+    await writeFile(join(dir, 'files.json'), JSON.stringify(files.map((file) => file.path)));
     starters.push(shelfOf(book, version));
+    if (isFirst(spec.id)) first.push(spec.id);
   }
   const megabytes = (pack.length / 1024 / 1024).toFixed(1);
   process.stdout.write(
@@ -68,5 +76,11 @@ for (const spec of books) {
   );
 }
 if (starters.length) {
-  await writeFile(join(starterDir, 'index.json'), JSON.stringify(starters));
+  // The starter books first: the first open keeps them, and they are the way in.
+  const order = (entry: ShelfEntry) => (first.includes(entry.id) ? 0 : 1);
+  await writeFile(
+    join(starterDir, 'index.json'),
+    JSON.stringify([...starters].sort((a, b) => order(a) - order(b))),
+  );
+  await writeFile(join(starterDir, 'precache.json'), JSON.stringify(first));
 }
