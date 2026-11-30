@@ -84,6 +84,7 @@ export async function buildBook(
   const base = join(root, spec.dir);
   const kit = join(root, 'campaigns/interface/kit');
   const book = await load(join(root, `fixtures/campaign-library/${id}/book.json`));
+  const shelfCard = await loadOr(join(root, `fixtures/campaign-library/${id}/library.json`), {});
   const edition = await load(join(base, spec.edition));
   // Every party size the campaign is written for (offline Stage 1300); the default one first.
   const sizes = spec.parties ?? [{ size: edition.party.length as number, edition: spec.edition }];
@@ -352,6 +353,7 @@ export async function buildBook(
       accent: theme.accent ?? '#c9a45c',
       lettering: theme.lettering ?? 'serif',
       brief: edition.brief,
+      genre: (shelfCard.genre as string | undefined) ?? '',
       world: {
         worldName: edition.world?.worldName,
         opening: edition.world?.opening,

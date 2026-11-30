@@ -260,7 +260,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nsource=\"$SRCROOT/../table/dist\"\nif [ ! -f \"$source/index.html\" ]; then\n  echo \"error: the table client is not built; run pnpm run table:build in the repository first\"\n  exit 1\nfi\ntarget=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/table\"\nmkdir -p \"$target\"\nrsync -a --delete --exclude sw.js \"$source/\" \"$target/\"\n";
+			shellScript = "set -euo pipefail\nsource=\"$SRCROOT/../table/dist\"\nif [ ! -f \"$source/index.html\" ]; then\n  echo \"error: the table client is not built; run pnpm run table:build in the repository first\"\n  exit 1\nfi\ntarget=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/table\"\nmkdir -p \"$target\"\nrsync -a --delete --exclude sw.js \"$source/\" \"$target/\"\n# LTW Player carries only the starter books of a library build (offline Stage 1330): the\n# players' phones open heroes from their codes, the DM's iPad holds the library.\nif [ \"$PRODUCT_NAME\" = \"LTWPlayer\" ] && [ -f \"$target/packs/precache.json\" ]; then\n  /usr/bin/python3 - \"$target/packs\" <<'PY'\nimport json, shutil, sys, pathlib\npacks = pathlib.Path(sys.argv[1])\nkeep = set(json.loads((packs / \"precache.json\").read_text()))\nfor folder in packs.iterdir():\n    if folder.is_dir() and folder.name not in keep:\n        shutil.rmtree(folder)\nindex = [b for b in json.loads((packs / \"index.json\").read_text()) if b[\"id\"] in keep]\n(packs / \"index.json\").write_text(json.dumps(index, ensure_ascii=False))\nPY\nfi\n";
 		};
 		ED02DABB35048D2000510904 /* Bundle the table client */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -279,7 +279,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nsource=\"$SRCROOT/../table/dist\"\nif [ ! -f \"$source/index.html\" ]; then\n  echo \"error: the table client is not built; run pnpm run table:build in the repository first\"\n  exit 1\nfi\ntarget=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/table\"\nmkdir -p \"$target\"\nrsync -a --delete --exclude sw.js \"$source/\" \"$target/\"\n";
+			shellScript = "set -euo pipefail\nsource=\"$SRCROOT/../table/dist\"\nif [ ! -f \"$source/index.html\" ]; then\n  echo \"error: the table client is not built; run pnpm run table:build in the repository first\"\n  exit 1\nfi\ntarget=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/table\"\nmkdir -p \"$target\"\nrsync -a --delete --exclude sw.js \"$source/\" \"$target/\"\n# LTW Player carries only the starter books of a library build (offline Stage 1330): the\n# players' phones open heroes from their codes, the DM's iPad holds the library.\nif [ \"$PRODUCT_NAME\" = \"LTWPlayer\" ] && [ -f \"$target/packs/precache.json\" ]; then\n  /usr/bin/python3 - \"$target/packs\" <<'PY'\nimport json, shutil, sys, pathlib\npacks = pathlib.Path(sys.argv[1])\nkeep = set(json.loads((packs / \"precache.json\").read_text()))\nfor folder in packs.iterdir():\n    if folder.is_dir() and folder.name not in keep:\n        shutil.rmtree(folder)\nindex = [b for b in json.loads((packs / \"index.json\").read_text()) if b[\"id\"] in keep]\n(packs / \"index.json\").write_text(json.dumps(index, ensure_ascii=False))\nPY\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

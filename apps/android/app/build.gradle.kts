@@ -45,6 +45,19 @@ abstract class CopyTable : DefaultTask() {
         out.deleteRecursively()
         source.copyRecursively(out, overwrite = true)
         out.resolve("sw.js").delete()
+        // A library build ships every book (offline Stage 1330); a player's phone carries only the
+        // starter books: heroes open from their codes, the DM's tablet holds the library.
+        val packs = out.resolve("packs")
+        val precache = packs.resolve("precache.json")
+        if (precache.isFile) {
+            @Suppress("UNCHECKED_CAST")
+            val keep = (groovy.json.JsonSlurper().parse(precache) as List<String>).toSet()
+            packs.listFiles()?.filter { it.isDirectory && it.name !in keep }?.forEach { it.deleteRecursively() }
+            val index = packs.resolve("index.json")
+            @Suppress("UNCHECKED_CAST")
+            val books = (groovy.json.JsonSlurper().parse(index) as List<Map<String, Any?>>).filter { it["id"] in keep }
+            index.writeText(groovy.json.JsonOutput.toJson(books))
+        }
     }
 }
 

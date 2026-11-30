@@ -1,7 +1,8 @@
 import { dress } from './data.ts';
-import { h, icon, must } from './html.ts';
+import { h, icon, must, raw } from './html.ts';
 import { PackError } from './packs/format.ts';
 import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.ts';
+import { findData, findMarkup, keepFromShelf, mountFind, paintKeeping } from './library-find.ts';
 import { KEEPING_WORDS, keeping, markSaved, unsaved } from './keep.ts';
 import { canScan, nativeApp, scanHero } from './native.ts';
 import { loadState, saveState, StateFileError } from './packs/state-file.ts';
@@ -16,7 +17,7 @@ import { loadState, saveState, StateFileError } from './packs/state-file.ts';
 const playerOnly = () => nativeApp() === 'player';
 
 function bookTile(book: ShelfBook): string {
-  return h`<article class="shelf-book" data-book="${book.id}">
+  return h`<article class="shelf-book" data-book="${book.id}" ${raw(findData(book))}>
     <div class="shelf-cover">${book.cover ? h`<img src="${book.cover.thumb ?? book.cover.src}" alt="" />` : ''}<span class="shelf-title">${book.title}</span></div>
     <div class="shelf-text"><p>${book.intent}</p><p class="muted">${book.duration.split('.')[0] ?? ''}</p></div>
     <div class="shelf-actions">
@@ -29,6 +30,7 @@ function bookTile(book: ShelfBook): string {
       }
       ${book.source === 'device' ? h`<button type="button" class="cast is-quiet" data-remove="${book.id}">${icon('close')}<span>Убрать с устройства</span></button>` : ''}
     </div>
+    <div class="book-keep"></div>
   </article>`.text;
 }
 
@@ -88,21 +90,31 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     note.textContent = text;
   };
 
+  let books: ShelfBook[] = [];
+  let unfind: () => void = () => undefined;
   const paint = async () => {
-    const books = await listBooks();
+    books = await listBooks();
+    unfind();
     shelf.innerHTML = books.length
-      ? books.map(bookTile).join('')
+      ? findMarkup(books) +
+        h`<div class="shelf-grid">${raw(books.map(bookTile).join(''))}</div>`.text
       : '<p class="muted">На этом устройстве пока нет книг. Добавьте книгу из файла.</p>';
     for (const tile of shelf.querySelectorAll<HTMLElement>('.shelf-book')) {
       const book = books.find((b) => b.id === tile.dataset['book']);
       if (book) dress(tile, book);
     }
+    unfind = mountFind(shelf);
+    void paintKeeping(shelf, books);
   };
 
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element;
     const remove = target.closest<HTMLElement>('[data-remove]');
-    if (target.closest('[data-scan]')) {
+    const keep = target.closest<HTMLElement>('[data-keep]');
+    if (keep) {
+      const book = books.find((b) => b.id === keep.dataset['keep']);
+      if (book) void keepFromShelf(keep, book);
+    } else if (target.closest('[data-scan]')) {
       scanHero();
     } else if (remove) {
       const id = remove.dataset['remove'] ?? '';
@@ -157,6 +169,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     shelf.innerHTML = '<p class="muted">Книги не загрузились. Обновите страницу.</p>';
   }
   return () => {
+    unfind();
     app.removeEventListener('click', onClick);
     app.removeEventListener('change', onChange);
   };

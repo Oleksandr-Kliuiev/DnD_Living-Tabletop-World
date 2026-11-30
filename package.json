@@ -22,7 +22,8 @@
     "dev:table": "pnpm --filter @ltw/table run dev",
     "campaigns:text": "python3 scripts/campaign-text/audit.py",
     "validate": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run context-budget && pnpm run test && pnpm run build && pnpm run test:table",
-    "validate:ci-local": "bash scripts/ci-local.sh"
+    "validate:ci-local": "bash scripts/ci-local.sh",
+    "table:library": "node scripts/table-packs/build.ts --library && node_modules/.bin/vite build --config apps/table/vite.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

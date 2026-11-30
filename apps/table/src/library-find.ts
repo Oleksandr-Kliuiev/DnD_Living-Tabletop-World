@@ -1,0 +1,122 @@
+import { h, icon } from './html.ts';
+import { FAMILIES, familyOf } from './packs/families.ts';
+import { canKeepBooks, isKept, keepBookOffline } from './packs/keep-books.ts';
+import type { ShelfBook } from './packs/library.ts';
+
+/**
+ * The library on the shelf (offline Stage 1330): with more than a handful of books, a search by
+ * name, the five families of genres and the party sizes narrow the shelf; in a browser each book
+ * says whether it is kept for play without a network, and keeps itself with one press.
+ */
+const MANY = 6;
+
+/** What a tile carries for the filter. */
+export function findData(book: ShelfBook): string {
+  return h`data-family="${familyOf(book.genre ?? '')}" data-sizes="${(book.sizes ?? []).join(' ')}" data-words="${`${book.title} ${book.genre ?? ''}`.toLowerCase()}"`
+    .text;
+}
+
+export function findMarkup(books: readonly ShelfBook[]): string {
+  if (books.length <= MANY) return '';
+  const sizes = [...new Set(books.flatMap((b) => b.sizes ?? []))].sort((a, b) => a - b);
+  const families = FAMILIES.filter((f) => books.some((b) => familyOf(b.genre ?? '') === f.id));
+  return h`<div class="shelf-find" role="search">
+    <label class="find-field">${icon('search')}<span class="sr-only">Найти книгу</span><input type="search" data-find placeholder="Найти книгу" autocomplete="off" /></label>
+    <div class="find-chips" role="group" aria-label="Жанр">
+      <button type="button" data-family-pick="" aria-pressed="true">Все</button>${families.map(
+        (f) =>
+          h`<button type="button" data-family-pick="${f.id}" aria-pressed="false">${f.name}</button>`,
+      )}
+    </div>
+    ${
+      sizes.length > 1
+        ? h`<div class="find-chips" role="group" aria-label="Сколько игроков"><span class="find-label">Игроков</span>${sizes.map(
+            (n) =>
+              h`<button type="button" data-size-pick="${n}" aria-pressed="false">${n}</button>`,
+          )}</div>`
+        : ''
+    }
+    <p class="find-count muted" aria-live="polite"></p>
+  </div>`.text;
+}
+
+/** Narrows the shelf as the search and the chips say; answers a cleanup. */
+export function mountFind(root: HTMLElement): () => void {
+  const find = root.querySelector<HTMLElement>('.shelf-find');
+  if (!find) return () => undefined;
+  let family = '';
+  let size = '';
+  const apply = () => {
+    const words = (find.querySelector<HTMLInputElement>('[data-find]')?.value ?? '')
+      .trim()
+      .toLowerCase();
+    let shown = 0;
+    const tiles = [...root.querySelectorAll<HTMLElement>('.shelf-book')];
+    for (const tile of tiles) {
+      const fits =
+        (!family || tile.dataset['family'] === family) &&
+        (!size || (tile.dataset['sizes'] ?? '').split(' ').includes(size)) &&
+        (!words || (tile.dataset['words'] ?? '').includes(words));
+      tile.hidden = !fits;
+      if (fits) shown += 1;
+    }
+    const count = find.querySelector('.find-count');
+    if (count)
+      count.textContent =
+        shown === tiles.length ? '' : `Книг: ${String(shown)} из ${String(tiles.length)}`;
+  };
+  const onClick = (event: Event) => {
+    const chip = (event.target as Element).closest<HTMLElement>(
+      '[data-family-pick], [data-size-pick]',
+    );
+    if (!chip || !find.contains(chip)) return;
+    if (chip.dataset['familyPick'] !== undefined) {
+      family = chip.dataset['familyPick'];
+      for (const b of find.querySelectorAll<HTMLElement>('[data-family-pick]'))
+        b.setAttribute('aria-pressed', String(b === chip));
+    } else {
+      const picked = chip.dataset['sizePick'] ?? '';
+      size = size === picked ? '' : picked;
+      for (const b of find.querySelectorAll<HTMLElement>('[data-size-pick]'))
+        b.setAttribute('aria-pressed', String(b.dataset['sizePick'] === size));
+    }
+    apply();
+  };
+  find.addEventListener('click', onClick);
+  find.addEventListener('input', apply);
+  return () => {
+    find.removeEventListener('click', onClick);
+    find.removeEventListener('input', apply);
+  };
+}
+
+const KEPT = 'Сохранена для игры без сети';
+
+/** In a browser: each shipped book's line on being kept for play without a network. */
+export async function paintKeeping(root: HTMLElement, books: readonly ShelfBook[]): Promise<void> {
+  if (!canKeepBooks()) return;
+  for (const book of books) {
+    if (book.source !== 'app') continue;
+    const slot = root.querySelector<HTMLElement>(`.shelf-book[data-book="${book.id}"] .book-keep`);
+    if (!slot) continue;
+    slot.innerHTML = (await isKept(book.id, book.version))
+      ? h`<span class="is-kept">${icon('lock')}<span>${KEPT}</span></span>`.text
+      : h`<button type="button" class="cast is-quiet" data-keep="${book.id}">${icon('flag')}<span>Сохранить для игры без сети</span></button>`
+          .text;
+  }
+}
+
+/** Keeps one book, its button saying how far it got. */
+export async function keepFromShelf(button: HTMLElement, book: ShelfBook): Promise<void> {
+  const words = button.querySelector('span');
+  button.setAttribute('disabled', '');
+  try {
+    await keepBookOffline(book.id, book.version, (done, total) => {
+      if (words) words.textContent = `Сохраняем… ${String(Math.round((done / total) * 100))}%`;
+    });
+    button.outerHTML = h`<span class="is-kept">${icon('lock')}<span>${KEPT}</span></span>`.text;
+  } catch {
+    button.removeAttribute('disabled');
+    if (words) words.textContent = 'Не сохранилась — нужна сеть. Ещё раз';
+  }
+}

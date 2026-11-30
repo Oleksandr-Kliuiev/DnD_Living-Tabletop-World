@@ -12,6 +12,7 @@ import './styles/skills.css';
 import './styles/picker.css';
 import './styles/throw.css';
 import './styles/party.css';
+import './styles/library.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
