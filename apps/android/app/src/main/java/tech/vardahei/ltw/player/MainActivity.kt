@@ -78,12 +78,22 @@ class MainActivity : ComponentActivity(), Game.Host {
             showOldWebView()
             return
         }
-        game = Game(this, findViewById(R.id.game), TableAssets(this)).also { it.configure() }
-        startGame()
+        val game = Game(this, findViewById(R.id.game), TableAssets(this)).also { it.configure() }
+        this.game = game
         // A link opens once: never again from a restored activity or a launch from Recents.
         val fresh = savedInstanceState == null &&
             (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
-        if (fresh) linkOf(intent)?.let(::openLink)
+        val link = linkOf(intent)?.takeIf { fresh }
+        // A hero's link opens the card as the first page: loaded after the shelf, it would race the
+        // shelf's load and lose (offline Stage 1290, the release build on the emulator).
+        val hero = link?.let(Origins::hero)
+        if (hero != null) {
+            showOpening()
+            game.open(hero)
+        } else {
+            startGame()
+            link?.let(::openLink)
+        }
         consumeLink(intent)
     }
 

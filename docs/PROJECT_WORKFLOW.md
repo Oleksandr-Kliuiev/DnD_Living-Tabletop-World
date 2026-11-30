@@ -36,7 +36,12 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 - Status: Stage 1270 on `claude/offline-1270-remove-online` (PR 122, `reports/OFFLINE_1270_COMPLETION.md`);
   Stage 1280 on `claude/offline-1280-native` (PR 123, stacked, `reports/OFFLINE_1280_COMPLETION.md`);
   the web version on every screen on `claude/offline-web-every-screen` (stacked,
-  `reports/OFFLINE_WEB_COMPLETION.md`). None merged; Stage 1290 (closing) waits for the owner.
+  `reports/OFFLINE_WEB_COMPLETION.md`). All three merged on the owner's «Yes, merge all» (main
+  `7ab7cf6c`). Stage 1290 («выполняй весь этап 1290») on `claude/offline-1290-closing`
+  (`reports/OFFLINE_1290_COMPLETION.md`, the program's report `reports/OFFLINE_TABLE_PROGRAM.md`):
+  painted controls for all 53 books, every book
+  walked, release builds, `docs/OFFLINE_RELEASE.md`, `docs/OFFLINE_EVENING_RU.md`. Open: the owner's
+  evening at a real table, uploads, hosting, the VPS.
 
 ## Request — the whole interface as a book, 2026-11-23
 
