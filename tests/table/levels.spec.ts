@@ -17,7 +17,7 @@ test('the DM levels the table up and the hero card follows', async ({ page }) =>
   await page.locator('.bookmark[data-part="heroes"]').click();
   await expect(page.locator('.hero-page .eyebrow').first()).toContainText('5 уровень');
   const link = await page.locator('.hero-page [data-link]').first().getAttribute('data-link');
-  expect(link).toMatch(/#hero-[A-Za-z0-9_-]+\.5$/);
+  expect(link).toMatch(/#hero-[A-Za-z0-9_-]+\.5(~[A-Za-z0-9_-]{22})?$/);
 
   // A phone opening the code: the `#hero-` route takes the level from the code alone.
   const phone = await page.context().newPage();

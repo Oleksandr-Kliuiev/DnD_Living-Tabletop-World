@@ -33,11 +33,11 @@ export class DiceStage {
   }
 
   /** Throws the dice of `result` and shows its total; a new roll replaces one still showing. */
-  show(result: RollResult): Promise<void> {
+  show(result: RollResult, by?: { who: string; title: string }): Promise<void> {
     const { campaign, who, hold } = this.#options;
     return openThrow(
       this.#root,
-      { campaign: campaign(), who, title: result.label, result },
+      { campaign: campaign(), who: by?.who ?? who, title: by?.title ?? result.label, result },
       hold === undefined ? { deep: true } : { closable: false, hold, deep: true },
     );
   }

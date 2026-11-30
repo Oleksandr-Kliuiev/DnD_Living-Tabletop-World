@@ -13,13 +13,17 @@ import { offlineWorker } from '../../scripts/table-packs/offline-worker.ts';
  */
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repository = fileURLToPath(new URL('../../', import.meta.url));
+const relay = process.env['LTW_RELAY_URL'] ?? 'http://127.0.0.1:4621';
 
 export default defineConfig({
   root: here,
   base: './',
   plugins: [offlineWorker()],
   resolve: { conditions: ['@ltw/source'] },
-  server: { fs: { allow: [repository] } },
+  // The relay (ADR 0077) beside the page, as the site's proxy routes it: `pnpm --filter @ltw/relay
+  // start` on 4621 for local play and the journeys.
+  server: { fs: { allow: [repository] }, proxy: { '/relay': relay } },
+  preview: { proxy: { '/relay': relay } },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

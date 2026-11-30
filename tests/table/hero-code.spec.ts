@@ -19,7 +19,9 @@ test('the Heroes page carries each hero’s sheet in its QR code', async ({ page
   await page.locator('.bookmark[data-part="heroes"]').click();
   const code = page.locator('svg.qr').first();
   await expect(code).toBeVisible();
-  expect(await code.getAttribute('data-link')).toMatch(/#hero-[A-Za-z0-9_-]{200,2000}$/);
+  expect(await code.getAttribute('data-link')).toMatch(
+    /#hero-[A-Za-z0-9_-]{200,2000}(~[A-Za-z0-9_-]{22})?$/,
+  );
   // Shown across the screen for the player's camera, and put away with Esc.
   await page.locator('.qr-open').first().click();
   const big = page.locator('.qr-overlay svg.qr');

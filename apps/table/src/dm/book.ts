@@ -3,7 +3,17 @@ import { dress, type Campaign } from '../data.ts';
 import { DiceStage } from '../dice-stage.ts';
 import { setSound, soundOn } from '../sound.ts';
 import { h, icon, must, raw, store } from '../html.ts';
-import { current, onRoll, show, showBookOnNativeTv, tvAnswers, type TvView } from '../link.ts';
+import {
+  current,
+  onRoll,
+  rollOnTable,
+  show,
+  showBookOnNativeTv,
+  tvAnswers,
+  type TvView,
+} from '../link.ts';
+import { listenRoom } from '../remote/relay.ts';
+import { tableRoom } from '../remote/room.ts';
 import { mountTv, type TvHandle } from '../tv/screen.ts';
 import { ABILITY, SKILLS } from '../words.ts';
 import { heroesSpread, peopleSpread, worldSpread } from './atlas.ts';
@@ -120,9 +130,14 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   };
   cleanups.push(
     onRoll((roll) => {
-      preview(9000)?.roll(roll.result);
+      preview(9000)?.roll(
+        roll.result,
+        roll.who ? { who: roll.who, title: roll.title ?? roll.result.label } : undefined,
+      );
     }),
     bindMonitor(dm, campaign, { here: () => placeHere(), openHere, toast }),
+    // Players' rolls from their phones (ADR 0077), thrown on the TV like the DM's public rolls.
+    listenRoom(tableRoom(campaign.id), campaign.id, rollOnTable),
   );
 
   const leafAt = (i: number): Leaf => leaves[i] ?? { kind: 'title' };

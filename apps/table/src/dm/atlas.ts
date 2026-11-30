@@ -7,6 +7,8 @@ import { ABILITIES, ABILITY, CLASSES, signed } from '../words.ts';
 import { castButton, personCard, readAloud } from './cards.ts';
 import type { SpreadView } from './leaves.ts';
 import { heroAddress, nativeApp } from '../native.ts';
+import { relayAvailable } from '../remote/relay.ts';
+import { tableRoom, withRoom } from '../remote/room.ts';
 
 /** The world, the people and the heroes: the parts of the book the DM reaches for in play. */
 export function worldSpread(campaign: Campaign, here: string | null): SpreadView {
@@ -57,9 +59,9 @@ export function heroLink(campaign: Campaign, hero: Hero): string {
   // The code carries the campaign's sheet; a table that has levelled up adds its level (`.5`).
   const at = level(hero.sheet);
   const suffix = hero.code && at > (hero.baseLevel ?? at) ? `.${String(at)}` : '';
-  return heroAddress(
-    hero.code ? `hero-${hero.code}${suffix}` : `player-${campaign.id}-${hero.key}`,
-  );
+  const fragment = hero.code ? `hero-${hero.code}${suffix}` : `player-${campaign.id}-${hero.key}`;
+  // The table's room rides along (ADR 0077): the card sends its rolls to this book's TV.
+  return heroAddress(relayAvailable() ? withRoom(fragment, tableRoom(campaign.id)) : fragment);
 }
 
 function qr(text: string, label: string): Html {
@@ -104,8 +106,8 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
     <div class="hero-text">${paragraphs(hero.description)}</div>
     <div class="handoff">
       <button type="button" class="qr-open" data-act="qr-big" data-name="${hero.name}" aria-label="Показать код героя ${hero.name} крупно">${qr(heroLink(campaign, hero), `QR-код героя ${hero.name}`)}<span>Показать крупно</span></button>
-      <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками${nativeApp() ? ' (в приложении LTW Player)' : ''}. Код несёт весь лист героя: телефону не нужны ни сеть, ни эта книга.</p>
-      <a class="cast is-wide is-quiet" href="#player-${campaign.id}-${hero.key}">${icon('people')}<span>Открыть экран игрока</span></a></div>
+      <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками${nativeApp() ? ' (в приложении LTW Player)' : ''}. Код несёт весь лист героя: телефону не нужны ни сеть, ни эта книга.${relayAvailable() ? ' Если у стола есть интернет, броски с телефона появятся на телевизоре.' : ''}</p>
+      <a class="cast is-wide is-quiet" href="#${relayAvailable() ? withRoom(`player-${campaign.id}-${hero.key}`, tableRoom(campaign.id)) : `player-${campaign.id}-${hero.key}`}">${icon('people')}<span>Открыть экран игрока</span></a></div>
     </div>
   </article>`;
 }

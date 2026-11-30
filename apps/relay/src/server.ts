@@ -1,0 +1,147 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+
+import { Hub, readPost, ROOM } from './hub.ts';
+
+/**
+ * The relay's HTTP side (ADR 0077), behind the site's proxy at the same origin:
+ *
+ * - `GET /relay/v1/rooms/<room>/events`: the DM's book listens (Server-Sent Events, a ping every
+ *   `pingMs` so proxies keep the stream open);
+ * - `POST /relay/v1/rooms/<room>/rolls`: a player's card posts one roll (JSON, at most `MAX_BODY`
+ *   bytes, only from an allowed origin) and learns how many books heard it;
+ * - `GET /relay/healthz`.
+ *
+ * Nothing is written to disk and no roll is logged.
+ */
+export const MAX_BODY = 4096;
+
+export interface RelayOptions {
+  readonly hub?: Hub;
+  /** Origins a browser may post from (`https://ltw.vardahei.tech`). */
+  readonly origins: readonly string[];
+  readonly pingMs?: number;
+}
+
+const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls)$/;
+
+function answer(res: ServerResponse, status: number, body: unknown): void {
+  const text = JSON.stringify(body);
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  });
+  res.end(text);
+}
+
+/** The client's address: the proxy in front appends it last to `X-Forwarded-For`. */
+function addressOf(req: IncomingMessage): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const list = (Array.isArray(forwarded) ? forwarded.join(',') : (forwarded ?? '')).split(',');
+  const last = list[list.length - 1]?.trim();
+  return last || req.socket.remoteAddress || 'unknown';
+}
+
+function readBody(req: IncomingMessage): Promise<string | null> {
+  return new Promise((resolve) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let done = false;
+    req.on('data', (chunk: Buffer) => {
+      if (done) return;
+      size += chunk.length;
+      if (size > MAX_BODY) {
+        done = true;
+        resolve(null);
+        req.resume();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (!done) resolve(Buffer.concat(chunks).toString('utf8'));
+    });
+    req.on('error', () => {
+      if (!done) resolve(null);
+    });
+  });
+}
+
+export function createRelay(options: RelayOptions): Server {
+  const hub = options.hub ?? new Hub();
+  const pingMs = options.pingMs ?? 20_000;
+
+  const listen = (req: IncomingMessage, res: ServerResponse, room: string) => {
+    res.writeHead(200, {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-accel-buffering': 'no',
+      'x-content-type-options': 'nosniff',
+    });
+    const joined = hub.join(room, {
+      send: (event, data) => {
+        res.write(`event: ${event}\ndata: ${data}\n\n`);
+      },
+    });
+    if (!joined.ok) {
+      // Full: the browser tries again in a minute.
+      res.end('retry: 60000\nevent: busy\ndata: {}\n\n');
+      return;
+    }
+    res.write('retry: 3000\nevent: ready\ndata: {}\n\n');
+    const ping = setInterval(() => {
+      res.write(': ping\n\n');
+    }, pingMs);
+    const stop = () => {
+      clearInterval(ping);
+      joined.leave();
+    };
+    req.on('close', stop);
+    res.on('error', stop);
+  };
+
+  const post = async (req: IncomingMessage, res: ServerResponse, room: string) => {
+    const origin = req.headers.origin;
+    if (!origin || !options.origins.includes(origin)) {
+      answer(res, 403, { error: 'origin' });
+      return;
+    }
+    const text = await readBody(req);
+    if (text === null) {
+      answer(res, 413, { error: 'size' });
+      return;
+    }
+    const data = readPost(text);
+    if (!data) {
+      answer(res, 400, { error: 'shape' });
+      return;
+    }
+    const sent = hub.post(room, addressOf(req), data);
+    if (!sent.ok) {
+      answer(res, 429, { error: 'busy' });
+      return;
+    }
+    answer(res, 200, { heard: sent.heard });
+  };
+
+  return createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://relay');
+    if (url.pathname === '/relay/healthz') {
+      answer(res, 200, { ok: true, listeners: hub.listeners });
+      return;
+    }
+    const match = PATH.exec(url.pathname);
+    const room = match?.[1] ?? '';
+    if (!match || !ROOM.test(room)) {
+      answer(res, 404, { error: 'not found' });
+      return;
+    }
+    if (match[2] === 'events' && req.method === 'GET') {
+      listen(req, res, room);
+    } else if (match[2] === 'rolls' && req.method === 'POST') {
+      void post(req, res, room);
+    } else {
+      answer(res, 405, { error: 'method' });
+    }
+  });
+}

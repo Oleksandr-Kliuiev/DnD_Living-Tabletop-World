@@ -469,3 +469,25 @@ body[data-screen='player'] {
     padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Players' rolls on the TV (ADR 0077): «На ТВ» beside the sound, and what became of a roll. */
+.player-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.to-tv[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, rgb(0 0 0 / 25%));
+}
+.to-tv[aria-pressed='false'] {
+  opacity: 0.7;
+}
+.tv-heard {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--muted-d);
+}
+.tv-heard:empty {
+  display: none;
+}

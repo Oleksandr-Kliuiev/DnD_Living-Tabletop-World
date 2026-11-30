@@ -17,6 +17,7 @@ shelf), then only the part the task needs:
 | `src/tv/`        | The TV: views and the screen that follows the book                                                                                                                                                     |
 | `src/player/`    | The player's card and the throw (`throw.ts`, `dice3d/` Astra's painted dice)                                                                                                                           |
 | `src/link.ts`    | Book → TV messages inside one browser (window messages and a broadcast channel)                                                                                                                        |
+| `src/remote/`    | Players' rolls on the TV over the relay (ADR 0077, `apps/relay`): the room in the hero's code, the card's post, the book's check                                                                       |
 | `src/art.ts`     | The controls a book painted for itself (`ui/` of its pack)                                                                                                                                             |
 | `src/offline.ts` | Registers the service worker the build writes (`scripts/table-packs/offline-worker.ts`)                                                                                                                |
 
