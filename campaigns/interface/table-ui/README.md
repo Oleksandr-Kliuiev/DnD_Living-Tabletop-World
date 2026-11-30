@@ -9,7 +9,10 @@ Made by Codex CLI on 2026-11-29 in each campaign's own house style (its book set
 reference pictures), at the owner's word («кубики в футере сделай красивыми сгенерированными»,
 «навыки должны быть тоже с иконками»). Originals and prompts:
 `~/Documents/living-tabletop-world-art/offline-table-dice-2026-11-29/` and
-`offline-table-skills-2026-11-29/`. Books without a folder here fall back to drawn dice shapes and
-plain skill rows.
+`offline-table-skills-2026-11-29/`. Offline Stage 1290 (2026-11-30) drew 27 more books the same
+way, each set's d20 first and the other dice after it (originals, prompts and `import.mjs` in
+`offline-table-books-2026-11-29/`); the remaining 24 books stopped at the image service's usage
+limit and are drawn by running its `gen.py` again, then `import.mjs`. A book gets its set whole or not
+at all; books without a folder here fall back to drawn dice shapes and plain skill rows.
 
 The table-pack builder (`scripts/table-packs/build.ts`) puts a book's folder into its pack as `ui/`.

@@ -19,6 +19,7 @@ task needs.
 | A stage's scope and report | `work-orders/OFFLINE_<stage>.md`, `reports/OFFLINE_<stage>_COMPLETION.md` (Stages 1210–1280; documents of this program are named `OFFLINE_` because another program used `STAGE_1200`/`STAGE_1210`) |
 | The demo the client grew from | `docs/design/offline-table/` at `194ca2ae` (removed in Stage 1270 with the online client it read from) |
 | The book's look per campaign | ADR 0075 §1, `docs/design/ravenford-art-bible.md`; the owner's rule: all art by the OpenAI image model |
+| Builds for devices and stores; the evening at a real table | `docs/OFFLINE_RELEASE.md`, `docs/OFFLINE_EVENING_RU.md`; the program's report `reports/OFFLINE_TABLE_PROGRAM.md` |
 | Campaign texts and their audit | `docs/CAMPAIGN_TEXT_STANDARD.md`, `scripts/campaign-text/` (`pnpm run campaigns:text`) |
 
 ## Code and tooling
