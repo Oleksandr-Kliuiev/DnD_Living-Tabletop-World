@@ -174,3 +174,35 @@ body[data-screen='start'] {
   flex: 1 1 18rem;
   margin: 0;
 }
+
+/* Keeping the table (offline Stage 1320): where the state stands, and a reminder to save it. */
+.shelf-keep {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.keep-unsaved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 30%);
+}
+.keep-unsaved[hidden] {
+  display: none;
+}
+.keep-unsaved p {
+  flex: 1 1 22rem;
+  margin: 0;
+}
+.keep-line {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.shelf-keep[data-keeping='home-screen'] .keep-line,
+.shelf-keep[data-keeping='may-clear'] .keep-line {
+  color: var(--cream);
+}
