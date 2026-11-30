@@ -24,11 +24,21 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'ipad', use: { ...devices['iPad Pro 11 landscape'] } },
   ],
-  webServer: {
-    command:
-      'node_modules/.bin/vite preview --config apps/table/vite.config.ts --host 127.0.0.1 --port 4620 --strictPort',
-    url: 'http://127.0.0.1:4620/',
-    reuseExistingServer: !process.env['CI'],
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command:
+        'node_modules/.bin/vite preview --config apps/table/vite.config.ts --host 127.0.0.1 --port 4620 --strictPort',
+      url: 'http://127.0.0.1:4620/',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 60_000,
+    },
+    {
+      // Players' rolls on the TV (ADR 0077): the relay the preview proxies `/relay` to.
+      command: 'node apps/relay/src/main.ts',
+      env: { RELAY_ORIGINS: 'http://127.0.0.1:4620', PORT: '4621', HOST: '127.0.0.1' },
+      url: 'http://127.0.0.1:4621/relay/healthz',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 30_000,
+    },
+  ],
 });

@@ -20,7 +20,7 @@ export interface TvOptions {
 }
 
 export interface TvHandle {
-  readonly roll: (result: RollResult) => void;
+  readonly roll: (result: RollResult, by?: { who: string; title: string }) => void;
   readonly destroy: () => void;
 }
 
@@ -132,13 +132,16 @@ export function mountTv(host: HTMLElement, campaignId: string, options: TvOption
       void apply(state);
     }),
   );
-  const throwRoll = (result: RollResult) => {
-    void dice.show(result);
+  const throwRoll = (result: RollResult, by?: { who: string; title: string }) => {
+    void dice.show(result, by);
   };
   if (options.listenRolls ?? true) {
     cleanups.push(
       onRoll((roll) => {
-        throwRoll(roll.result);
+        throwRoll(
+          roll.result,
+          roll.who ? { who: roll.who, title: roll.title ?? roll.result.label } : undefined,
+        );
       }),
     );
   }

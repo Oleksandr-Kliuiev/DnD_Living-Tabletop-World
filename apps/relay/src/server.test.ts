@@ -1,0 +1,117 @@
+import { request, type IncomingMessage } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { createRelay } from './server.ts';
+
+/**
+ * The relay over a real loopback socket (`node:http`, not the trapped `fetch`): a book listens, a
+ * card posts, the book hears the roll.
+ */
+const ORIGIN = 'https://table.example';
+const room = 'AAAAAAAAAAAAAAAAAAAAAA';
+let server: ReturnType<typeof createRelay>;
+let port = 0;
+
+beforeEach(async () => {
+  server = createRelay({ origins: [ORIGIN], pingMs: 50 });
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  port = (server.address() as AddressInfo).port;
+});
+afterEach(async () => {
+  server.closeAllConnections();
+  await new Promise<void>((resolve) =>
+    server.close(() => {
+      resolve();
+    }),
+  );
+});
+
+function call(
+  method: string,
+  path: string,
+  body?: string,
+  headers: Record<string, string> = {},
+): Promise<{ status: number; text: string }> {
+  return new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, method, path, headers }, (res) => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk: string) => {
+        text += chunk;
+      });
+      res.on('end', () => {
+        resolve({ status: res.statusCode ?? 0, text });
+      });
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+function listen(): Promise<{ res: IncomingMessage; next: (event: string) => Promise<string> }> {
+  return new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, path: `/relay/v1/rooms/${room}/events` });
+    req.on('response', (res) => {
+      res.setEncoding('utf8');
+      let buffer = '';
+      const waiting: { event: string; resolve: (data: string) => void }[] = [];
+      res.on('data', (chunk: string) => {
+        buffer += chunk;
+        let at = buffer.indexOf('\n\n');
+        while (at >= 0) {
+          const block = buffer.slice(0, at);
+          buffer = buffer.slice(at + 2);
+          const event = /^event: (.+)$/m.exec(block)?.[1];
+          const data = /^data: (.+)$/m.exec(block)?.[1] ?? '';
+          const index = waiting.findIndex((w) => w.event === event);
+          if (index >= 0) waiting.splice(index, 1)[0]?.resolve(data);
+          at = buffer.indexOf('\n\n');
+        }
+      });
+      resolve({
+        res,
+        next: (event) => new Promise((done) => waiting.push({ event, resolve: done })),
+      });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+const roll = JSON.stringify({ v: 1, campaign: 'c', who: 'Финн', title: 'к20', result: { t: 1 } });
+
+describe('the relay over HTTP', () => {
+  it('passes a card’s roll to the listening book and says one heard it', async () => {
+    const book = await listen();
+    expect(book.res.headers['content-type']).toContain('text/event-stream');
+    const heard = book.next('roll');
+    const posted = await call('POST', `/relay/v1/rooms/${room}/rolls`, roll, { origin: ORIGIN });
+    expect(posted).toEqual({ status: 200, text: '{"heard":1}' });
+    expect(JSON.parse(await heard)).toMatchObject({ who: 'Финн', result: { t: 1 } });
+    book.res.destroy();
+  });
+
+  it('says nobody heard when no book listens', async () => {
+    const posted = await call('POST', `/relay/v1/rooms/${room}/rolls`, roll, { origin: ORIGIN });
+    expect(posted.text).toBe('{"heard":0}');
+  });
+
+  it('refuses another origin, a missing origin, a large body and a wrong shape', async () => {
+    const path = `/relay/v1/rooms/${room}/rolls`;
+    expect((await call('POST', path, roll, { origin: 'https://evil.example' })).status).toBe(403);
+    expect((await call('POST', path, roll)).status).toBe(403);
+    expect((await call('POST', path, 'x'.repeat(5000), { origin: ORIGIN })).status).toBe(413);
+    expect((await call('POST', path, '{"v":1}', { origin: ORIGIN })).status).toBe(400);
+  });
+
+  it('answers 404 for a bad room or path and 405 for a wrong method', async () => {
+    expect((await call('GET', '/relay/v1/rooms/short/events')).status).toBe(404);
+    expect((await call('GET', '/elsewhere')).status).toBe(404);
+    expect((await call('GET', `/relay/v1/rooms/${room}/rolls`)).status).toBe(405);
+    expect((await call('GET', '/relay/healthz')).status).toBe(200);
+  });
+});

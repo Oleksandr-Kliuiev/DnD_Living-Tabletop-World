@@ -17,6 +17,9 @@ import {
 import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '../words.ts';
 import { closeThrow, openThrow } from './throw.ts';
 import { atLevel, MAX_LEVEL } from '../levels.ts';
+import type { RemoteRoll } from '../remote/message.ts';
+import { sendRoll } from '../remote/relay.ts';
+import { joinedRoom, sendsToTv, setSendsToTv } from '../remote/room.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
@@ -32,6 +35,13 @@ interface Kept {
 
 const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
 
+/** «На ТВ» on the card (ADR 0077): only when the phone joined a table's room. */
+function tvToggle(campaign: Campaign): Html {
+  if (!joinedRoom(campaign.id)) return raw('');
+  const on = sendsToTv(campaign.id);
+  return h`<button type="button" class="tool to-tv" data-p="totv" aria-pressed="${String(on)}" title="${on ? 'Броски видны на телевизоре' : 'Броски только на этом телефоне'}">${icon('tv')}<span>На ТВ</span></button>`;
+}
+
 function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number): Html {
   const s = hero.sheet;
   const classes = s.classes
@@ -43,8 +53,9 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
     <header class="player-top">
       <a class="dm-home" href="#player-${campaign.id}" aria-label="Другой герой">${icon('left')}</a>
       <span class="player-campaign">${campaign.title}</span>
-      <button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button>
+      <span class="player-tools">${tvToggle(campaign)}<button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button></span>
     </header>
+    <p class="tv-heard" role="status" aria-live="polite"></p>
     <div class="sheet"><div class="sheet-side">
     <section class="hero-plate">
       ${hero.img ? h`<img class="hero-art" src="${hero.img.src}" alt="" />` : ''}
@@ -168,6 +179,24 @@ export function mountPlayer(
     kept = next;
     store.set(key, kept);
   };
+  // A roll for the TV goes to the table's room; the line under the header says what became of it.
+  const heard = must<HTMLElement>(root, '.tv-heard');
+  let sent = 0;
+  const tellTable = (message: RemoteRoll) => {
+    const room = joinedRoom(campaign.id);
+    if (!room || !sendsToTv(campaign.id)) return;
+    const mine = (sent += 1);
+    void sendRoll(room, message).then((count) => {
+      if (mine !== sent) return;
+      heard.textContent =
+        count === null
+          ? 'Нет связи со столом: назовите результат вслух'
+          : count === 0
+            ? 'Книга мастера сейчас закрыта: назовите результат вслух'
+            : '';
+      heard.dataset['state'] = count ? 'heard' : 'missed';
+    });
+  };
   const paintMode = () => {
     for (const b of root.querySelectorAll<HTMLElement>('[data-mode]')) {
       b.setAttribute('aria-pressed', String(b.dataset['mode'] === mode));
@@ -184,12 +213,10 @@ export function mountPlayer(
       );
       const spec: RollSpec = target.dataset['d20'] ? { ...parsed, mode } : parsed;
       const { title, kind } = caption(spec.label);
-      void openThrow(root, {
-        campaign: campaign.id,
-        who: kind ? `${hero.name} · ${kind}` : hero.name,
-        title,
-        result: roll(spec),
-      });
+      const who = kind ? `${hero.name} · ${kind}` : hero.name;
+      const result = roll(spec);
+      void openThrow(root, { campaign: campaign.id, who, title, result });
+      tellTable({ v: 1, campaign: campaign.id, who, title, result });
       mode = null;
       paintMode();
     } else if (what === 'mode') {
@@ -223,6 +250,12 @@ export function mountPlayer(
     } else if (what === 'level') {
       store.set(levelKey, at + Number(target.dataset['delta'] ?? 0));
       window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else if (what === 'totv') {
+      const on = !sendsToTv(campaign.id);
+      setSendsToTv(campaign.id, on);
+      target.setAttribute('aria-pressed', String(on));
+      target.title = on ? 'Броски видны на телевизоре' : 'Броски только на этом телефоне';
+      heard.textContent = on ? '' : 'Броски только на этом телефоне';
     } else if (what === 'sound') {
       setSound(!soundOn());
       target.setAttribute('aria-pressed', String(soundOn()));

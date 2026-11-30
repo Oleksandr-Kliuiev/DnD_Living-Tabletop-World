@@ -1,0 +1,23 @@
+# The table relay (`apps/relay`, ADR 0077)
+
+Players' rolls on the TV: a hero card posts a roll to its room, the DM's book listening in that
+room hears it and throws it on the TV. Stateless: no account, no storage, no roll in the logs.
+Node 24 runs the TypeScript directly (`node src/main.ts`), no dependencies; keep it so (no enums,
+no parameter properties: type stripping only).
+
+| File            | Role                                                                  |
+| --------------- | --------------------------------------------------------------------- |
+| `src/hub.ts`    | Rooms, listeners, the minute limits, the shape of a post              |
+| `src/server.ts` | `GET /relay/v1/rooms/<room>/events` (SSE), `POST …/rolls`, `/healthz` |
+| `src/main.ts`   | Starts it: `RELAY_ORIGINS` (who may post), `PORT`, `HOST`             |
+| `deploy/`       | `compose.yaml` for the VPS                                            |
+
+The client side is `apps/table/src/remote/`. The DM's book checks every roll again and counts its
+total itself: the relay is not trusted.
+
+## On the VPS
+
+`/opt/ltw-relay` holds `src/`, `package.json`, `compose.yaml` and `.env`
+(`RELAY_ORIGINS=https://ltw.vardahei.tech`, `RELAY_PUBLISH=172.16.2.1:18482`); `docker compose up -d`.
+The edge Caddy (`/etc/atlas-edge/Caddyfile`, the LTW block) sends `/relay/*` there with
+`flush_interval -1` before the static site. A new version: copy `src/`, `docker compose restart`.

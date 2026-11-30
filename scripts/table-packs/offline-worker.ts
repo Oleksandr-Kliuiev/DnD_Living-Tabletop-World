@@ -57,7 +57,9 @@ self.addEventListener('activate', (event) => {
 });
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  // The relay's stream (ADR 0077) is live: never from a cache, never through this worker.
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/relay/')) return;
   event.respondWith(
     caches.match(request, { ignoreSearch: true, ignoreVary: true }).then(
       (hit) => hit || fetch(request).catch(() => (request.mode === 'navigate' ? caches.match('./') : Response.error())),

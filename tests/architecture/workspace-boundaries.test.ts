@@ -105,6 +105,13 @@ describe('workspace boundaries', () => {
 
   it('keeps the table client and its packages off any network or storage driver', () => {
     for (const [name, rule] of entries) {
+      // The one server part: the stateless relay for players' rolls (ADR 0077), with no storage.
+      if (name === '@ltw/relay') {
+        expect(rule.mayDependOn, name).toEqual([]);
+        expect(rule.forbiddenGroups.sort(), name).toEqual(['ai-providers', 'persistence-drivers']);
+        expect(rule.browser, name).toBe(false);
+        continue;
+      }
       expect(rule.mayDependOn.filter((dep) => dep.startsWith('@ltw/') && dep !== name)).toEqual(
         rule.mayDependOn,
       );

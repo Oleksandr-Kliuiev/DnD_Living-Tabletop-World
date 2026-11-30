@@ -60,6 +60,12 @@
       "mayDependOn": ["@ltw/dice", "@ltw/sound"],
       "forbiddenGroups": ["ai-providers", "persistence-drivers", "server-io"],
       "browser": true
+    },
+    "@ltw/relay": {
+      "path": "apps/relay",
+      "mayDependOn": [],
+      "forbiddenGroups": ["ai-providers", "persistence-drivers"],
+      "browser": false
     }
   }
 }

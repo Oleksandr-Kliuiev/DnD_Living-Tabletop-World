@@ -25,6 +25,7 @@ import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
 import { keepOffline } from './offline.ts';
 import { askToKeep } from './keep.ts';
+import { joinRoom, splitRoom } from './remote/room.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -34,8 +35,10 @@ import { askToKeep } from './keep.ts';
 const app = must<HTMLElement>(document, '#app');
 let leave: (() => void) | null = null;
 
-async function route(): Promise<{ screen: string; campaign: string | null; rest: string }> {
-  const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+async function route(
+  fragment: string,
+): Promise<{ screen: string; campaign: string | null; rest: string }> {
+  const hash = decodeURIComponent(fragment.replace(/^#/, ''));
   // Longest first: one book's id may begin another's.
   const ids = (await bookIds()).sort((a, b) => b.length - a.length);
   for (const screen of ['dm', 'tv', 'player']) {
@@ -50,13 +53,14 @@ async function route(): Promise<{ screen: string; campaign: string | null; rest:
 }
 
 /** The player's card from a hero's code, in the phone's copy of the book when it has one. */
-async function openHeroCode(text: string): Promise<() => void> {
+async function openHeroCode(text: string, room: string | null): Promise<() => void> {
   try {
     // `<code>.<level>` when the table has levelled up since the code was printed (offline Stage 1310).
     const [sheetCode = '', levelText] = text.split('.');
     const code = await decodeHeroCode(sheetCode);
     const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
     const { campaign, hero } = heroFromCode(code, book);
+    if (room) joinRoom(campaign.id, room);
     document.title = `${hero.name} · ${campaign.title}`;
     return mountPlayer(app, campaign, hero, Number(levelText ?? 0) || 0);
   } catch (error) {
@@ -79,12 +83,14 @@ async function render(): Promise<void> {
     return;
   }
   // A hero's QR code (offline Stage 1260): the whole sheet in the address, no book needed.
-  if (location.hash.startsWith('#hero-')) {
+  // `~<room>` after the fragment: the table's room on the relay (ADR 0077).
+  const { fragment, room } = splitRoom(location.hash);
+  if (fragment.startsWith('#hero-')) {
     document.body.dataset['screen'] = 'player';
-    leave = await openHeroCode(location.hash.slice('#hero-'.length));
+    leave = await openHeroCode(fragment.slice('#hero-'.length), room);
     return;
   }
-  const { screen, campaign: id, rest } = await route();
+  const { screen, campaign: id, rest } = await route(fragment);
   document.body.dataset['screen'] = screen;
   if (screen === 'start' || !id) {
     leave = await mountShelf(app);
@@ -100,6 +106,7 @@ async function render(): Promise<void> {
     leave = tv.destroy;
   } else {
     const hero = campaign.heroes.find((x) => x.key === rest);
+    if (room) joinRoom(campaign.id, room);
     leave = hero
       ? mountPlayer(app, campaign, hero, chosenLevel(campaign))
       : mountPicker(app, campaign);

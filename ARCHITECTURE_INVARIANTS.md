@@ -9,7 +9,7 @@ client alone: the DM's book, the TV, the dice and the player's screen, with no s
 3. **VISUAL STATE IS NOT GAME STATE.** What a screen draws (a token's place, a throw's animation) never changes a number the table keeps.
 4. **FULL DATA REMAINS REACHABLE.** The book holds every word of its campaign; nothing the DM needs is hidden behind a summary.
 5. **PLAYER AGENCY IS PRESERVED.** Legal suboptimal choices remain legal.
-6. **NOTHING AT THE TABLE NEEDS THE INTERNET.** After the first open the app, its books and its state work with the network off; the book and the TV talk inside the device, never over a network.
+6. **NOTHING AT THE TABLE NEEDS THE INTERNET.** After the first open the app, its books and its state work with the network off; the book and the TV talk inside the device, never over a network. One extra uses it when it is there (ADR 0077): a player's roll reaches the DM's book over a stateless relay and the book throws it on the TV; without a network the roll stays on the phone.
 7. **THE DEVICE KEEPS ITS OWN STATE.** No account, no analytics, no upload; the table's state leaves the device only as a file the DM saves.
 8. **A BOOK PACK IS UNTRUSTED INPUT.** Every path, type, size and id in a `.ltwbook` is checked before a byte is used; a book's words reach markup only escaped.
 

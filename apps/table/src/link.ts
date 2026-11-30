@@ -55,6 +55,9 @@ export interface TvState {
 export interface PublicRoll {
   readonly campaign: string;
   readonly result: RollResult;
+  /** A player's roll from the relay (ADR 0077): whose it is, and what is rolled, for the TV. */
+  readonly who?: string;
+  readonly title?: string;
 }
 
 type Message =
@@ -196,6 +199,8 @@ export function show(campaign: string, view: TvView, call: CheckCall | null = nu
 
 /** A roll for everyone: thrown on the TV over its dimmed picture. */
 export function rollOnTable(roll: PublicRoll): void {
+  // A player's roll may come to two tabs of the book at once (ADR 0077): thrown once.
+  if (!fresh(`roll:${roll.result.id}`)) return;
   send({ ltw: MARK, type: 'roll', roll });
   bus.dispatchEvent(new CustomEvent('roll', { detail: roll }));
 }
