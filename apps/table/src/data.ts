@@ -206,6 +206,13 @@ export interface Campaign {
   readonly heroes: readonly Hero[];
   readonly items: Readonly<Record<string, Item>>;
   readonly encounters: readonly Encounter[];
+  /** Every party size the pack carries, with its heroes and fights (offline Stage 1300). */
+  readonly parties?: readonly {
+    readonly size: number;
+    readonly party: readonly string[];
+    readonly encounters: readonly Encounter[];
+  }[];
+  readonly defaultSize?: number;
   readonly chapters: readonly Chapter[];
   readonly clues: readonly Clue[];
   readonly handouts: readonly Handout[];

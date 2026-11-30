@@ -27,7 +27,8 @@ interface Local {
 const fights = new Map<string, Local>();
 
 function local(campaign: Campaign, encounter: Encounter): Local {
-  const key = `${campaign.id}:${encounter.key}`;
+  // Per party size: a table of five fights other foes than a table of three (offline Stage 1300).
+  const key = `${campaign.id}:${String(campaign.heroes.length)}:${encounter.key}`;
   let found = fights.get(key);
   if (!found) {
     found = store.get<Local | null>(`fight:${key}`, null) ?? {
@@ -40,7 +41,7 @@ function local(campaign: Campaign, encounter: Encounter): Local {
 }
 
 function save(campaign: Campaign, next: Local, cast: boolean): void {
-  const key = `${campaign.id}:${next.state.encounter}`;
+  const key = `${campaign.id}:${String(campaign.heroes.length)}:${next.state.encounter}`;
   fights.set(key, next);
   store.set(`fight:${key}`, next);
   const tv = current();

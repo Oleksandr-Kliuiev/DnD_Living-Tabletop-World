@@ -31,6 +31,8 @@ describe('the library as table packs', () => {
       people: unknown[];
       places: Record<string, { name: string }>;
       encounters: { foes: Record<string, unknown> }[];
+      parties: { size: number; party: string[]; encounters: { foes: Record<string, unknown> }[] }[];
+      defaultSize: number;
       cover: unknown;
     };
     expect(b.chapters.length).toBeGreaterThan(0);
@@ -45,5 +47,17 @@ describe('the library as table packs', () => {
     expect(Object.values(b.places).every((place) => place.name.length > 0)).toBe(true);
     expect(b.encounters.every((fight) => Object.keys(fight.foes).length > 0)).toBe(true);
     expect(b.cover).not.toBeNull();
+    // Every party size the campaign is written for (offline Stage 1300): that many heroes, each
+    // with a sheet in the book, the same fights balanced for them, the default among them.
+    expect(b.parties.length).toBeGreaterThanOrEqual(2);
+    expect(b.parties.map((p) => p.size)).toContain(b.defaultSize);
+    for (const party of b.parties) {
+      expect(party.party).toHaveLength(party.size);
+      expect(
+        party.party.every((key) => b.heroes.some((hero) => (hero as { key?: string }).key === key)),
+      ).toBe(true);
+      expect(party.encounters).toHaveLength(b.encounters.length);
+      expect(party.encounters.every((fight) => Object.keys(fight.foes).length > 0)).toBe(true);
+    }
   });
 });

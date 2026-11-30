@@ -18,8 +18,10 @@ export interface BookSource {
   readonly id: string;
   /** The campaign's folder under the repository. */
   readonly dir: string;
-  /** Its table edition, relative to `dir`. */
+  /** Its default table edition, relative to `dir`. */
   readonly edition: string;
+  /** Every party size the campaign is written for, with its edition (offline Stage 1300). */
+  readonly parties?: readonly { readonly size: number; readonly edition: string }[];
 }
 
 /* The repository's JSON read as it is: these records are datasets, checked by their own audits. */
@@ -83,6 +85,15 @@ export async function buildBook(
   const kit = join(root, 'campaigns/interface/kit');
   const book = await load(join(root, `fixtures/campaign-library/${id}/book.json`));
   const edition = await load(join(base, spec.edition));
+  // Every party size the campaign is written for (offline Stage 1300); the default one first.
+  const sizes = spec.parties ?? [{ size: edition.party.length as number, edition: spec.edition }];
+  const editions: { size: number; edition: J }[] = [];
+  for (const party of sizes)
+    editions.push({
+      size: party.size,
+      edition: party.edition === spec.edition ? edition : await load(join(base, party.edition)),
+    });
+  const defaultSize = sizes.find((p) => p.edition === spec.edition)?.size ?? edition.party.length;
   const themes: J[] = await load(join(root, 'campaigns/interface/themes.json'));
   const theme = themes.find((t) => t.id === id) ?? {};
   // Older books keep their pictures in `assets/manifest.json` + `assets/runtime/`; the 2026
@@ -97,7 +108,10 @@ export async function buildBook(
   const runtime = new Map<string, string>(
     manifest.filter((a) => a.runtimeFile).map((a) => [a.id, join(base, 'assets', a.runtimeFile)]),
   );
+  // The default edition's entities, then whatever the other sizes add (more heroes, more foes).
   const entities = new Map<string, J>(edition.entities.map((e: J) => [e.key, e]));
+  for (const { edition: other } of editions)
+    for (const e of other.entities as J[]) if (!entities.has(e.key)) entities.set(e.key, e);
   const add = (key: string, source: string | undefined, kind: Parameters<Pictures['add']>[2]) =>
     source ? pictures.add(key, source, kind) : Promise.resolve(null);
 
@@ -168,8 +182,9 @@ export async function buildBook(
   const world = await add('world-map', join(base, 'assets/world-map/world-map.webp'), 'map');
 
   const items: Record<string, J> = {};
+  const possessions: J[] = editions.flatMap(({ edition: e }) => e.possessions ?? []);
   const catalogOf = new Map<string, string | undefined>(
-    (edition.possessions ?? []).map((p: J) => [p.item, p.catalog]),
+    possessions.map((p: J) => [p.item, p.catalog]),
   );
   for (const [key, e] of entities) {
     if (e.kind !== 'item') continue;
@@ -195,9 +210,15 @@ export async function buildBook(
   }
 
   const heroes: J[] = [];
-  for (const key of edition.party) {
+  const partyKeys = [
+    ...new Set<string>([edition.party, ...editions.map((e) => e.edition.party)].flat()),
+  ];
+  for (const key of partyKeys) {
     const e = entities.get(key);
-    const held: string[] = (edition.possessions ?? [])
+    // A hero's things as the first edition with that hero gives them.
+    const home =
+      editions.find((x) => (x.edition.party as string[]).includes(key))?.edition ?? edition;
+    const held: string[] = (home.possessions ?? [])
       .filter((p: J) => p.holder === key)
       .map((p: J) => p.item);
     const weapons: J[] = [];
@@ -234,49 +255,64 @@ export async function buildBook(
   }
 
   const tokens = manifest.filter((a) => a.kind === 'token').map((a) => a.id as string);
-  const encounters: J[] = [];
-  for (const enc of edition.encounters) {
-    const bmap = battle.find((m) => m.encounter === enc.key);
-    const foes: Record<string, J> = {};
-    for (const c of enc.combatants) {
-      if (c.side === 'party') continue;
-      const e = entities.get(c.entity);
-      let token: Picture | null = null;
-      for (const tid of tokens) {
-        const tail = tid.replace(/^token-/, '');
-        if (tail && (c.entity as string).includes(tail))
-          token = await add(tid, runtime.get(tid), 'token');
+  const fightsOf = async (ed: J): Promise<J[]> => {
+    const encounters: J[] = [];
+    for (const enc of ed.encounters) {
+      const bmap = battle.find((m) => m.encounter === enc.key);
+      const foes: Record<string, J> = {};
+      for (const c of enc.combatants) {
+        if (c.side === 'party') continue;
+        const e = entities.get(c.entity);
+        let token: Picture | null = null;
+        for (const tid of tokens) {
+          const tail = tid.replace(/^token-/, '');
+          if (tail && (c.entity as string).includes(tail))
+            token = await add(tid, runtime.get(tid), 'token');
+        }
+        if (!token) {
+          // A picture whose subjects name this creature (the lighthouse's service automaton).
+          const shown = manifest.find((a) => (a.subjects ?? []).includes(c.entity));
+          if (shown && runtime.has(shown.id))
+            token = await add(`token-${shown.id as string}`, runtime.get(shown.id), 'token');
+        }
+        token ??= await add(`foe-${c.entity as string}`, tableFile('foe', c.entity), 'token');
+        token ??= await mini('npcs', c.entity);
+        foes[c.entity] = {
+          key: c.entity,
+          name: e.name,
+          description: e.description,
+          statBlock: e.statBlock,
+          token,
+        };
       }
-      if (!token) {
-        // A picture whose subjects name this creature (the lighthouse's service automaton).
-        const shown = manifest.find((a) => (a.subjects ?? []).includes(c.entity));
-        if (shown && runtime.has(shown.id))
-          token = await add(`token-${shown.id as string}`, runtime.get(shown.id), 'token');
-      }
-      token ??= await add(`foe-${c.entity as string}`, tableFile('foe', c.entity), 'token');
-      token ??= await mini('npcs', c.entity);
-      foes[c.entity] = {
-        key: c.entity,
-        name: e.name,
-        description: e.description,
-        statBlock: e.statBlock,
-        token,
-      };
+      const map = bmap
+        ? await add(
+            `battle-${enc.key as string}`,
+            join(base, 'assets/battle-maps', bmap.file),
+            'map',
+          )
+        : null;
+      encounters.push({
+        key: enc.key,
+        title: enc.title,
+        location: enc.location,
+        trigger: enc.trigger,
+        battlefield: enc.battlefield,
+        combatants: enc.combatants,
+        map: map ? { ...map, grid: bmap.grid } : null,
+        foes,
+      });
     }
-    const map = bmap
-      ? await add(`battle-${enc.key as string}`, join(base, 'assets/battle-maps', bmap.file), 'map')
-      : null;
-    encounters.push({
-      key: enc.key,
-      title: enc.title,
-      location: enc.location,
-      trigger: enc.trigger,
-      battlefield: enc.battlefield,
-      combatants: enc.combatants,
-      map: map ? { ...map, grid: bmap.grid } : null,
-      foes,
+    return encounters;
+  };
+  const encounters = await fightsOf(edition);
+  const parties: J[] = [];
+  for (const { size, edition: ed } of editions)
+    parties.push({
+      size,
+      party: ed.party,
+      encounters: ed === edition ? encounters : await fightsOf(ed),
     });
-  }
 
   const chapters = book.chapters.map((chapter: J) => {
     const pages: J[] = chapter.pages.map((page: J) => ({
@@ -330,6 +366,8 @@ export async function buildBook(
       heroes,
       items,
       encounters,
+      parties,
+      defaultSize,
       chapters,
       clues: book.clues,
       handouts: book.handouts,
