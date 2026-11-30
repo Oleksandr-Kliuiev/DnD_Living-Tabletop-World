@@ -19,7 +19,7 @@ object Origins {
 
     private val HOST = Regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$")
     private val SCHEME = Regex("^[a-z][a-z0-9+.-]*$")
-    private val HERO = Regex("^hero-[A-Za-z0-9_-]{1,4000}$")
+    private val HERO = Regex("^hero-[A-Za-z0-9_-]{1,4000}(\\.[0-9]{1,2})?$")
     private const val FORBIDDEN = "<>\"{}|\\^`"
 
     /** Where a navigation of the game's view may go. */

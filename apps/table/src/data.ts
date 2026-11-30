@@ -91,6 +91,8 @@ export interface Sheet {
   readonly hitPoints: { readonly max: number; readonly current: number };
   readonly armorClass: number;
   readonly speedFt: number;
+  /** Attacks with one Attack action (a fighter's Extra Attack from level 5). */
+  readonly attacksPerAction?: number;
   readonly savingThrows: readonly Ability[];
   readonly skills: {
     readonly proficient: readonly string[];
@@ -115,6 +117,8 @@ export interface Hero {
   readonly items: readonly Item[];
   /** The hero's sheet as a QR code's text (`player/hero-code.ts`), written by the pack's builder. */
   readonly code?: string;
+  /** The level the code's sheet is at, when the table plays the hero higher (offline Stage 1310). */
+  readonly baseLevel?: number;
 }
 
 export interface StatBlock {

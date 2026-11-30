@@ -25,7 +25,7 @@ Stage 1280 amendment first; the bridge's cases are `../native-shim/cases.json`.
 - The `ltw` message handler hears only the main frame of `ltw://table`. The TV's web view shares the
   default data store (the books the DM added are there).
 - Links (`Origins.hero`; the scanner, `ltwplayer://` opened by the camera, `-ltwLink`): any `https`,
-  `http`, `ltw` or `ltwplayer` address whose fragment is `hero-<code>` opens that hero's card; the
+  `http`, `ltw` or `ltwplayer` address whose fragment is `hero-<code>` (or `hero-<code>.<level>`) opens that hero's card; the
   DM's book writes `ltwplayer://table/#hero-…` in its QR codes inside the app (LTW Player registers
   the scheme). Never log a link: the hero's sheet rides in it.
 - The page gets no microphone or camera; the camera is LTW Player's scanner's alone

@@ -19,7 +19,7 @@ import { h, must } from './html.ts';
 import { bookIds, openBook } from './packs/library.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';
 import { decodeHeroCode, HeroCodeError, heroFromCode } from './player/hero-code.ts';
-import { atTable } from './party.ts';
+import { atTable, chosenLevel } from './party.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
 import { keepOffline } from './offline.ts';
@@ -50,11 +50,13 @@ async function route(): Promise<{ screen: string; campaign: string | null; rest:
 /** The player's card from a hero's code, in the phone's copy of the book when it has one. */
 async function openHeroCode(text: string): Promise<() => void> {
   try {
-    const code = await decodeHeroCode(text);
+    // `<code>.<level>` when the table has levelled up since the code was printed (offline Stage 1310).
+    const [sheetCode = '', levelText] = text.split('.');
+    const code = await decodeHeroCode(sheetCode);
     const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
     const { campaign, hero } = heroFromCode(code, book);
     document.title = `${hero.name} · ${campaign.title}`;
-    return mountPlayer(app, campaign, hero);
+    return mountPlayer(app, campaign, hero, Number(levelText ?? 0) || 0);
   } catch (error) {
     const reason = error instanceof HeroCodeError ? error.message : 'Код героя не открылся.';
     app.innerHTML =
@@ -96,7 +98,9 @@ async function render(): Promise<void> {
     leave = tv.destroy;
   } else {
     const hero = campaign.heroes.find((x) => x.key === rest);
-    leave = hero ? mountPlayer(app, campaign, hero) : mountPicker(app, campaign);
+    leave = hero
+      ? mountPlayer(app, campaign, hero, chosenLevel(campaign))
+      : mountPicker(app, campaign);
   }
   window.scrollTo(0, 0);
 }

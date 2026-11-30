@@ -158,3 +158,10 @@ after the online product was removed (Stage 1270, ADR 0076). The apps no longer 
    hero's code" and only players' screens.
 6. **Saving the table's state** (a `blob:` download) goes to the system's "Save to Files" on iOS
    (`WKDownloadDelegate`).
+
+### Offline Stage 1310 (2026-11-30): a hero's code may carry the table's level
+
+A hero's fragment is `hero-<code>` or `hero-<code>.<level>` (one or two digits): the code holds the
+campaign's sheet, the suffix the level the table has reached; the client recomputes the sheet by
+the SRD tables (`apps/table/src/levels.ts`). `Origins.hero` on both platforms and the shared cases
+accept the suffix and nothing else after it.
