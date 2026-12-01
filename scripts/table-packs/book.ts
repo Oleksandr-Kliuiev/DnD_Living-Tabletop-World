@@ -248,7 +248,9 @@ export async function buildBook(
       description: e.description,
       sheet: e.sheet,
       img: await portrait(key),
-      mini: await mini('heroes', key),
+      mini:
+        (await mini('heroes', key)) ??
+        (await add(`mini-${key}`, runtime.get(`${key}--figure`), 'token')),
       weapons,
       spells,
       items: held.filter((i) => i in items && !i.endsWith('travel-kit')).map((i) => items[i]),
@@ -264,20 +266,23 @@ export async function buildBook(
       for (const c of enc.combatants) {
         if (c.side === 'party') continue;
         const e = entities.get(c.entity);
+        // A picture made for this very creature always beats a shared catalogue token.
         let token: Picture | null = null;
-        for (const tid of tokens) {
-          const tail = tid.replace(/^token-/, '');
-          if (tail && (c.entity as string).includes(tail))
-            token = await add(tid, runtime.get(tid), 'token');
-        }
-        if (!token) {
-          // A picture whose subjects name this creature (the lighthouse's service automaton).
-          const shown = manifest.find((a) => (a.subjects ?? []).includes(c.entity));
-          if (shown && runtime.has(shown.id))
-            token = await add(`token-${shown.id as string}`, runtime.get(shown.id), 'token');
-        }
+        // The most specific one: a catalogue token may list many creatures among its subjects.
+        const shown = manifest
+          .filter((a) => (a.subjects ?? []).includes(c.entity) && runtime.has(a.id))
+          .sort((a, b) => a.subjects.length - b.subjects.length)[0];
+        if (shown) token = await add(`token-${shown.id as string}`, runtime.get(shown.id), 'token');
         token ??= await add(`foe-${c.entity as string}`, tableFile('foe', c.entity), 'token');
         token ??= await mini('npcs', c.entity);
+        if (!token) {
+          // Last resort: the catalogue token of this kind of creature (bandit, infantry...).
+          for (const tid of tokens) {
+            const tail = tid.replace(/^token-/, '');
+            if (tail && (c.entity as string).includes(tail))
+              token = await add(tid, runtime.get(tid), 'token');
+          }
+        }
         foes[c.entity] = {
           key: c.entity,
           name: e.name,
