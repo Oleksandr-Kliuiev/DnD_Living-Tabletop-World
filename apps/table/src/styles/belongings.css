@@ -289,3 +289,31 @@
   flex: none;
   min-height: 44px;
 }
+
+/* The DM's conditions from the fight (offline Stage 1400) */
+.cond-tag.is-dm {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 1px;
+}
+.card-cond.is-dm {
+  opacity: 1;
+}
+.card-cond.is-dm small {
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.cond-row.is-news .cond-open {
+  animation: cond-news 1.2s ease-out 2;
+}
+@keyframes cond-news {
+  50% {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 30%, rgb(0 0 0 / 30%));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cond-row.is-news .cond-open {
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { write } from './journal.ts';
+import { tellCards } from './tell-cards.ts';
 import type { Campaign, Encounter } from '../data.ts';
 import { store } from '../html.ts';
 import { current, show, type FightState } from '../link.ts';
@@ -71,6 +72,8 @@ export function save(campaign: Campaign, next: Local, cast: boolean): void {
   const onTv = tv?.view.kind === 'fight' && tv.view.fight.encounter === next.state.encounter;
   if (next.started && !next.ended && (cast || onTv))
     show(campaign.id, { kind: 'fight', fight: forTv(next.state) });
+  // The heroes' conditions to their players' phones (offline Stage 1400).
+  tellCards(campaign, next.state, next.started && !next.ended);
 }
 
 /** Rolls initiative and starts; heroes' hit points the phones already sent are taken at once. */

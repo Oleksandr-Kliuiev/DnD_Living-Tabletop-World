@@ -9,8 +9,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   0081), 1380 (log, last time, pace), 1390 (night page, type, TV sound), 1400 (the DM's conditions
   on the phone), each its own pull request. PR 143 merged (main 590336da) and deployed with the
   relay before them.
-- Status: Stage 1370 PR 144, Stage 1380 PR 145 stacked on it; Stage 1390 on
-  `claude/offline-1390-night-sound` stacked on 1380, report `reports/OFFLINE_1390_COMPLETION.md`.
+- Status: Stage 1370 PR 144, 1380 PR 145, 1390 PR 146, each stacked on the one before; Stage 1400
+  on `claude/offline-1400-dm-conditions` stacked on 1390, report `reports/OFFLINE_1400_COMPLETION.md`.
+  The fix PR 147 (card condition classes) is on main's line and inside 1400.
 
 ## Request — belongings, conditions and the pause, 2026-12-01
 

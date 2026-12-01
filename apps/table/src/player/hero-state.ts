@@ -4,7 +4,7 @@ import { NO_SAVES } from './death.ts';
 import { HIT_DIE } from '../levels.ts';
 import { level } from '../sheet.ts';
 import { mod } from '../words.ts';
-import type { ConditionId } from '../fight/conditions.ts';
+import type { Condition, ConditionId } from '../fight/conditions.ts';
 import { featuresAt, type Recharge } from './features.ts';
 import type { Coin, Found } from './purse.ts';
 
@@ -36,6 +36,11 @@ export interface Kept {
   readonly conditions?: readonly ConditionId[];
   readonly exhaustion?: number;
   readonly concentrating?: boolean;
+  /** What the DM's fight puts on the hero (offline Stage 1400): kept apart from the player's marks. */
+  readonly fromDm?: {
+    readonly conditions: readonly Condition[];
+    readonly concentrating: boolean;
+  };
 }
 
 const whole = (n: number): number => Math.max(0, Math.round(Number.isFinite(n) ? n : 0));

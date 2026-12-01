@@ -18,7 +18,7 @@ import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '..
 import { closeThrow, openThrow } from './throw.ts';
 import { atLevel, MAX_LEVEL } from '../levels.ts';
 import type { RemoteRoll } from '../remote/message.ts';
-import { sendPause, sendRoll, sendStatus } from '../remote/relay.ts';
+import { listenCards, sendPause, sendRoll, sendStatus } from '../remote/relay.ts';
 import { deathSave } from '../fight/rules.ts';
 import { deathMarkup, NO_SAVES } from './death.ts';
 import { joinedRoom, sendsToTv, setSendsToTv } from '../remote/room.ts';
@@ -291,6 +291,19 @@ export function mountPlayer(
     },
   });
   const letSleep = keepAwake();
+  // The conditions the DM's fight puts on this hero (offline Stage 1400): kept beside the player's
+  // marks, drawn at once, the row flashes so the player sees it changed.
+  const room = joinedRoom(campaign.id);
+  const stopCards = room
+    ? listenCards(room, campaign.id, hero.key, (heard) => {
+        const before = JSON.stringify(kept.fromDm ?? null);
+        const next = { conditions: heard.conditions, concentrating: heard.concentrating };
+        if (JSON.stringify(next) === before) return;
+        save({ ...kept, fromDm: next });
+        comfort.refresh();
+        root.querySelector('.cond-row')?.classList.add('is-news');
+      })
+    : () => undefined;
   const paintHp = () => {
     comfort.paintHp();
     tellSoon();
@@ -389,6 +402,7 @@ export function mountPlayer(
     window.removeEventListener('online', onVisible);
     window.removeEventListener('offline', onOffline);
     comfort.close();
+    stopCards();
     letSleep();
     closeThrow();
   };

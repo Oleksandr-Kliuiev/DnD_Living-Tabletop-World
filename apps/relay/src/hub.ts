@@ -10,6 +10,8 @@ export interface Listener {
 export interface Limits {
   /** Listeners in one room: the DM's book, perhaps open in a second tab. */
   readonly listenersPerRoom: number;
+  /** Cards listening on a room's cards' side (ADR 0084): a big party's phones, opened twice. */
+  readonly cardsPerRoom?: number;
   readonly listeners: number;
   readonly rooms: number;
   /** Posts in a minute from one address and into one room. */
@@ -19,6 +21,7 @@ export interface Limits {
 
 export const LIMITS: Limits = {
   listenersPerRoom: 4,
+  cardsPerRoom: 16,
   listeners: 1000,
   rooms: 1000,
   // A whole table posts from one home address: rolls and the heroes' statuses (ADR 0078).
@@ -54,7 +57,10 @@ export class Hub {
   join(room: string, listener: Listener): Join {
     const set = this.#rooms.get(room);
     if (this.#listeners >= this.#limits.listeners) return { ok: false };
-    if (set && set.size >= this.#limits.listenersPerRoom) return { ok: false };
+    const most = room.endsWith('~cards')
+      ? (this.#limits.cardsPerRoom ?? this.#limits.listenersPerRoom)
+      : this.#limits.listenersPerRoom;
+    if (set && set.size >= most) return { ok: false };
     if (!set && this.#rooms.size >= this.#limits.rooms) return { ok: false };
     const members = set ?? new Set<Listener>();
     this.#rooms.set(room, members);
@@ -173,8 +179,11 @@ export function readStatus(text: string): string | null {
   });
 }
 
-/** What the relay passes on: a roll, a hero's status (ADR 0078), a call for a pause (ADR 0080). */
-export type RelayEvent = 'roll' | 'status' | 'pause';
+/**
+ * What the relay passes on: a roll, a hero's status (ADR 0078), a call for a pause (ADR 0080), the
+ * heroes' conditions from the DM's fight to the cards (ADR 0084).
+ */
+export type RelayEvent = 'roll' | 'status' | 'pause' | 'conditions';
 
 /**
  * A call for a pause from a card (offline Stage 1360, ADR 0080): only the book it is for, never who
@@ -193,4 +202,58 @@ export function readPause(text: string): string | null {
   if (v['v'] !== 1 || typeof campaign !== 'string' || campaign.length === 0 || campaign.length > 80)
     return null;
   return JSON.stringify({ v: 1, campaign });
+}
+
+/** The cards' side of a room (ADR 0084): phones listen there, so a book's listeners count alone. */
+export const cardsOf = (room: string): string => `${room}~cards`;
+
+const MAX_HEROES = 12;
+const MAX_CONDITIONS = 20;
+
+/**
+ * The heroes' conditions from the DM's fight (offline Stage 1400, ADR 0084): for each hero of the
+ * book, the conditions with their rounds left (or none: until the DM takes them off) and whether it
+ * concentrates. Only short names and small whole numbers pass; the object is written anew.
+ */
+export function readConditions(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const short = (x: unknown, max: number): x is string =>
+    typeof x === 'string' && x.length > 0 && x.length <= max;
+  const heroes = v['heroes'];
+  if (v['v'] !== 1 || !short(v['campaign'], 80) || !Array.isArray(heroes)) return null;
+  if (heroes.length > MAX_HEROES) return null;
+  const clean: {
+    hero: string;
+    conditions: { id: string; rounds: number | null }[];
+    concentrating: boolean;
+  }[] = [];
+  for (const item of heroes as unknown[]) {
+    if (typeof item !== 'object' || item === null) return null;
+    const h = item as Record<string, unknown>;
+    const list = h['conditions'];
+    if (!short(h['hero'], 80) || !Array.isArray(list) || list.length > MAX_CONDITIONS) return null;
+    const conditions: { id: string; rounds: number | null }[] = [];
+    for (const c of list as unknown[]) {
+      if (typeof c !== 'object' || c === null) return null;
+      const one = c as Record<string, unknown>;
+      const id = one['id'];
+      const rounds = one['rounds'];
+      if (typeof id !== 'string' || !/^[a-z]{3,20}$/.test(id)) return null;
+      if (
+        rounds !== null &&
+        !(typeof rounds === 'number' && Number.isInteger(rounds) && rounds >= 0 && rounds <= 1000)
+      )
+        return null;
+      conditions.push({ id, rounds });
+    }
+    clean.push({ hero: h['hero'], conditions, concentrating: h['concentrating'] === true });
+  }
+  return JSON.stringify({ v: 1, campaign: v['campaign'], heroes: clean });
 }

@@ -18,10 +18,24 @@ export const MAX_EXHAUSTION = 6;
 export type RollKind = 'attack' | 'check' | 'other';
 export type Mode = 'advantage' | 'disadvantage' | null;
 
-const marked = (kept: Kept): readonly ConditionId[] => kept.conditions ?? [];
+/** The player's marks and what the DM's fight put on the hero (offline Stage 1400), each once. */
+export const marked = (kept: Kept): readonly ConditionId[] => [
+  ...new Set([
+    ...(kept.conditions ?? []),
+    ...(kept.fromDm?.conditions ?? []).map((c) => c.id).filter((id) => id !== 'exhaustion'),
+  ]),
+];
 
+/** The DM's own: the conditions the fight put on the hero, which the card cannot take off. */
+export const fromDm = (kept: Kept): ReadonlySet<ConditionId> =>
+  new Set((kept.fromDm?.conditions ?? []).map((c) => c.id));
+
+/** Exhaustion's level: the player's, at least one when the DM's fight marked it. */
 export const exhaustionOf = (kept: Kept): number =>
-  Math.max(0, Math.min(MAX_EXHAUSTION, Math.round(kept.exhaustion ?? 0)));
+  Math.max(
+    fromDm(kept).has('exhaustion') ? 1 : 0,
+    Math.min(MAX_EXHAUSTION, Math.max(0, Math.round(kept.exhaustion ?? 0))),
+  );
 
 /** What every d20 roll of the card loses to Exhaustion. */
 export const d20Penalty = (kept: Kept): number => -2 * exhaustionOf(kept);
@@ -74,7 +88,7 @@ export function effectLine(kept: Kept): string {
 }
 
 export function toggleCondition(kept: Kept, id: ConditionId): Kept {
-  const list = marked(kept);
+  const list = kept.conditions ?? [];
   return {
     ...kept,
     conditions: list.includes(id) ? list.filter((c) => c !== id) : [...list, id],

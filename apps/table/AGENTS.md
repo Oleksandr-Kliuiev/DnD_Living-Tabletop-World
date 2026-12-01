@@ -73,3 +73,8 @@ Offline Stage 1390 (ADR 0083): the night page, the large type and the table's so
 (`dm/room.ts`); the synthesized soundscapes of ADR 0059 in `ambience/` (`kinds.ts`, `schedule.ts`,
 `soundscapes.ts`, `player.ts`, tested through `fake-audio.ts`); styles `room.css`; journeys
 `tests/table/room.spec.ts`.
+
+Offline Stage 1400 (ADR 0084): the DM's conditions on heroes go from the fight to the players'
+phones — the book's side `dm/tell-cards.ts` (called from `fight-store.ts` `save`), the card's
+`remote/conditions.ts` and `listenCards` in `remote/relay.ts`, kept as `fromDm` beside the player's
+marks (`player/ailments.ts`); journey `tests/table/dm-conditions.spec.ts`.
