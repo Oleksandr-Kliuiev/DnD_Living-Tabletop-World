@@ -12,6 +12,10 @@ import {
   type SheetKind,
 } from './card-parts.ts';
 import { featuresAt } from './features.ts';
+import { conditionRow, itemsPanel, pursePanel } from './card-belongings.ts';
+import { pressBelongings } from './card-belongings-press.ts';
+import { speedOf } from './ailments.ts';
+import type { Item } from '../data.ts';
 import {
   endShortRest,
   gainTemp,
@@ -30,7 +34,9 @@ import {
 /**
  * The presses of offline Stage 1350 on the hero's card: hit points by a number, the class
  * features' uses and rolls, the rests, Heroic Inspiration. The card owns the kept state and the
- * throw; this module changes the state through `save` and repaints the parts it touches.
+ * throw; this module changes the state through `save` and repaints the parts it touches. Offline
+ * Stage 1360 added the purse, the found things, the conditions and the call for a pause
+ * (`card-belongings*.ts`) on the same sheet.
  */
 export interface ComfortHost {
   readonly root: HTMLElement;
@@ -40,6 +46,10 @@ export interface ComfortHost {
   readonly save: (next: Kept) => void;
   /** Throws a roll on the card (and to the TV when the card sends there); returns its result. */
   readonly throwRoll: (label: string, formula: string) => RollResult;
+  /** The book's equipment for the hero, beside what the player wrote down. */
+  readonly items: readonly Item[];
+  /** Asks the table for a pause; resolves to what to tell the player. */
+  readonly askPause: () => Promise<string>;
 }
 
 export function bindComfort(host: ComfortHost): {
@@ -51,6 +61,8 @@ export function bindComfort(host: ComfortHost): {
   const slot = must<HTMLElement>(root, '.sheet-slot');
   let open: SheetKind | null = null;
   let value = '';
+  let arg = '';
+  let note: string | null = null;
   let opener: HTMLElement | null = null;
 
   const paintHp = () => {
@@ -82,6 +94,11 @@ export function bindComfort(host: ComfortHost): {
     const kept = host.kept();
     swap('.panel.features', featuresPanel(sheet, kept).text);
     swap('.panel.rests', restPanel(sheet, kept).text);
+    swap('.cond-row', conditionRow(kept).text);
+    swap('.panel.purse', pursePanel(kept).text);
+    swap('.panel.items-panel', itemsPanel(host.items, kept).text);
+    const speed = root.querySelector('.speed-now');
+    if (speed) speed.textContent = String(speedOf(kept, sheet.speedFt));
     for (const s of root.querySelectorAll<HTMLElement>('.slots .slot')) {
       const level = Number(s.dataset['level'] ?? 0);
       s.classList.toggle('is-spent', Number(s.dataset['i']) < (kept.slots[level] ?? 0));
@@ -93,16 +110,29 @@ export function bindComfort(host: ComfortHost): {
   const paintSheet = () => {
     for (const el of behind()) el.inert = open !== null;
     root.classList.toggle('has-sheet', open !== null);
-    slot.innerHTML = open ? sheetMarkup(open, sheet, host.kept(), max, value).text : '';
+    slot.innerHTML = open
+      ? sheetMarkup(open, sheet, host.kept(), max, { value, arg, note }).text
+      : '';
   };
   const openSheet = (kind: SheetKind, from: HTMLElement) => {
     open = kind;
     value = '';
+    arg = from.dataset['arg'] ?? '';
+    note = null;
     opener = from;
     paintSheet();
-    slot
-      .querySelector<HTMLElement>('.keypad button, .sheet-actions .is-primary, .sheet-x')
-      ?.focus();
+    // The first control the sheet is for, in this order (not the order on the page: the close
+    // button comes first there).
+    const first = [
+      '.found-name',
+      '.keypad button',
+      '.cond-chip',
+      '.sheet-actions .is-primary',
+      '.sheet-x',
+    ]
+      .map((selector) => slot.querySelector<HTMLElement>(selector))
+      .find((el) => el !== null);
+    first?.focus();
   };
   const close = () => {
     if (!open) return;
@@ -122,7 +152,8 @@ export function bindComfort(host: ComfortHost): {
       close();
       return;
     }
-    if (open !== 'hp' || event.metaKey || event.ctrlKey || event.altKey) return;
+    if ((open !== 'hp' && open !== 'coin') || event.metaKey || event.ctrlKey || event.altKey)
+      return;
     // The keys are the keypad's: a Backspace must not take the browser back a page (WebKit does).
     if (/^[0-9]$/.test(event.key)) typeKey(event.key);
     else if (event.key === 'Backspace') typeKey('back');
@@ -131,7 +162,10 @@ export function bindComfort(host: ComfortHost): {
   };
   /** A key of the hit points' keypad: up to three digits, «⌫» and «C». */
   const typeKey = (key: string) => {
-    value = key === 'back' ? value.slice(0, -1) : key === 'clear' ? '' : (value + key).slice(0, 3);
+    const digits = open === 'coin' ? 6 : 3;
+    value =
+      key === 'back' ? value.slice(0, -1) : key === 'clear' ? '' : (value + key).slice(0, digits);
+    note = null;
     value = value.replace(/^0+/, '');
     const focused = (document.activeElement as HTMLElement | null)?.dataset['key'];
     paintSheet();
@@ -223,7 +257,20 @@ export function bindComfort(host: ComfortHost): {
         return true;
       }
       default:
-        return false;
+        return pressBelongings(what, target, {
+          kept,
+          change,
+          value,
+          arg,
+          slot,
+          say: (text) => {
+            note = text;
+            paintSheet();
+          },
+          repaint: paintSheet,
+          close,
+          askPause: host.askPause,
+        });
     }
   };
   return {

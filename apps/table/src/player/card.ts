@@ -18,12 +18,15 @@ import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '..
 import { closeThrow, openThrow } from './throw.ts';
 import { atLevel, MAX_LEVEL } from '../levels.ts';
 import type { RemoteRoll } from '../remote/message.ts';
-import { sendRoll, sendStatus } from '../remote/relay.ts';
+import { sendPause, sendRoll, sendStatus } from '../remote/relay.ts';
 import { deathSave } from '../fight/rules.ts';
 import { deathMarkup, NO_SAVES } from './death.ts';
 import { joinedRoom, sendsToTv, setSendsToTv } from '../remote/room.ts';
 import { featuresPanel, hpNote, inspirationChip, restPanel } from './card-parts.ts';
 import { bindComfort } from './card-comfort.ts';
+import { conditionRow, itemsPanel, pursePanel } from './card-belongings.ts';
+import { d20Penalty, rollMode, speedOf } from './ailments.ts';
+import { keepAwake } from '../awake.ts';
 import { takeDamage, type Kept } from './hero-state.ts';
 
 /**
@@ -36,6 +39,12 @@ import { takeDamage, type Kept } from './hero-state.ts';
  */
 
 const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
+
+/** «Пауза» (offline Stage 1360): a call to the book without a name, only when the phone joined a room. */
+function pauseButton(campaign: Campaign): Html {
+  if (!joinedRoom(campaign.id)) return raw('');
+  return h`<button type="button" class="tool icon-only ask-pause" data-p="sheet" data-sheet="pause" aria-label="Попросить паузу" title="Попросить паузу">${icon('pause')}</button>`;
+}
 
 /** «На ТВ» on the card (ADR 0077): only when the phone joined a table's room. */
 function tvToggle(campaign: Campaign): Html {
@@ -55,7 +64,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
     <header class="player-top">
       <a class="dm-home" href="#player-${campaign.id}" aria-label="Другой герой">${icon('left')}</a>
       <span class="player-campaign">${campaign.title}</span>
-      <span class="player-tools">${tvToggle(campaign)}<button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button></span>
+      <span class="player-tools">${tvToggle(campaign)}${pauseButton(campaign)}<button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button></span>
     </header>
     <p class="tv-heard" role="status" aria-live="polite"></p>
     <div class="sheet"><div class="sheet-side">
@@ -77,16 +86,17 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
         <button type="button" class="hp-open" data-p="sheet" data-sheet="hp" aria-label="Хиты: ввести урон, лечение или временные"><b class="hp-now">${kept.hp}</b><span class="hp-note">${hpNote(kept, s.hitPoints.max)}</span><span>Хиты</span></button>
         <button type="button" data-p="hp" data-delta="1" aria-label="Плюс хит">${icon('plus')}</button>
       </div>
-      <div class="vital"><b>${s.speedFt}</b><span>футов</span></div>
+      <div class="vital"><b class="speed-now">${speedOf(kept, s.speedFt)}</b><span>футов</span></div>
       <button type="button" class="vital is-roll" data-p="roll" data-formula="1к20${signed(initiative(s)).replace('−', '-')}" data-label="Инициатива" data-d20="1"><b>${signed(initiative(s))}</b><span>Инициатива</span></button>
     </section>
+    ${conditionRow(kept)}
     <div class="death-slot">${kept.hp === 0 ? deathMarkup(kept.saves ?? NO_SAVES) : ''}</div>
     <section class="abilities">${ABILITIES.map((a) => {
       const m = abilityMod(s, a);
       const save = saveBonus(s, a);
       const art = skillArt(campaign.ui, a);
       return h`<div class="ability">
-        <button type="button" class="ability-check" data-p="roll" data-formula="1к20${signed(m).replace('−', '-')}" data-label="Проверка: ${ABILITY[a].name}" data-d20="1">
+        <button type="button" class="ability-check" data-p="roll" data-formula="1к20${signed(m).replace('−', '-')}" data-label="Проверка: ${ABILITY[a].name}" data-d20="1" data-check="1">
           ${art ? h`<img class="ability-icon" src="${art}" alt="" />` : ''}<span class="ability-name">${ABILITY[a].name}</span><b>${signed(m)}</b><small>${s.abilities[a]}</small></button>
         <button type="button" class="ability-save ${s.savingThrows.includes(a) ? 'is-proficient' : ''}" data-p="roll" data-formula="1к20${signed(save).replace('−', '-')}" data-label="Спасбросок: ${ABILITY[a].name}" data-d20="1">спас ${signed(save)}</button>
       </div>`;
@@ -124,6 +134,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
         : ''
     }
     ${restPanel(s, kept)}
+    ${pursePanel(kept)}
     <section class="panel"><h2>Навыки</h2><ul class="skills">${skills.map(([id, skill]) => {
       const bonus = skillBonus(s, id);
       const mark = s.skills.expertise.includes(id)
@@ -133,17 +144,10 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
           : '';
       const art = skillArt(campaign.ui, id);
       const status = mark === 'is-expert' ? 'экспертиза' : mark ? 'владение' : '';
-      return h`<li><button type="button" class="${mark}" data-p="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${skill.name}" data-d20="1" aria-label="${skill.name} ${signed(bonus)}${status ? `, ${status}` : ''}">
+      return h`<li><button type="button" class="${mark}" data-p="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${skill.name}" data-d20="1" data-check="1" aria-label="${skill.name} ${signed(bonus)}${status ? `, ${status}` : ''}">
         ${art ? h`<img src="${art}" alt="" />` : h`<i></i>`}<span class="skill-name">${skill.name}<small>${ABILITY[skill.ability].short}${status ? h`<span class="skill-status"> · ${status}</span>` : ''}</small></span><b>${signed(bonus)}</b></button></li>`;
     })}</ul></section>
-    ${
-      hero.items.length
-        ? h`<section class="panel"><h2>Снаряжение</h2><div class="items">${hero.items.map(
-            (item) =>
-              h`<article class="item">${item.img ? h`<img src="${item.img.thumb ?? item.img.src}" alt="" />` : ''}<div><h3>${item.name}</h3>${item.description !== item.name ? h`<p>${item.description}</p>` : ''}</div></article>`,
-          )}</div></section>`
-        : ''
-    }
+    ${itemsPanel(hero.items, kept)}
     <section class="panel story"><h2>Кто ты</h2>${paragraphs(hero.description)}</section>
   </div></div>
   </div>
@@ -275,7 +279,18 @@ export function mountPlayer(
     kept: () => kept,
     save,
     throwRoll: (label, formula) => throwRoll(parse(formula, label)),
+    items: hero.items,
+    askPause: async () => {
+      const room = joinedRoom(campaign.id);
+      const count = room ? await sendPause(room, campaign.id) : null;
+      return count === null
+        ? 'Нет связи со столом: скажите мастеру сами или покажите знак.'
+        : count === 0
+          ? 'Книга мастера сейчас закрыта: скажите мастеру сами.'
+          : 'Мастер увидел просьбу.';
+    },
   });
+  const letSleep = keepAwake();
   const paintHp = () => {
     comfort.paintHp();
     tellSoon();
@@ -299,7 +314,22 @@ export function mountPlayer(
         target.dataset['formula'] ?? '1к20',
         target.dataset['label'] ?? 'Бросок',
       );
-      throwRoll(target.dataset['d20'] ? { ...parsed, mode } : parsed);
+      // A d20 roll takes the conditions the player marked (offline Stage 1360): Exhaustion's
+      // penalty, and the advantage or disadvantage they give attacks and checks.
+      if (target.dataset['d20']) {
+        const kind = /: атака$/.test(parsed.label)
+          ? 'attack'
+          : target.dataset['check']
+            ? 'check'
+            : 'other';
+        throwRoll({
+          ...parsed,
+          modifier: parsed.modifier + d20Penalty(kept),
+          mode: rollMode(kept, kind, mode).mode,
+        });
+      } else {
+        throwRoll(parsed);
+      }
       mode = null;
       paintMode();
     } else if (what === 'mode') {
@@ -359,6 +389,7 @@ export function mountPlayer(
     window.removeEventListener('online', onVisible);
     window.removeEventListener('offline', onOffline);
     comfort.close();
+    letSleep();
     closeThrow();
   };
 }

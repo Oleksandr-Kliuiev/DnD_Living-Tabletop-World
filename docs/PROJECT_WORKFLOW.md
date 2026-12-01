@@ -2,6 +2,15 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — belongings, conditions and the pause, 2026-12-01
+
+- Owner: «продолжаем», then «И то и другое» (`reviews/OWNER_TABLE_COMFORT_NEXT_2026-12-01.json`):
+  PR 142 merged (main 63ec95fc) and deployed; then Stage 1360. ADR 0080, work order
+  `work-orders/OFFLINE_1360.md`.
+- Status: Stage 1360 on `claude/offline-1360-table-comfort`, report
+  `reports/OFFLINE_1360_COMPLETION.md`. Merging and deploying (the client and the relay's new
+  route) stay the owner's.
+
 ## Request — the hero's card at the table, 2026-12-01
 
 - Owner: «Что мы еще не учли для комфортной игры?», then «Делать сейчас» to the session's first

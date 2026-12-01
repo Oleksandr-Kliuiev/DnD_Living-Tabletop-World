@@ -24,6 +24,7 @@ import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from '.
 import { BOOKMARKS, chapterOfLeaf, leavesOf, type Leaf, type SpreadView } from './leaves.ts';
 import { bindMonitor, monitorMarkup } from './monitor.ts';
 import { bindPhones } from './phones.ts';
+import { keepAwake } from '../awake.ts';
 import { cluesSpread, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
 import { Tray, trayMarkup } from './tray.ts';
@@ -138,6 +139,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   // The players' phones on the TV's miniature (offline Stage 1350).
   const phones = bindPhones(dm, campaign, toast);
   cleanups.push(
+    // The book stays awake while it is open in front (offline Stage 1360).
+    keepAwake(),
     onRoll((roll) => {
       preview(9000)?.roll(
         roll.result,
@@ -148,22 +151,21 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     // Players' rolls from their phones (ADR 0077), thrown on the TV like the DM's public rolls; in
     // a fight a hero's attack and damage wait on the sheet, and the heroes' hit points come in
     // (ADR 0078).
-    listenRoom(
-      tableRoom(campaign.id),
-      campaign.id,
-      (heard) => {
+    listenRoom(tableRoom(campaign.id), campaign.id, {
+      roll: (heard) => {
         rollOnTable(heard);
         if (fightHeard(campaign, heard)) redrawFight();
       },
-      {
+      status: {
         heroes: campaign.heroes.map((hero) => hero.key),
         take: (status) => {
           phones.heard(status.hero);
           if (fightStatus(campaign, status)) redrawFight();
         },
       },
-      phones.link,
-    ),
+      link: phones.link,
+      pause: phones.pause,
+    }),
     phones.stop,
   );
 

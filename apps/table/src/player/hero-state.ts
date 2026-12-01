@@ -4,7 +4,9 @@ import { NO_SAVES } from './death.ts';
 import { HIT_DIE } from '../levels.ts';
 import { level } from '../sheet.ts';
 import { mod } from '../words.ts';
+import type { ConditionId } from '../fight/conditions.ts';
 import { featuresAt, type Recharge } from './features.ts';
+import type { Coin, Found } from './purse.ts';
 
 /**
  * What a hero's card keeps on the player's phone (offline Stages 1250, 1340 and 1350), and the SRD
@@ -26,6 +28,14 @@ export interface Kept {
   readonly uses?: Readonly<Record<string, number>>;
   /** Heroic Inspiration: the hero has it or not. */
   readonly inspired?: boolean;
+  /** Coins by kind (offline Stage 1360, `purse.ts`). */
+  readonly coins?: Readonly<Partial<Record<Coin, number>>>;
+  /** What the hero found and the player wrote down. */
+  readonly found?: readonly Found[];
+  /** The conditions the player marked (exhaustion has its own level). */
+  readonly conditions?: readonly ConditionId[];
+  readonly exhaustion?: number;
+  readonly concentrating?: boolean;
 }
 
 const whole = (n: number): number => Math.max(0, Math.round(Number.isFinite(n) ? n : 0));
@@ -118,9 +128,11 @@ export const endShortRest = (sheet: Sheet, kept: Kept): Kept =>
 
 /**
  * A Long Rest (SRD 5.2.1): all hit points and Hit Point Dice back, every spell slot and feature use,
- * death saves cleared, temporary hit points gone. Heroic Inspiration stays as it was.
+ * death saves cleared, temporary hit points gone, one level of Exhaustion fewer. Heroic
+ * Inspiration, coins, found things and the other conditions stay as they were.
  */
 export const longRest = (kept: Kept, max: number): Kept => ({
+  ...kept,
   hp: max,
   slots: [],
   max,
@@ -128,7 +140,9 @@ export const longRest = (kept: Kept, max: number): Kept => ({
   temp: 0,
   hitDice: 0,
   uses: {},
-  ...(kept.inspired ? { inspired: true } : {}),
+  // One level of Exhaustion fewer; the Unconscious of the dying ends with the hit points back.
+  exhaustion: Math.max(0, (kept.exhaustion ?? 0) - 1),
+  conditions: (kept.conditions ?? []).filter((id) => id !== 'unconscious'),
 });
 
 /** How many uses of a feature are left now. */

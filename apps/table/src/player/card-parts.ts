@@ -3,6 +3,8 @@ import { h, icon, raw, type Html } from '../html.ts';
 import { mod, signed } from '../words.ts';
 import { featuresAt, RECHARGE, type Feature } from './features.ts';
 import { hitDice, hitDieRefusal, usesLeft, type Kept } from './hero-state.ts';
+import { coinSheet, conditionsSheet, foundSheet, pauseSheet } from './card-belongings.ts';
+import { COINS, isCoin } from './purse.ts';
 
 /**
  * The parts of the hero's card added in offline Stage 1350: the class features with their uses,
@@ -62,7 +64,7 @@ export function inspirationChip(kept: Kept): Html {
   return h`<button type="button" class="inspiration" data-p="inspired" aria-pressed="${String(kept.inspired === true)}" title="Героическое вдохновение: перебросить один к20">${icon('flag')}<span>Вдохновение</span></button>`;
 }
 
-export type SheetKind = 'hp' | 'short' | 'long';
+export type SheetKind = 'hp' | 'short' | 'long' | 'coin' | 'found' | 'conditions' | 'pause';
 
 const shell = (title: string, body: Html): Html =>
   h`<div class="player-sheet-back" data-p="sheet-close"></div>
@@ -133,13 +135,41 @@ function longSheet(sheet: Sheet, kept: Kept, max: number): Html {
   );
 }
 
+/** What an open sheet shows besides its kind: the keypad's number, the coin or the found thing, a
+ * refusal or an answer to say. */
+export interface SheetState {
+  readonly value: string;
+  readonly arg: string;
+  readonly note: string | null;
+}
+
 export function sheetMarkup(
   kind: SheetKind,
   sheet: Sheet,
   kept: Kept,
   max: number,
-  value = '',
+  at: SheetState = { value: '', arg: '', note: null },
 ): Html {
-  if (kind === 'hp') return hpSheet(kept, max, value);
-  return kind === 'short' ? shortSheet(sheet, kept, max) : longSheet(sheet, kept, max);
+  switch (kind) {
+    case 'hp':
+      return hpSheet(kept, max, at.value);
+    case 'short':
+      return shortSheet(sheet, kept, max);
+    case 'long':
+      return longSheet(sheet, kept, max);
+    case 'coin': {
+      const coin = isCoin(at.arg) ? at.arg : 'gp';
+      const name = COINS.find((c) => c.id === coin)?.name ?? 'Монеты';
+      return shell(`${name} монеты`, coinSheet(kept, coin, at.value, at.note));
+    }
+    case 'found':
+      return shell(
+        (kept.found ?? []).some((f) => f.id === at.arg) ? 'Находка' : 'Записать находку',
+        foundSheet(kept, at.arg),
+      );
+    case 'conditions':
+      return shell('Состояния', conditionsSheet(kept));
+    case 'pause':
+      return shell('Попросить паузу', pauseSheet(at.note ?? ''));
+  }
 }

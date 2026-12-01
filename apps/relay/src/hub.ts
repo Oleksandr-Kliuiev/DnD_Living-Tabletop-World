@@ -74,10 +74,11 @@ export class Hub {
   }
 
   /**
-   * Passes `data` to the room's listeners as `event` (a roll, or a hero's status: ADR 0078);
+   * Passes `data` to the room's listeners as `event` (a roll, a hero's status: ADR 0078, or a call
+   * for a pause: ADR 0080);
    * counts against the address and the room first.
    */
-  post(room: string, address: string, data: string, event: 'roll' | 'status' = 'roll'): Post {
+  post(room: string, address: string, data: string, event: RelayEvent = 'roll'): Post {
     if (
       !this.#count(`a:${address}`, this.#limits.postsPerAddress) ||
       !this.#count(`r:${room}`, this.#limits.postsPerRoom)
@@ -170,4 +171,26 @@ export function readStatus(text: string): string | null {
     max: v['max'],
     saves: { ok: s['ok'], fail: s['fail'] },
   });
+}
+
+/** What the relay passes on: a roll, a hero's status (ADR 0078), a call for a pause (ADR 0080). */
+export type RelayEvent = 'roll' | 'status' | 'pause';
+
+/**
+ * A call for a pause from a card (offline Stage 1360, ADR 0080): only the book it is for, never who
+ * asked. The object is written anew so nothing else rides along.
+ */
+export function readPause(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const campaign = v['campaign'];
+  if (v['v'] !== 1 || typeof campaign !== 'string' || campaign.length === 0 || campaign.length > 80)
+    return null;
+  return JSON.stringify({ v: 1, campaign });
 }

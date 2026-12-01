@@ -1,5 +1,5 @@
 import type { Campaign } from '../data.ts';
-import { must } from '../html.ts';
+import { h, must } from '../html.ts';
 import { relayAvailable } from '../remote/relay.ts';
 
 /**
@@ -15,7 +15,41 @@ const LOST_AFTER_MS = 5_000;
 export interface Phones {
   readonly link: (up: boolean) => void;
   readonly heard: (hero: string) => void;
+  /** Someone at the table asks for a pause (offline Stage 1360): a notice until the DM answers it. */
+  readonly pause: () => void;
   readonly stop: () => void;
+}
+
+/**
+ * The call for a pause in the book: a quiet notice at the top of the book that stays until the DM
+ * presses «Понятно», never on the TV and without a name (ADR 0080).
+ */
+function pauseNotice(root: HTMLElement): { readonly show: () => void; readonly stop: () => void } {
+  let notice: HTMLElement | null = null;
+  const show = () => {
+    const at = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.className = 'pause-call';
+      notice.setAttribute('role', 'alert');
+      root.append(notice);
+    }
+    notice.innerHTML =
+      h`<div><b>Кто-то за столом просит паузу</b><span>${at}. Имя не передаётся: спросите стол, нужен ли перерыв или смена сцены.</span></div>
+      <button type="button" class="paper-btn is-primary">Понятно</button>`.text;
+    const ok = must<HTMLButtonElement>(notice, 'button');
+    ok.addEventListener('click', () => {
+      notice?.remove();
+      notice = null;
+    });
+    ok.focus({ preventScroll: true });
+  };
+  return {
+    show,
+    stop: () => {
+      notice?.remove();
+    },
+  };
 }
 
 export function bindPhones(
@@ -23,8 +57,9 @@ export function bindPhones(
   campaign: Campaign,
   toast: (text: string) => void,
 ): Phones {
+  const calls = pauseNotice(root);
   if (!relayAvailable())
-    return { link: () => undefined, heard: () => undefined, stop: () => undefined };
+    return { link: () => undefined, heard: () => undefined, pause: calls.show, stop: calls.stop };
   const badge = must<HTMLElement>(root, '.monitor-phones');
   const count = must<HTMLElement>(badge, 'b');
   const help = must<HTMLElement>(root, '.monitor-phones-help');
@@ -79,9 +114,11 @@ export function bindPhones(
       seen.set(hero, Date.now());
       paint();
     },
+    pause: calls.show,
     stop: () => {
       window.clearInterval(timer);
       window.clearTimeout(lost);
+      calls.stop();
     },
   };
 }

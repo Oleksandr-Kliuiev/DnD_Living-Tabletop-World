@@ -142,4 +142,18 @@ describe('the relay over HTTP', () => {
     expect((await call('POST', path, roll, { origin: ORIGIN })).status).toBe(400);
     book.res.destroy();
   });
+
+  it('passes a call for a pause with the book only, never who asked (ADR 0080)', async () => {
+    const book = await listen();
+    const heard = book.next('pause');
+    const path = `/relay/v1/rooms/${room}/pause`;
+    const call1 = JSON.stringify({ v: 1, campaign: 'c', hero: 'finn' });
+    expect((await call('POST', path, call1, { origin: ORIGIN })).text).toBe('{"heard":1}');
+    expect(JSON.parse(await heard)).toEqual({ v: 1, campaign: 'c' });
+    expect((await call('POST', path, '{"v":2,"campaign":"c"}', { origin: ORIGIN })).status).toBe(
+      400,
+    );
+    expect((await call('POST', path, call1)).status).toBe(403);
+    book.res.destroy();
+  });
 });
