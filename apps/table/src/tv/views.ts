@@ -1,6 +1,8 @@
 import { gridOf } from '../dm/fight-state.ts';
 import { anyone, placeName, type Campaign, type Hero } from '../data.ts';
 import { h, paragraphs, raw, type Html } from '../html.ts';
+import { CONDITIONS } from '../fight/conditions.ts';
+import type { Cell } from '../fight/rules.ts';
 import type { FightState, TvView } from '../link.ts';
 import { CLASSES, evening } from '../words.ts';
 
@@ -15,33 +17,66 @@ function caption(title: string, sub: string): Html {
   return h`<div class="tv-caption"><span class="tv-caption-sub">${sub}</span><span class="tv-caption-title">${title}</span></div>`;
 }
 
-export function fightBoard(campaign: Campaign, fight: FightState, interactive: boolean): Html {
+/** What the DM's board draws over the map (ADR 0078 §1, §6); the TV gets none of it. */
+export interface BoardMarks {
+  /** Squares the chosen figure can move to, and squares its attack reaches. */
+  readonly move?: readonly Cell[];
+  readonly reach?: readonly Cell[];
+  /** Figures that can be picked as the target now. */
+  readonly targets?: readonly string[];
+  readonly picked?: string | null;
+}
+
+const cellStyle = (c: Cell, w: number, hgt: number) =>
+  `left:${((c.x / w) * 100).toFixed(3)}%;top:${((c.y / hgt) * 100).toFixed(3)}%;width:${(100 / w).toFixed(3)}%;height:${(100 / hgt).toFixed(3)}%`;
+
+export function fightBoard(
+  campaign: Campaign,
+  fight: FightState,
+  interactive: boolean,
+  marks: BoardMarks = {},
+): Html {
   const encounter = campaign.encounters.find((e) => e.key === fight.encounter);
   if (!encounter) return raw('');
   const [w, hgt] = gridOf(encounter);
+  const targets = new Set(marks.targets ?? []);
   const tokens = fight.fighters.map((f, index) => {
     const left = ((f.x + 0.5) / w) * 100;
     const top = ((f.y + 0.5) / hgt) * 100;
     const down = f.hp !== null && f.hp <= 0;
     const hurt = !down && f.hp !== null && f.maxHp !== null && f.hp <= f.maxHp / 2;
+    const conditions = f.conditions ?? [];
     const state = [
       `side-${f.side}`,
       index === fight.turn ? 'is-turn' : '',
       down ? 'is-down' : '',
       hurt ? 'is-hurt' : '',
+      targets.has(f.id) ? 'is-target' : '',
+      marks.picked === f.id ? 'is-picked' : '',
+      f.concentrating ? 'is-concentrating' : '',
     ].join(' ');
-    return h`<button type="button" class="token ${state}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;--cells:${w}" data-token="${f.id}" ${interactive ? '' : raw('tabindex="-1"')} aria-label="${f.name}">
-      ${f.img ? h`<img src="${f.img}" alt="" draggable="false" />` : h`<span>${f.name.slice(0, 1)}</span>`}
-    </button>`;
+    // The DM sees a foe's hit points as a bar; the TV only the hurt and fallen look.
+    const bar =
+      interactive && f.hp !== null && f.maxHp
+        ? h`<i class="token-bar" style="--hp:${Math.max(0, Math.min(1, f.hp / f.maxHp)).toFixed(3)}"></i>`
+        : '';
+    const tag = conditions[0]
+      ? h`<b class="token-tag">${CONDITIONS[conditions[0].id].name}${conditions.length > 1 ? ` +${String(conditions.length - 1)}` : ''}</b>`
+      : '';
+    return h`<button type="button" class="token ${state}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;--cells:${w}" data-token="${f.id}" ${interactive ? '' : raw('tabindex="-1"')} aria-label="${f.name}${conditions.length ? `: ${conditions.map((c) => CONDITIONS[c.id].name).join(', ')}` : ''}">
+      ${f.img ? h`<img src="${f.img}" alt="" draggable="false" />` : h`<span>${f.name.slice(0, 1)}</span>`}${bar}
+    </button>${tag ? h`<span class="token-label" style="left:${left.toFixed(2)}%;top:${(((f.y + 1) / hgt) * 100).toFixed(2)}%">${tag}</span>` : ''}`;
   });
-  // No battle map: the battlefield drawn as game markup — cells, difficult ground, cover.
-  const marks = encounter.map
-    ? raw('')
-    : h`${(encounter.battlefield.difficult ?? []).map((c) => h`<i class="board-mark is-difficult" style="left:${((c.x / w) * 100).toFixed(3)}%;top:${((c.y / hgt) * 100).toFixed(3)}%;width:${(100 / w).toFixed(3)}%;height:${(100 / hgt).toFixed(3)}%"></i>`)}${(encounter.battlefield.cover ?? []).map((c) => h`<i class="board-mark is-cover is-${c.level}" style="left:${((c.x / w) * 100).toFixed(3)}%;top:${((c.y / hgt) * 100).toFixed(3)}%;width:${(100 / w).toFixed(3)}%;height:${(100 / hgt).toFixed(3)}%"></i>`)}`;
-  return h`<div class="board ${encounter.map ? '' : 'is-plain'}" style="--gw:${w};--gh:${hgt};aspect-ratio:${w}/${hgt}">
-    ${encounter.map ? h`<img class="board-map" src="${encounter.map.src}" alt="" draggable="false" />` : marks}
+  // Difficult ground and cover: drawn on a plain battlefield; on a painted map only for the DM.
+  const ground =
+    !encounter.map || interactive
+      ? h`${(encounter.battlefield.difficult ?? []).map((c) => h`<i class="board-mark is-difficult" style="${cellStyle(c, w, hgt)}"></i>`)}${(encounter.battlefield.cover ?? []).map((c) => h`<i class="board-mark is-cover is-${c.level}" style="${cellStyle(c, w, hgt)}"></i>`)}`
+      : raw('');
+  const overlay = h`${(marks.move ?? []).map((c) => h`<i class="board-cell is-move" style="${cellStyle(c, w, hgt)}"></i>`)}${(marks.reach ?? []).map((c) => h`<i class="board-cell is-reach" style="${cellStyle(c, w, hgt)}"></i>`)}`;
+  return h`<div class="board ${encounter.map ? '' : 'is-plain'} ${encounter.map && interactive ? 'is-marked' : ''}" style="--gw:${w};--gh:${hgt};aspect-ratio:${w}/${hgt}">
+    ${encounter.map ? h`<img class="board-map" src="${encounter.map.src}" alt="" draggable="false" />` : ''}${ground}
     <div class="board-grid" style="background-size:${(100 / w).toFixed(4)}% ${(100 / hgt).toFixed(4)}%"></div>
-    ${tokens}
+    ${overlay}${tokens}
   </div>`;
 }
 
@@ -116,7 +151,8 @@ export function renderView(campaign: Campaign, view: TvView): Html {
       return h`<div class="tv-layer tv-fight"><div class="tv-velvet"></div>
         <div class="tv-fight-head"><span class="tv-eyebrow">Бой · раунд ${view.fight.round}</span><h2>${encounter?.title ?? ''}</h2></div>
         ${order(view.fight)}
-        <div class="tv-board-wrap">${fightBoard(campaign, view.fight, false)}</div></div>`;
+        <div class="tv-board-wrap">${fightBoard(campaign, view.fight, false)}</div>
+        ${view.fight.event ? h`<p class="tv-fight-event">${view.fight.event}</p>` : ''}</div>`;
     }
   }
 }

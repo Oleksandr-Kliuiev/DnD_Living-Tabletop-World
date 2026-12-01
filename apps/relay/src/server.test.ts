@@ -114,4 +114,32 @@ describe('the relay over HTTP', () => {
     expect((await call('GET', `/relay/v1/rooms/${room}/rolls`)).status).toBe(405);
     expect((await call('GET', '/relay/healthz')).status).toBe(200);
   });
+
+  it('passes a hero’s status as its own event and refuses a wrong one', async () => {
+    const book = await listen();
+    const heard = book.next('status');
+    const status = JSON.stringify({
+      v: 1,
+      campaign: 'c',
+      hero: 'finn',
+      hp: 0,
+      max: 20,
+      saves: { ok: 1, fail: 2 },
+      extra: 'dropped',
+    });
+    const path = `/relay/v1/rooms/${room}/status`;
+    expect((await call('POST', path, status, { origin: ORIGIN })).text).toBe('{"heard":1}');
+    expect(JSON.parse(await heard)).toEqual({
+      v: 1,
+      campaign: 'c',
+      hero: 'finn',
+      hp: 0,
+      max: 20,
+      saves: { ok: 1, fail: 2 },
+    });
+    const wrong = status.replace('"fail":2', '"fail":9');
+    expect((await call('POST', path, wrong, { origin: ORIGIN })).status).toBe(400);
+    expect((await call('POST', path, roll, { origin: ORIGIN })).status).toBe(400);
+    book.res.destroy();
+  });
 });

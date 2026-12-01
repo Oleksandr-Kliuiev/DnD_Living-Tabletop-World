@@ -32,13 +32,21 @@ export class DiceStage {
     warmThrow();
   }
 
-  /** Throws the dice of `result` and shows its total; a new roll replaces one still showing. */
-  show(result: RollResult, by?: { who: string; title: string }): Promise<void> {
+  /**
+   * Throws the dice of `result` and shows its total; a new roll replaces one still showing. `quick`
+   * (the fight's rolls, ADR 0078): the throw closes by itself that many ms after the dice are still,
+   * «Закрыть» and Esc still close it sooner.
+   */
+  show(result: RollResult, by?: { who: string; title: string }, quick?: number): Promise<void> {
     const { campaign, who, hold } = this.#options;
     return openThrow(
       this.#root,
       { campaign: campaign(), who: by?.who ?? who, title: by?.title ?? result.label, result },
-      hold === undefined ? { deep: true } : { closable: false, hold, deep: true },
+      hold !== undefined
+        ? { closable: false, hold, deep: true }
+        : quick !== undefined
+          ? { hold: quick, deep: true }
+          : { deep: true },
     );
   }
 

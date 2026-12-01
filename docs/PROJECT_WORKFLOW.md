@@ -2,6 +2,15 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — the fight at the table, 2026-12-01
+
+- Owner: «Проверь, текущая версия с книжным интерфейсом имеет проработанную боевку?», then
+  «Делать сейчас» and his answers in a question card («Книга подсказывает», «С телефонов игроков»,
+  all four additions) (`reviews/OWNER_TABLE_FIGHT_2026-12-01.json`). ADR 0078, work order
+  `work-orders/OFFLINE_1340.md`.
+- Status: Stage 1340 on `claude/offline-1340-fight`, report `reports/OFFLINE_1340_COMPLETION.md`.
+  Merging, deploying the client and the relay (it gains `POST …/status`) stay the owner's.
+
 ## Current request — the offline table, 2026-11-29
 
 - Owner, in one working session: «Цель проекта меняется. Убираем все элементы, которые относятся

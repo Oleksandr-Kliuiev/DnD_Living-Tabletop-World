@@ -1,0 +1,292 @@
+import type { Campaign, Encounter, Foe } from '../data.ts';
+import { CONDITION_IDS, CONDITIONS } from '../fight/conditions.ts';
+import { attackRangeFt, damageFormula, deathState, distanceFt, isRanged } from '../fight/rules.ts';
+import { h, icon, raw, type Html } from '../html.ts';
+import type { FightState, Fighter } from '../link.ts';
+import { ABILITIES, ABILITY, damageType, signed } from '../words.ts';
+import { isDown } from './fight-state.ts';
+import type { Attempt, Keypad, Mode } from './fight-ui.ts';
+
+/**
+ * The slips of the fight's sheet (ADR 0078 §1–§6): the chosen figure's card with its attacks, hit
+ * points and conditions, and the steps the DM goes through — a target, an attack's outcome, a
+ * number typed, a condition, a creature joining, the log, how to run the fight, the end.
+ */
+
+/** A figure's block in the book: its own fight's foe, or the same creature from another fight. */
+export function foeOf(campaign: Campaign, encounter: Encounter, f: Fighter): Foe | null {
+  const key = f.source ?? f.id;
+  if (encounter.foes[key]) return encounter.foes[key];
+  for (const e of campaign.encounters) if (e.foes[key]) return e.foes[key];
+  return null;
+}
+
+/** Every creature of the book that can join a fight, once each. */
+export function bookFoes(campaign: Campaign): Foe[] {
+  const seen = new Map<string, Foe>();
+  for (const e of campaign.encounters)
+    for (const foe of Object.values(e.foes)) if (!seen.has(foe.key)) seen.set(foe.key, foe);
+  return [...seen.values()];
+}
+
+const SIDE: Readonly<Record<Fighter['side'], string>> = {
+  party: 'герой',
+  hostile: 'противник',
+  neutral: 'нейтральный',
+};
+
+const back = h`<button type="button" class="slip-back" data-act="fight-idle">${icon('left')}<span>Назад</span></button>`;
+
+function face(f: Fighter, big = false): Html {
+  return f.img
+    ? h`<img class="slip-face ${big ? 'is-big' : ''}" src="${f.img}" alt="" />`
+    : h`<span class="slip-face is-letter ${big ? 'is-big' : ''}">${f.name.slice(0, 1)}</span>`;
+}
+
+function ago(at: number | undefined): string {
+  if (!at) return '';
+  const minutes = Math.floor((Date.now() - at) / 60_000);
+  return minutes < 1 ? 'только что' : `${String(minutes)} мин назад`;
+}
+
+function hpBlock(f: Fighter): Html {
+  if (f.kind === 'hero') {
+    if (f.hp === null)
+      return h`<div class="slip-hp is-phone"><span>Хиты</span><b>у игрока</b><small>Телефон игрока пришлёт их, когда будет сеть</small></div>`;
+    const saves = f.saves;
+    const dying = f.hp === 0 && saves;
+    return h`<div class="slip-hp is-phone"><span>Хиты</span><b>${f.hp}<small>/${f.maxHp ?? ''}</small></b><small>с телефона · ${ago(f.heard)}</small>
+      ${dying ? h`<span class="slip-death" data-state="${deathState(saves)}">Спасброски: ${saves.ok} успех · ${saves.fail} провал</span>` : ''}</div>`;
+  }
+  if (f.hp === null)
+    return h`<div class="slip-hp"><span>Хиты</span><b>—</b><small>не ведутся</small></div>`;
+  const share = f.maxHp ? Math.max(0, Math.min(1, f.hp / f.maxHp)) : 1;
+  return h`<div class="slip-hp"><span>Хиты</span><b>${f.hp}<small>/${f.maxHp ?? ''}</small></b>${f.temp ? h`<small>врем. ${f.temp}</small>` : ''}
+    <i class="slip-bar" style="--hp:${share.toFixed(3)}"></i></div>`;
+}
+
+function conditionChips(f: Fighter): Html {
+  const list = f.conditions ?? [];
+  return h`<div class="slip-conditions">${list.map(
+    (c) =>
+      h`<span class="cond-chip" title="${CONDITIONS[c.id].line}">${CONDITIONS[c.id].name}${c.rounds === null ? '' : h`<small>${c.rounds} р.</small>`}<button type="button" data-act="fight-uncondition" data-id="${f.id}" data-condition="${c.id}" aria-label="Снять: ${CONDITIONS[c.id].name}">${icon('close')}</button></span>`,
+  )}
+    <button type="button" class="cond-add" data-act="fight-conditions" data-id="${f.id}">${icon('plus')}<span>Состояние</span></button>
+    <button type="button" class="cond-add ${f.concentrating ? 'is-on' : ''}" data-act="fight-concentrate" data-id="${f.id}" aria-pressed="${String(f.concentrating ?? false)}">Концентрация</button>
+  </div>
+  ${list.length ? h`<ul class="cond-lines">${list.map((c) => h`<li><b>${CONDITIONS[c.id].name}.</b> ${CONDITIONS[c.id].line}</li>`)}</ul>` : ''}`;
+}
+
+export function figureSlip(
+  campaign: Campaign,
+  encounter: Encounter,
+  state: FightState,
+  f: Fighter,
+  notice: string | null,
+): Html {
+  const active = state.fighters[state.turn]?.id === f.id;
+  const foe = f.kind === 'hero' ? null : foeOf(campaign, encounter, f);
+  const hero = f.kind === 'hero' ? campaign.heroes.find((x) => x.key === (f.source ?? f.id)) : null;
+  const speed = foe?.statBlock.speedFt ?? hero?.sheet.speedFt ?? 30;
+  const attacks = foe?.statBlock.attacks ?? [];
+  const kept = f.hp !== null && f.kind !== 'hero';
+  return h`<header class="slip-head">${face(f, true)}<div>
+      <span class="eyebrow">${SIDE[f.side]}${active ? h` · <b class="flag">Ходит</b>` : ''}</span>
+      <h3>${f.name}</h3></div></header>
+    ${notice ? h`<p class="slip-notice" role="status">${notice}</p>` : ''}
+    <div class="slip-stats">
+      <div><span>КД</span><b>${f.ac ?? '—'}</b></div>
+      ${hpBlock(f)}
+      <div><span>Скорость</span><b>${speed}<small> фт</small></b></div>
+      <div><span>Иниц.</span><b>${f.init}</b></div>
+    </div>
+    ${
+      kept
+        ? h`<div class="slip-row"><button type="button" class="paper-btn is-hurt" data-act="fight-keypad" data-id="${f.id}" data-purpose="damage">Урон</button>
+      <button type="button" class="paper-btn" data-act="fight-keypad" data-id="${f.id}" data-purpose="heal">Лечение</button>
+      <button type="button" class="paper-btn" data-act="fight-keypad" data-id="${f.id}" data-purpose="temp">Врем. хиты</button></div>`
+        : ''
+    }
+    ${conditionChips(f)}
+    ${
+      attacks.length
+        ? h`<section class="slip-attacks"><h4>Атаки${(foe?.statBlock.attacksPerAction ?? 1) > 1 ? h` <small>${foe?.statBlock.attacksPerAction ?? 1} за действие</small>` : ''}</h4>${attacks.map(
+            (a, index) =>
+              h`<button type="button" class="attack-btn" data-act="fight-attack" data-id="${f.id}" data-attack="${index}" ${isDown(f) ? 'disabled' : ''}>
+                <b>${a.name}</b><span>${signed(a.bonus)} к попаданию · ${damageFormula(a.damage).replace('-', '−')} ${damageType(a.damage.type)} · ${isRanged(a) ? `${String(a.normalRangeFt ?? attackRangeFt(a))}/${String(attackRangeFt(a))} фт` : `${String(a.reachFt ?? 5)} фт`}</span></button>`,
+          )}</section>`
+        : ''
+    }
+    ${
+      f.kind === 'hero'
+        ? h`<section class="slip-attacks"><h4>Атака героя</h4><p class="muted small">Игрок бросает на телефоне — бросок придёт сюда сам. Без сети введите число, которое он назвал.</p>
+          <div class="slip-row"><button type="button" class="paper-btn" data-act="fight-keypad" data-id="${f.id}" data-purpose="attack">Атака: ввести число</button>
+          <button type="button" class="paper-btn is-hurt" data-act="fight-hero-damage" data-id="${f.id}">Урон: ввести число</button></div></section>`
+        : ''
+    }
+    ${
+      foe?.statBlock.savingThrows
+        ? h`<section class="slip-saves"><h4>Спасбросок</h4><div class="save-row">${ABILITIES.map(
+            (a) => {
+              const bonus = foe.statBlock.savingThrows?.[a] ?? 0;
+              return h`<button type="button" class="save-btn" data-act="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${f.name}: спасбросок ${ABILITY[a].name}"><span>${ABILITY[a].short}</span><b>${signed(bonus)}</b></button>`;
+            },
+          )}</div></section>`
+        : ''
+    }
+    <div class="slip-row is-quiet">
+      ${active ? h`<button type="button" class="paper-btn is-quiet" data-act="fight-delay">Отложить ход</button>` : ''}
+      <button type="button" class="paper-btn is-quiet" data-act="fight-leave" data-id="${f.id}">Убрать из боя</button>
+    </div>`;
+}
+
+/** Who can be the target: everyone else, nearest first, with the distance and whether it reaches. */
+export function targetSlip(
+  campaign: Campaign,
+  encounter: Encounter,
+  state: FightState,
+  mode: Extract<Mode, { kind: 'target' }>,
+): Html {
+  const attacker = state.fighters.find((f) => f.id === mode.attacker);
+  if (!attacker) return raw('');
+  const attack =
+    mode.attack === null
+      ? null
+      : (foeOf(campaign, encounter, attacker)?.statBlock.attacks[mode.attack] ?? null);
+  const reach = attack ? attackRangeFt(attack) : Infinity;
+  const far = state.fighters.find((f) => f.id === mode.far);
+  const others = state.fighters
+    .filter((f) => f.id !== attacker.id)
+    .map((f) => ({ f, d: distanceFt(attacker, f) }))
+    .sort(
+      (a, b) =>
+        Number(a.f.side === attacker.side) - Number(b.f.side === attacker.side) || a.d - b.d,
+    );
+  const what =
+    mode.damage !== undefined
+      ? `Урон ${String(mode.damage)}: по кому?`
+      : mode.heard
+        ? `Атака ${String(mode.heard.total)}: по кому?`
+        : `${attack?.name ?? 'Атака'}: по кому?`;
+  return h`${back}<header class="slip-head">${face(attacker)}<div><span class="eyebrow">${attacker.name}</span><h3>${what}</h3></div></header>
+    ${
+      far && distanceFt(attacker, far) > reach
+        ? h`<div class="slip-warn" role="alert"><b>${far.name} не в досягаемости</b>
+          <span>До цели ${distanceFt(attacker, far)} фт, атака достаёт на ${reach} фт. Передвиньте фигуру ближе или выберите другую цель.</span>
+          <button type="button" class="paper-btn" data-act="fight-target" data-id="${far.id}">Всё равно бросить</button></div>`
+        : h`<p class="muted small">Нажмите на фигуру на карте или в списке.</p>`
+    }
+    <ul class="target-list">${others.map(
+      ({ f, d }) =>
+        h`<li><button type="button" class="target-btn ${d > reach ? 'is-far' : ''} side-${f.side}" data-act="fight-target" data-id="${f.id}">${face(f)}<span>${f.name}</span><small>${d} фт${d > reach ? ' · не достаёт' : ''}${f.ac !== null ? ` · КД ${String(f.ac)}` : ''}</small></button></li>`,
+    )}</ul>`;
+}
+
+const OUTCOME: Readonly<Record<Attempt['outcome'], string>> = {
+  critical: 'Критическое попадание',
+  hit: 'Попадание',
+  miss: 'Промах',
+};
+
+export function resultSlip(
+  campaign: Campaign,
+  encounter: Encounter,
+  state: FightState,
+  a: Attempt,
+): Html {
+  const attacker = state.fighters.find((f) => f.id === a.attacker);
+  const target = state.fighters.find((f) => f.id === a.target);
+  if (!attacker || !target) return raw('');
+  const block =
+    a.attack === null ? null : foeOf(campaign, encounter, attacker)?.statBlock.attacks[a.attack];
+  const formula = block ? damageFormula(block.damage, a.outcome === 'critical') : null;
+  const isHero = target.kind === 'hero';
+  const hits = a.outcome !== 'miss';
+  return h`${back}<header class="slip-head">${face(attacker)}<div><span class="eyebrow">${attacker.name} → ${target.name}</span><h3>${a.label}</h3></div></header>
+    <div class="verdict is-${a.outcome}" role="status"><b>${OUTCOME[a.outcome]}</b>
+      <span>${a.total} против КД ${a.ac}${a.cover ? ` (укрытие +${String(a.cover)})` : ''}${a.natural === 'twenty' ? ' · натуральная 20' : a.natural === 'one' ? ' · натуральная 1' : ''}</span></div>
+    ${a.reasons.length ? h`<ul class="reasons">${a.mode ? h`<li><b>${a.mode === 'advantage' ? 'С преимуществом' : 'С помехой'}</b></li>` : ''}${a.reasons.map((r) => h`<li>${r}</li>`)}</ul>` : ''}
+    ${
+      hits
+        ? a.damage === null
+          ? h`<div class="slip-row">${formula ? h`<button type="button" class="paper-btn is-primary" data-act="fight-damage-roll">Бросить урон ${formula.replace('-', '−')}</button>` : ''}
+            <button type="button" class="paper-btn" data-act="fight-keypad" data-id="${target.id}" data-purpose="hit">Ввести урон</button></div>`
+          : a.applied
+            ? h`<p class="slip-done">${isHero ? `${target.name} получает ${String(a.damage)} урона — игрок отмечает на телефоне.` : `Снято ${String(a.damage)} хитов.`}</p>
+              <div class="slip-row"><button type="button" class="paper-btn is-primary" data-act="fight-idle">Готово</button></div>`
+            : h`<div class="damage-line"><span>Урон</span><b>${a.damage}</b></div>
+              <div class="slip-row"><button type="button" class="paper-btn is-primary is-hurt" data-act="fight-apply">${isHero ? `${target.name}: −${String(a.damage)} хитов` : `Снять ${String(a.damage)} хитов`}</button>
+              <button type="button" class="paper-btn" data-act="fight-keypad" data-id="${target.id}" data-purpose="hit">Другое число</button></div>`
+        : h`<div class="slip-row"><button type="button" class="paper-btn is-primary" data-act="fight-idle">Готово</button></div>`
+    }`;
+}
+
+const KEYPAD_TITLE: Readonly<Record<Keypad, string>> = {
+  damage: 'Урон',
+  heal: 'Лечение',
+  temp: 'Временные хиты',
+  attack: 'Результат атаки',
+  hit: 'Урон по цели',
+};
+
+export function keypadSlip(
+  state: FightState,
+  target: string,
+  purpose: Keypad,
+  value: string,
+): Html {
+  const f = state.fighters.find((x) => x.id === target);
+  if (!f) return raw('');
+  return h`${back}<header class="slip-head">${face(f)}<div><span class="eyebrow">${f.name}</span><h3>${KEYPAD_TITLE[purpose]}</h3></div></header>
+    <output class="keypad-value" aria-live="polite">${value || '0'}</output>
+    <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h`<button type="button" data-act="fight-key" data-key="${n}">${n}</button>`)}
+      <button type="button" data-act="fight-key" data-key="back" aria-label="Стереть">⌫</button>
+      <button type="button" data-act="fight-key" data-key="0">0</button>
+      <button type="button" class="is-ok" data-act="fight-key" data-key="ok" ${value ? '' : 'disabled'}>${purpose === 'attack' ? 'Дальше' : 'Готово'}</button></div>`;
+}
+
+const ROUNDS: readonly (number | null)[] = [1, 2, 3, 10, null];
+
+export function conditionsSlip(state: FightState, target: string, rounds: number | null): Html {
+  const f = state.fighters.find((x) => x.id === target);
+  if (!f) return raw('');
+  const has = new Set((f.conditions ?? []).map((c) => c.id));
+  return h`${back}<header class="slip-head">${face(f)}<div><span class="eyebrow">${f.name}</span><h3>Состояние</h3></div></header>
+    <p class="muted small">Сколько длится (считается в конце хода этого существа):</p>
+    <div class="rounds-row">${ROUNDS.map(
+      (r) =>
+        h`<button type="button" class="round-chip" data-act="fight-rounds" data-rounds="${r === null ? 'none' : r}" aria-pressed="${String(r === rounds)}">${r === null ? 'пока не снимут' : r === 10 ? 'минута' : `${String(r)} р.`}</button>`,
+    )}</div>
+    <div class="cond-grid">${CONDITION_IDS.map(
+      (id) =>
+        h`<button type="button" class="cond-pick ${has.has(id) ? 'is-on' : ''}" data-act="fight-condition" data-condition="${id}" title="${CONDITIONS[id].line}"><b>${CONDITIONS[id].name}</b><small>${CONDITIONS[id].line}</small></button>`,
+    )}</div>`;
+}
+
+export function joinSlip(campaign: Campaign): Html {
+  const foes = bookFoes(campaign);
+  return h`${back}<header class="slip-head"><div><span class="eyebrow">В бой вступает</span><h3>Добавить в бой</h3></div></header>
+    <p class="muted small">Инициатива бросится сама; фигура встанет у середины карты — перетащите её.</p>
+    <h4 class="slip-sub">Существа книги</h4>
+    <ul class="join-list">${foes.map(
+      (foe) =>
+        h`<li><button type="button" class="target-btn" data-act="fight-join" data-kind="foe" data-key="${foe.key}">${foe.token ? h`<img class="slip-face" src="${foe.token.src}" alt="" />` : h`<span class="slip-face is-letter">${foe.name.slice(0, 1)}</span>`}<span>${foe.name}</span><small>КД ${foe.statBlock.armorClass} · хиты ${foe.statBlock.hitPoints.max}</small></button></li>`,
+    )}</ul>
+    <h4 class="slip-sub">Люди книги</h4>
+    <ul class="join-list">${campaign.people.map(
+      (p) =>
+        h`<li><button type="button" class="target-btn" data-act="fight-join" data-kind="person" data-key="${p.key}">${(p.img?.thumb ?? p.mini?.src) ? h`<img class="slip-face" src="${p.img?.thumb ?? p.mini?.src ?? ''}" alt="" />` : h`<span class="slip-face is-letter">${p.name.slice(0, 1)}</span>`}<span>${p.name}</span><small>без чисел</small></button></li>`,
+    )}</ul>`;
+}
+
+export function logSlip(state: FightState): Html {
+  const lines = [...(state.log ?? [])].reverse();
+  return h`${back}<header class="slip-head"><div><span class="eyebrow">Раунд ${state.round}</span><h3>Журнал боя</h3></div></header>
+    ${lines.length ? h`<ol class="fight-log">${lines.map((l) => h`<li class="${l.public ? '' : 'is-private'}"><small>р. ${l.round}</small> ${l.text}</li>`)}</ol>` : h`<p class="muted">Пока ничего не случилось.</p>`}`;
+}
+
+export function endSlip(): Html {
+  return h`${back}<header class="slip-head"><div><span class="eyebrow">Бой</span><h3>Закончить бой?</h3></div></header>
+    <p>Книга покажет итог: раунды, кто пал, кто сколько нанёс и получил. Телевизор вернётся к месту.</p>
+    <div class="slip-row"><button type="button" class="paper-btn is-primary" data-act="fight-end">Закончить и подвести итог</button></div>`;
+}

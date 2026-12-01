@@ -2,14 +2,25 @@ import { describe, expect, it } from 'vitest';
 
 import type { Campaign, Encounter } from '../data.ts';
 import {
+  addCondition,
   changeHp,
+  damage,
+  delay,
   freshFight,
+  heal,
+  heroStatus,
+  join,
+  leave,
+  removeCondition,
+  setConcentration,
+  setTemp,
   gridOf,
   moveFighter,
   nextTurn,
   rollInitiative,
   withCurrentArt,
 } from './fight-state.ts';
+import { summary } from './fight-summary.ts';
 
 const sheet = (dex: number) => ({
   classes: [{ classId: 'fighter', level: 3 }],
@@ -112,5 +123,82 @@ describe('a fight at the table', () => {
   it('keeps a moved figure on the grid', () => {
     const state = moveFighter(freshFight(campaign, encounter), [12, 8], 'finn', 40, -3);
     expect(state.fighters[1]).toMatchObject({ x: 11, y: 0 });
+  });
+
+  it('takes damage from temporary hit points first and tells of a fall', () => {
+    let state = setTemp(freshFight(campaign, encounter), 'keeper', 3);
+    const hit = damage(state, 'keeper', 5, 'asya');
+    expect(hit.state.fighters[2]).toMatchObject({ hp: 8, temp: 0 });
+    state = damage(hit.state, 'keeper', 20, 'finn').state;
+    expect(state.fighters[2]?.hp).toBe(0);
+    expect(state.event).toBe('Смотритель повержен');
+    expect(heal(state, 'keeper', 4).fighters[2]?.hp).toBe(4);
+    const result = summary(state);
+    expect(result.fallen).toEqual(['Смотритель']);
+    expect(result.lines.find((l) => l.id === 'asya')?.dealt).toBe(5);
+    expect(result.lines.find((l) => l.id === 'keeper')?.taken).toBe(25);
+  });
+
+  it('tells a hit on a hero to the table and leaves the hit points to the phone', () => {
+    const state = damage(freshFight(campaign, encounter), 'finn', 6, 'keeper').state;
+    expect(state.fighters[1]?.hp).toBeNull();
+    expect(state.event).toBe('Финн получает 6 урона от: Смотритель');
+  });
+
+  it('asks for a concentration check after damage, ends it when incapacitated', () => {
+    let state = setConcentration(freshFight(campaign, encounter), 'keeper', true);
+    expect(damage(state, 'keeper', 4).concentration).toBe(10);
+    state = addCondition(state, 'keeper', 'stunned', 1);
+    expect(state.fighters[2]?.concentrating).toBe(false);
+  });
+
+  it('counts a condition’s rounds at the end of its creature’s turn', () => {
+    let state = freshFight(campaign, encounter);
+    state = addCondition(state, 'asya', 'poisoned', 1);
+    state = addCondition(state, 'asya', 'prone', null);
+    state = nextTurn(state);
+    expect(state.fighters[0]?.conditions).toEqual([{ id: 'prone', rounds: null }]);
+    expect(state.event).toBe('Ася: «Отравлен» прошло');
+    expect(removeCondition(state, 'asya', 'prone').fighters[0]?.conditions).toEqual([]);
+  });
+
+  it('lets creatures join by initiative and leave, keeping the turn', () => {
+    let state = { ...freshFight(campaign, encounter), turn: 1 };
+    state = {
+      ...state,
+      fighters: state.fighters.map((f, i) => ({ ...f, init: [15, 10, 5][i] ?? 0 })),
+    };
+    const foe = encounter.foes['keeper'];
+    if (!foe) throw new Error('no foe');
+    state = join(state, { kind: 'foe', foe }, { x: 5, y: 5 }, 12);
+    expect(state.fighters.map((f) => f.id)).toEqual(['asya', 'keeper#2', 'finn', 'keeper']);
+    expect(state.fighters[1]?.name).toBe('Смотритель 2');
+    expect(state.fighters[state.turn]?.id).toBe('finn');
+    state = leave(state, 'asya');
+    expect(state.fighters[state.turn]?.id).toBe('finn');
+  });
+
+  it('delays a turn behind the next creature', () => {
+    const state = delay(freshFight(campaign, encounter));
+    expect(state.fighters.map((f) => f.id)).toEqual(['finn', 'asya', 'keeper']);
+    expect(state.turn).toBe(0);
+  });
+
+  it('takes a hero’s hit points and death saves from the phone', () => {
+    let state = heroStatus(freshFight(campaign, encounter), {
+      hero: 'finn',
+      hp: 7,
+      max: 20,
+      saves: { ok: 0, fail: 0 },
+      at: 1,
+    });
+    expect(state.fighters[1]).toMatchObject({ hp: 7, maxHp: 20 });
+    state = heroStatus(state, { hero: 'finn', hp: 0, max: 20, saves: { ok: 0, fail: 0 }, at: 2 });
+    expect(state.event).toBe('Финн падает без сознания');
+    state = nextTurn(state);
+    expect(state.turn).toBe(1);
+    state = heroStatus(state, { hero: 'finn', hp: 0, max: 20, saves: { ok: 1, fail: 3 }, at: 3 });
+    expect(state.event).toBe('Финн погибает');
+    expect(nextTurn({ ...state, turn: 0 }).turn).toBe(2);
   });
 });
