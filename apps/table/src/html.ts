@@ -115,6 +115,7 @@ const ICON_PATHS: Readonly<Record<string, string>> = {
   sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
   mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>',
   next: '<path d="M5 5l8 7-8 7M13 5l8 7-8 7"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',
   pause: '<path d="M9 5v14M15 5v14"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
 };

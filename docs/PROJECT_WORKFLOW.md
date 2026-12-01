@@ -2,6 +2,15 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — four more stages for the table, 2026-12-01
+
+- Owner: «в планаз было еще что-то? для игрока или мастера», «Следующий этап» and his choice of all
+  four (`reviews/OWNER_TABLE_NEXT_STAGES_2026-12-01.json`): offline 1370 (search and notes, ADR
+  0081), 1380 (log, last time, pace), 1390 (night page, type, TV sound), 1400 (the DM's conditions
+  on the phone), each its own pull request. PR 143 merged (main 590336da) and deployed with the
+  relay before them.
+- Status: Stage 1370 on `claude/offline-1370-find-notes`, report `reports/OFFLINE_1370_COMPLETION.md`.
+
 ## Request — belongings, conditions and the pause, 2026-12-01
 
 - Owner: «продолжаем», then «И то и другое» (`reviews/OWNER_TABLE_COMFORT_NEXT_2026-12-01.json`):
