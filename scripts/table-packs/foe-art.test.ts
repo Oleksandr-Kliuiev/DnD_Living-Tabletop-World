@@ -11,10 +11,6 @@ import { libraryBooks } from './sources.ts';
  * program of 2026-12-01); the list shrinks with every pull request and ends empty.
  */
 const PENDING = new Set<string>([
-  'hollow-choir',
-  'velvet-ledger',
-  'sky-archipelago',
-  'clockwork-carnival',
   'marrow-crown',
   'mountain-wedding',
   'rain-check',
