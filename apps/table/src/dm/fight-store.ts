@@ -1,3 +1,4 @@
+import { write } from './journal.ts';
 import type { Campaign, Encounter } from '../data.ts';
 import { store } from '../html.ts';
 import { current, show, type FightState } from '../link.ts';
@@ -78,6 +79,7 @@ export function start(campaign: Campaign, encounter: Encounter): Local {
   for (const status of heard.values()) state = heroStatus(state, status);
   const next = { started: true, state };
   save(campaign, next, true);
+  write(campaign, 'fight', `Бой «${encounter.title}» начат`);
   return next;
 }
 

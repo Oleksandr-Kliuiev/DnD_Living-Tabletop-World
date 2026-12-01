@@ -27,6 +27,7 @@ import { bindPhones } from './phones.ts';
 import { openFind } from './find-ui.ts';
 import { marginMarkup, openNoteEditor } from './margin.ts';
 import { showBigCode } from './big-code.ts';
+import { bindJournal, openJournal } from './journal-ui.ts';
 import { keepAwake } from '../awake.ts';
 import { cluesSpread, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
@@ -69,6 +70,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         <nav class="bookmarks" aria-label="Закладки">
           <button type="button" class="bookmark is-contents" data-act="contents" title="Оглавление" aria-label="Оглавление">${icon('list')}<span>Оглавление</span></button>
           <button type="button" class="bookmark is-contents is-search" data-act="search" title="Поиск по книге (клавиша /)" aria-label="Поиск по книге">${icon('search')}<span>Поиск</span></button>
+          <button type="button" class="bookmark is-contents is-journal" data-act="journal" title="Журнал вечеров" aria-label="Журнал вечеров">${icon('scroll')}<span>Журнал</span></button>
           ${BOOKMARKS.map(
             (
               b,
@@ -142,6 +144,9 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   };
   // The players' phones on the TV's miniature (offline Stage 1350).
   const phones = bindPhones(dm, campaign, toast);
+  const journal = bindJournal(campaign, toast, () => {
+    openJournal(dm, campaign, leaves, null);
+  });
   cleanups.push(
     // The book stays awake while it is open in front (offline Stage 1360).
     keepAwake(),
@@ -171,6 +176,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       pause: phones.pause,
     }),
     phones.stop,
+    journal.stop,
   );
 
   const leafAt = (i: number): Leaf => leaves[i] ?? { kind: 'title' };
@@ -216,7 +222,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     const leaf = leafAt(index);
     const view = spreadOf(leaf);
     // The DM's note on this spread, at the top of the left page (offline Stage 1370).
-    leftBody.innerHTML = marginMarkup(campaign, leaf) + view.left.text;
+    // …and, on a scene, the evening's pace; the story's spreads go into the log (offline Stage 1380).
+    leftBody.innerHTML = marginMarkup(campaign, leaf) + journal.visit(leaf) + view.left.text;
     rightBody.innerHTML = view.right.text;
     // A started fight is one sheet across the book (ADR 0078 §1).
     sheetLayer.innerHTML = view.sheet?.text ?? '';
@@ -312,6 +319,13 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
           },
           target,
         );
+        break;
+      case 'journal':
+        openJournal(dm, campaign, leaves, target);
+        break;
+      case 'pace-reset':
+        journal.restart(leafAt(index));
+        go(index);
         break;
       case 'note':
         openNoteEditor(

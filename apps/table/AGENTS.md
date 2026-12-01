@@ -63,3 +63,8 @@ the card and what they do to its rolls (`player/ailments.ts`), their markup and 
 Offline Stage 1370 (ADR 0081): search in the DM's book (`dm/find.ts` the index and ranking,
 `dm/find-ui.ts` the slip) and notes in the margins (`dm/margin.ts`); styles `find.css`; journeys
 `tests/table/find.spec.ts`.
+
+Offline Stage 1380 (ADR 0082): the evening's log written by the book (`dm/journal.ts`), its slip,
+«в прошлый раз» and the book's hooks (`dm/journal-ui.ts`), the pace on a scene (`dm/pace.ts`);
+fights and notes write to it (`fight-store.ts`, `fight.ts`, `margin.ts`). Styles `journal.css`;
+journeys `tests/table/journal.spec.ts`.

@@ -2,6 +2,7 @@ import type { Campaign } from '../data.ts';
 import { h, icon, must, store } from '../html.ts';
 import { leafKey, whereOf, type Notes } from './find.ts';
 import type { Leaf } from './leaves.ts';
+import { write } from './journal.ts';
 
 /**
  * The DM's notes in the margins (offline Stage 1370, ADR 0081): one note a spread, written on a slip
@@ -20,6 +21,7 @@ export function writeNote(campaign: Campaign, leaf: Leaf, text: string): Notes {
   const kept = Object.entries(notesOf(campaign)).filter(([k]) => k !== key);
   const next = Object.fromEntries(clean ? [...kept, [key, clean]] : kept);
   store.set(keyOf(campaign), next);
+  if (clean) write(campaign, 'note', `${whereOf(campaign, leaf)}: ${clean}`.slice(0, 120));
   return next;
 }
 
