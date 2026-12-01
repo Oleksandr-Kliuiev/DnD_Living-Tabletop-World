@@ -145,8 +145,9 @@ test('the phone and the book say whether they hear each other', async ({ page, b
   await expect(badge).toHaveAttribute('data-state', 'ok', { timeout: 10_000 });
   await expect(badge).toHaveAttribute('aria-label', /слышно героев — 1 из 4/);
 
-  // The relay out of reach: the phone says so and keeps saying it.
-  await phoneContext.route('**/relay/**', (route) => route.abort());
+  // The phone loses the network: it says so and keeps saying it. (Offline rather than a route:
+  // WebKit lets the built app's service worker carry the post past a route.)
+  await phoneContext.setOffline(true);
   await phone.getByRole('button', { name: /^Атлетика/ }).click();
   await landed(phone);
   await expect(phone.locator('.player')).toHaveAttribute('data-link', 'down');
