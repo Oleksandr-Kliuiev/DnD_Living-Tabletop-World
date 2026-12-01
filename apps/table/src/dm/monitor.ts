@@ -22,9 +22,11 @@ export function monitorMarkup(): string {
     <button type="button" class="monitor-screen" data-monitor="menu" aria-haspopup="true" aria-expanded="false" aria-label="Телевизор: что видит стол">
       <span class="monitor-tv tv"></span><span class="monitor-roll" hidden></span>
     </button>
+    <span class="monitor-phones" role="status" hidden><i></i>${icon('people')}<b></b></span>
     <div class="monitor-text"><span class="monitor-status"><i></i><span>Телевизор</span></span><span class="monitor-label"></span></div>
     <div class="monitor-menu" hidden>
       <p class="monitor-help"></p>
+      <p class="monitor-help monitor-phones-help" hidden></p>
       <button type="button" data-monitor="window">${icon('tv')}<span>Открыть окно телевизора</span></button>
       <button type="button" data-monitor="here">${icon('full')}<span>Телевизор в этой вкладке</span></button>
       <hr />

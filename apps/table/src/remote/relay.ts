@@ -20,17 +20,28 @@ export const relayAvailable = (): boolean => base() !== null;
 /**
  * The book listens while it is open; the browser reconnects by itself after a drop. Each roll that
  * reads back correctly goes to `onRoll`, each hero's status (ADR 0078) of one of `heroes` to
- * `onStatus`. Returns the function that stops listening.
+ * `onStatus`, and `onLink` hears whether the room is reached. Returns the function that stops
+ * listening.
  */
 export function listenRoom(
   room: string,
   campaign: string,
   onRoll: (roll: PublicRoll) => void,
   onStatus?: { readonly heroes: readonly string[]; readonly take: (status: HeroStatus) => void },
+  onLink?: (up: boolean) => void,
 ): () => void {
   const at = base();
   if (!at || typeof EventSource === 'undefined') return () => undefined;
   const source = new EventSource(`${at}${room}/events`);
+  // Whether the book hears its room (offline Stage 1350): open, or dropped and reconnecting.
+  if (onLink) {
+    source.addEventListener('open', () => {
+      onLink(true);
+    });
+    source.addEventListener('error', () => {
+      onLink(false);
+    });
+  }
   source.addEventListener('roll', (event: MessageEvent<string>) => {
     try {
       const roll = readRemoteRoll(JSON.parse(event.data), campaign);

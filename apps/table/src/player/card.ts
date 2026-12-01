@@ -19,23 +19,21 @@ import { closeThrow, openThrow } from './throw.ts';
 import { atLevel, MAX_LEVEL } from '../levels.ts';
 import type { RemoteRoll } from '../remote/message.ts';
 import { sendRoll, sendStatus } from '../remote/relay.ts';
-import { deathSave, hurtAtZero, type DeathSaves } from '../fight/rules.ts';
+import { deathSave } from '../fight/rules.ts';
 import { deathMarkup, NO_SAVES } from './death.ts';
 import { joinedRoom, sendsToTv, setSendsToTv } from '../remote/room.ts';
+import { featuresPanel, hpNote, inspirationChip, restPanel } from './card-parts.ts';
+import { bindComfort } from './card-comfort.ts';
+import { takeDamage, type Kept } from './hero-state.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
  * the player's own phone. Everything rolls with a press — the background dims and the obsidian
  * dice fall across the card. Hit points and spent spell slots stay on this phone; at 0 hit points
  * the card keeps death saving throws, and the hero's status goes to the table's book (ADR 0078).
+ * Offline Stage 1350 added hit points by a number with temporary ones, the class features with
+ * their uses, both rests with Hit Point Dice, Heroic Inspiration and the table's link in words.
  */
-interface Kept {
-  readonly hp: number;
-  readonly slots: readonly number[];
-  /** The maximum the hit points were kept against: a new level adds its gain (offline Stage 1310). */
-  readonly max?: number;
-  readonly saves?: DeathSaves;
-}
 
 const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
 
@@ -43,7 +41,7 @@ const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
 function tvToggle(campaign: Campaign): Html {
   if (!joinedRoom(campaign.id)) return raw('');
   const on = sendsToTv(campaign.id);
-  return h`<button type="button" class="tool to-tv" data-p="totv" aria-pressed="${String(on)}" title="${on ? 'Броски видны на телевизоре' : 'Броски только на этом телефоне'}">${icon('tv')}<span>На ТВ</span></button>`;
+  return h`<button type="button" class="tool to-tv" data-p="totv" aria-pressed="${String(on)}" title="${on ? 'Броски видны на телевизоре' : 'Броски только на этом телефоне'}">${icon('tv')}<span>На ТВ</span><i class="link-dot" aria-hidden="true"></i></button>`;
 }
 
 function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number): Html {
@@ -70,12 +68,13 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       <button type="button" data-p="level" data-delta="-1" aria-label="Уровень ниже" ${level(s) <= lowest ? 'disabled' : ''}>${icon('minus')}</button>
       <b>${level(s)}</b>
       <button type="button" data-p="level" data-delta="1" aria-label="Уровень выше" ${level(s) >= MAX_LEVEL ? 'disabled' : ''}>${icon('plus')}</button>
+      ${inspirationChip(kept)}
     </div>
     <section class="vitals">
       <div class="vital shield"><b>${s.armorClass}</b><span>КД</span></div>
       <div class="vital hp" aria-label="Хиты">
         <button type="button" data-p="hp" data-delta="-1" aria-label="Минус хит">${icon('minus')}</button>
-        <div><b class="hp-now">${kept.hp}</b><small>из ${s.hitPoints.max}</small><span>Хиты</span></div>
+        <button type="button" class="hp-open" data-p="sheet" data-sheet="hp" aria-label="Хиты: ввести урон, лечение или временные"><b class="hp-now">${kept.hp}</b><span class="hp-note">${hpNote(kept, s.hitPoints.max)}</span><span>Хиты</span></button>
         <button type="button" data-p="hp" data-delta="1" aria-label="Плюс хит">${icon('plus')}</button>
       </div>
       <div class="vital"><b>${s.speedFt}</b><span>футов</span></div>
@@ -104,6 +103,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
         <button type="button" class="roll-pill is-damage" data-p="roll" data-formula="${r.damage.replace('−', '-')}" data-label="${weapon.name}: урон">Урон ${r.damage}</button></article>`;
       },
     )}</div></section>
+    ${featuresPanel(s, kept)}
     ${
       hero.spells.length && power
         ? h`<section class="panel"><h2>Заклинания <small>атака ${signed(power.attack)} · Сл ${power.dc}</small></h2>
@@ -115,15 +115,15 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       <div class="spells">${hero.spells.map((sp) => {
         const spell = SPELLS[sp.id];
         if (!spell) return raw('');
-        const heal =
+        const healing =
           sp.id === 'healing-word'
             ? h`<button type="button" class="roll-pill" data-p="roll" data-formula="1к4${signed(abilityMod(s, power.ability)).replace('−', '-')}" data-label="${spell.name}">Лечение 1к4${signed(abilityMod(s, power.ability))}</button>`
             : '';
-        return h`<article class="spell">${sp.art ? h`<img src="${sp.art.src}" alt="" />` : ''}<div><h3>${spell.name} <small>${spell.level} круг</small></h3><p>${spell.line}</p></div>${heal}</article>`;
-      })}</div>
-      <button type="button" class="rest" data-p="rest">Долгий отдых: вернуть хиты и ячейки</button></section>`
+        return h`<article class="spell">${sp.art ? h`<img src="${sp.art.src}" alt="" />` : ''}<div><h3>${spell.name} <small>${spell.level} круг</small></h3><p>${spell.line}</p></div>${healing}</article>`;
+      })}</div></section>`
         : ''
     }
+    ${restPanel(s, kept)}
     <section class="panel"><h2>Навыки</h2><ul class="skills">${skills.map(([id, skill]) => {
       const bonus = skillBonus(s, id);
       const mark = s.skills.expertise.includes(id)
@@ -153,7 +153,8 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       <button type="button" data-p="mode" data-mode="disadvantage" aria-pressed="false">Помеха</button>
     </div>
     <div class="player-free">${SIDES.map((d) => h`<button type="button" class="die-button" data-p="roll" data-formula="1к${d}" data-label="к${d}" ${d === 20 ? raw('data-d20="1"') : ''}>${dieFace(campaign.ui, d)}</button>`)}</div>
-  </nav>`;
+  </nav>
+  <div class="sheet-slot"></div>`;
 }
 
 export function mountPlayer(
@@ -193,6 +194,31 @@ export function mountPlayer(
     window.clearTimeout(pending);
     pending = window.setTimeout(tellStatus, 700);
   };
+  // The table's link (offline Stage 1350): each answer of the relay, a roll's or a status's, says
+  // whether this phone reaches the table's book; the line under the header keeps saying it while it
+  // does not, and the dot on «На ТВ» shows it at a glance. Without a link it checks again sooner.
+  const heard = must<HTMLElement>(root, '.tv-heard');
+  let link: 'ok' | 'closed' | 'down' | null = null;
+  let retry = 0;
+  const paintLink = () => {
+    if (!joinedRoom(campaign.id)) return;
+    root.dataset['link'] = link ?? '';
+    heard.textContent =
+      link === 'down'
+        ? 'Нет связи со столом: называйте результаты вслух'
+        : link === 'closed'
+          ? 'Книга мастера сейчас закрыта: называйте результаты вслух'
+          : sendsToTv(campaign.id)
+            ? ''
+            : 'Броски только на этом телефоне';
+    heard.dataset['state'] = link === 'ok' ? 'heard' : 'missed';
+  };
+  const answered = (count: number | null) => {
+    link = count === null ? 'down' : count === 0 ? 'closed' : 'ok';
+    paintLink();
+    window.clearTimeout(retry);
+    if (link !== 'ok') retry = window.setTimeout(tellStatus, 10_000);
+  };
   const tellStatus = () => {
     const room = joinedRoom(campaign.id);
     if (!room || document.visibilityState === 'hidden') return;
@@ -203,37 +229,43 @@ export function mountPlayer(
       hp: kept.hp,
       max,
       saves: kept.saves ?? NO_SAVES,
-    });
-  };
-  const paintHp = () => {
-    must<HTMLElement>(root, '.hp-now').textContent = String(kept.hp);
-    root.classList.toggle('is-down', kept.hp === 0);
-    must<HTMLElement>(root, '.death-slot').innerHTML =
-      kept.hp === 0 ? deathMarkup(kept.saves ?? NO_SAVES).text : '';
-    tellSoon();
+    }).then(answered);
   };
   const beat = window.setInterval(tellStatus, 30_000);
   const onVisible = () => {
     tellStatus();
   };
+  const onOffline = () => {
+    answered(null);
+  };
   document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('online', onVisible);
+  window.addEventListener('offline', onOffline);
   // A roll for the TV goes to the table's room; the line under the header says what became of it.
-  const heard = must<HTMLElement>(root, '.tv-heard');
-  let sent = 0;
   const tellTable = (message: RemoteRoll) => {
     const room = joinedRoom(campaign.id);
     if (!room || !sendsToTv(campaign.id)) return;
-    const mine = (sent += 1);
-    void sendRoll(room, message).then((count) => {
-      if (mine !== sent) return;
-      heard.textContent =
-        count === null
-          ? 'Нет связи со столом: назовите результат вслух'
-          : count === 0
-            ? 'Книга мастера сейчас закрыта: назовите результат вслух'
-            : '';
-      heard.dataset['state'] = count ? 'heard' : 'missed';
-    });
+    void sendRoll(room, message).then(answered);
+  };
+  const throwRoll = (spec: RollSpec) => {
+    const { title, kind } = caption(spec.label);
+    const who = kind ? `${hero.name} · ${kind}` : hero.name;
+    const result = roll(spec);
+    void openThrow(root, { campaign: campaign.id, who, title, result });
+    tellTable({ v: 1, campaign: campaign.id, who, title, result });
+    return result;
+  };
+  const comfort = bindComfort({
+    root,
+    sheet: hero.sheet,
+    max,
+    kept: () => kept,
+    save,
+    throwRoll: (label, formula) => throwRoll(parse(formula, label)),
+  });
+  const paintHp = () => {
+    comfort.paintHp();
+    tellSoon();
   };
   const paintMode = () => {
     for (const b of root.querySelectorAll<HTMLElement>('[data-mode]')) {
@@ -243,35 +275,27 @@ export function mountPlayer(
   root.addEventListener('click', (event) => {
     const target = (event.target as Element).closest<HTMLElement>('[data-p]');
     if (!target) return;
-    const what = target.dataset['p'];
+    const what = target.dataset['p'] ?? '';
+    const before = kept;
+    if (comfort.press(what, target)) {
+      if (kept.hp !== before.hp || kept.saves !== before.saves) tellSoon();
+      return;
+    }
     if (what === 'roll') {
       const parsed = parse(
         target.dataset['formula'] ?? '1к20',
         target.dataset['label'] ?? 'Бросок',
       );
-      const spec: RollSpec = target.dataset['d20'] ? { ...parsed, mode } : parsed;
-      const { title, kind } = caption(spec.label);
-      const who = kind ? `${hero.name} · ${kind}` : hero.name;
-      const result = roll(spec);
-      void openThrow(root, { campaign: campaign.id, who, title, result });
-      tellTable({ v: 1, campaign: campaign.id, who, title, result });
+      throwRoll(target.dataset['d20'] ? { ...parsed, mode } : parsed);
       mode = null;
       paintMode();
     } else if (what === 'mode') {
       const wanted = target.dataset['mode'] as 'advantage' | 'disadvantage';
       mode = mode === wanted ? null : wanted;
       paintMode();
-    } else if (what === 'hp') {
-      const hp = Math.max(
-        0,
-        Math.min(hero.sheet.hitPoints.max, kept.hp + Number(target.dataset['delta'] ?? 0)),
-      );
-      // Any hit point back ends the dying: the saves start again from nothing.
-      save({ ...kept, hp, saves: hp > 0 ? NO_SAVES : (kept.saves ?? NO_SAVES) });
-      paintHp();
     } else if (what === 'death') {
-      const result = roll({
-        label: 'Спасбросок от смерти',
+      const result = throwRoll({
+        label: 'Спасбросок: От смерти',
         dice: [{ sides: 20, count: 1 }],
         modifier: 0,
       });
@@ -282,12 +306,9 @@ export function mountPlayer(
           ? { ...kept, hp: 1, saves: NO_SAVES }
           : { ...kept, saves: after.saves },
       );
-      const who = `${hero.name} · спасбросок`;
       paintHp();
-      void openThrow(root, { campaign: campaign.id, who, title: 'От смерти', result });
-      tellTable({ v: 1, campaign: campaign.id, who, title: 'От смерти', result });
     } else if (what === 'death-hurt') {
-      save({ ...kept, saves: hurtAtZero(kept.saves ?? NO_SAVES, false) });
+      save(takeDamage({ ...kept, temp: 0 }, max, 1));
       paintHp();
     } else if (what === 'slot') {
       const level = Number(target.dataset['level'] ?? 0);
@@ -300,10 +321,6 @@ export function mountPlayer(
       )) {
         slot.classList.toggle('is-spent', Number(slot.dataset['i']) < (slots[level] ?? 0));
       }
-    } else if (what === 'rest') {
-      save({ hp: max, slots: [], max, saves: NO_SAVES });
-      for (const slot of root.querySelectorAll('.slot')) slot.classList.remove('is-spent');
-      paintHp();
     } else if (what === 'level') {
       store.set(levelKey, at + Number(target.dataset['delta'] ?? 0));
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -312,7 +329,7 @@ export function mountPlayer(
       setSendsToTv(campaign.id, on);
       target.setAttribute('aria-pressed', String(on));
       target.title = on ? 'Броски видны на телевизоре' : 'Броски только на этом телефоне';
-      heard.textContent = on ? '' : 'Броски только на этом телефоне';
+      paintLink();
     } else if (what === 'sound') {
       setSound(!soundOn());
       target.setAttribute('aria-pressed', String(soundOn()));
@@ -324,7 +341,11 @@ export function mountPlayer(
   return () => {
     window.clearInterval(beat);
     window.clearTimeout(pending);
+    window.clearTimeout(retry);
     document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('online', onVisible);
+    window.removeEventListener('offline', onOffline);
+    comfort.close();
     closeThrow();
   };
 }

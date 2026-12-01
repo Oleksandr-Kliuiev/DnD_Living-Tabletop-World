@@ -2,6 +2,15 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — the hero's card at the table, 2026-12-01
+
+- Owner: «Что мы еще не учли для комфортной игры?», then «Делать сейчас» to the session's first
+  group (`reviews/OWNER_TABLE_COMFORT_2026-12-01.json`). ADR 0079, work order
+  `work-orders/OFFLINE_1350.md`.
+- Status: Stage 1350 on `claude/offline-1350-player-comfort`, report
+  `reports/OFFLINE_1350_COMPLETION.md`. Merging and deploying (the static client only) stay the
+  owner's.
+
 ## Request — the fight at the table, 2026-12-01
 
 - Owner: «Проверь, текущая версия с книжным интерфейсом имеет проработанную боевку?», then

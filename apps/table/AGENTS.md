@@ -45,3 +45,11 @@ log; `fight-store.ts` where a fight is kept and what the TV gets; `fight.ts` the
 step the DM is at, `fight-drag.ts` the board's pointer, `fight-heard.ts` players' attacks and heroes'
 statuses from the relay. The card keeps death saves (`player/death.ts`) and sends the hero's status
 (`remote/status.ts`). Styles `fight-sheet.css`, `fight-slip.css`, `fight-steps.css`, `death.css`.
+
+Offline Stage 1350 (ADR 0079) made the hero's card comfortable at the table: `player/hero-state.ts`
+(the kept state and its pure SRD arithmetic: damage, healing, temporary hit points, Hit Point Dice,
+both rests, feature uses), `player/features.ts` (the class features of Fighter, Rogue, Cleric and
+Wizard at a level), `player/card-parts.ts` (their markup and the paper sheet over the card),
+`player/card-comfort.ts` (their presses); the card's link state lives in `player/card.ts`. The DM's
+book shows the phones heard on the TV's miniature (`dm/phones.ts`; `remote/relay.ts` reports the
+room's link). Styles `comfort.css`. Journeys `tests/table/comfort.spec.ts`.
