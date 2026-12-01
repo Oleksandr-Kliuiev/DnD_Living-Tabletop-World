@@ -53,6 +53,33 @@ export function withCurrentArt(
   };
 }
 
+/**
+ * A saved fight as Stage 1340 reads it (ADR 0078 §8): the book's current pictures, and what a fight
+ * saved by Stage 1250 lacks — what each figure is, its conditions, the log, a hero's armour class.
+ */
+export function upgradeSaved(
+  campaign: Campaign,
+  encounter: Encounter,
+  state: FightState,
+): FightState {
+  const art = withCurrentArt(campaign, encounter, state);
+  return {
+    ...art,
+    fighters: art.fighters.map((f) => {
+      const hero = campaign.heroes.find((h) => h.key === (f.source ?? f.id));
+      return {
+        ...f,
+        kind: f.kind ?? (hero ? 'hero' : 'foe'),
+        source: f.source ?? f.id,
+        conditions: f.conditions ?? [],
+        ac: f.ac ?? hero?.sheet.armorClass ?? null,
+      };
+    }),
+    log: state.log ?? [],
+    event: state.event ?? null,
+  };
+}
+
 /** The grid a fight is played on: its battle map's, or the battlefield's when there is no map. */
 export function gridOf(encounter: Encounter): readonly [number, number] {
   return encounter.map?.grid ?? [encounter.battlefield.width, encounter.battlefield.height];

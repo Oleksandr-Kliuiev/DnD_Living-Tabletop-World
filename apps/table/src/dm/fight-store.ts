@@ -5,7 +5,7 @@ import {
   freshFight,
   heroStatus,
   rollInitiative,
-  withCurrentArt,
+  upgradeSaved,
   type HeroStatus,
 } from './fight-state.ts';
 
@@ -41,20 +41,7 @@ export function local(campaign: Campaign, encounter: Encounter): Local {
   if (!found) {
     const saved = store.get<Local | null>(`fight:${key}`, null);
     found = saved
-      ? {
-          ...saved,
-          state: {
-            ...withCurrentArt(campaign, encounter, saved.state),
-            fighters: withCurrentArt(campaign, encounter, saved.state).fighters.map((f) => ({
-              ...f,
-              kind: f.kind ?? (campaign.heroes.some((h) => h.key === f.id) ? 'hero' : 'foe'),
-              source: f.source ?? f.id,
-              conditions: f.conditions ?? [],
-            })),
-            log: saved.state.log ?? [],
-            event: saved.state.event ?? null,
-          },
-        }
+      ? { ...saved, state: upgradeSaved(campaign, encounter, saved.state) }
       : { started: false, state: freshFight(campaign, encounter) };
     fights.set(key, found);
   }

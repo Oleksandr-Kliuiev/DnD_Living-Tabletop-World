@@ -14,6 +14,7 @@ import {
   removeCondition,
   setConcentration,
   setTemp,
+  upgradeSaved,
   gridOf,
   moveFighter,
   nextTurn,
@@ -200,5 +201,32 @@ describe('a fight at the table', () => {
     state = heroStatus(state, { hero: 'finn', hp: 0, max: 20, saves: { ok: 1, fail: 3 }, at: 3 });
     expect(state.event).toBe('Финн погибает');
     expect(nextTurn({ ...state, turn: 0 }).turn).toBe(2);
+  });
+
+  it('opens a fight saved before Stage 1340 with heroes’ armour class and empty conditions', () => {
+    const old = {
+      encounter: 'dock',
+      round: 2,
+      turn: 1,
+      fighters: freshFight(campaign, encounter).fighters.map((f) => ({
+        id: f.id,
+        name: f.name,
+        side: f.side,
+        img: f.img,
+        x: f.x,
+        y: f.y,
+        init: f.init,
+        hp: f.hp,
+        maxHp: f.maxHp,
+        ac: f.kind === 'hero' ? null : f.ac,
+      })),
+    };
+    const state = upgradeSaved(campaign, encounter, old);
+    expect(state.fighters.map((f) => [f.id, f.kind, f.ac, f.conditions])).toEqual([
+      ['asya', 'hero', 14, []],
+      ['finn', 'hero', 14, []],
+      ['keeper', 'foe', 12, []],
+    ]);
+    expect([state.round, state.turn, state.log]).toEqual([2, 1, []]);
   });
 });
