@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { Hub, readPost, readStatus, ROOM } from './hub.ts';
+import { Hub, readPause, readPost, readStatus, ROOM, type RelayEvent } from './hub.ts';
 
 /**
  * The relay's HTTP side (ADR 0077), behind the site's proxy at the same origin:
@@ -11,6 +11,7 @@ import { Hub, readPost, readStatus, ROOM } from './hub.ts';
  *   bytes, only from an allowed origin) and learns how many books heard it;
  * - `POST /relay/v1/rooms/<room>/status`: a card posts its hero's hit points and death saving
  *   throws (ADR 0078), the same way and under the same limits;
+ * - `POST /relay/v1/rooms/<room>/pause`: a card asks the table for a pause, without a name (ADR 0080);
  * - `GET /relay/healthz`.
  *
  * Nothing is written to disk and no roll is logged.
@@ -24,7 +25,7 @@ export interface RelayOptions {
   readonly pingMs?: number;
 }
 
-const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status)$/;
+const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause)$/;
 
 function answer(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
@@ -106,7 +107,7 @@ export function createRelay(options: RelayOptions): Server {
     req: IncomingMessage,
     res: ServerResponse,
     room: string,
-    kind: 'roll' | 'status',
+    kind: RelayEvent,
   ) => {
     const origin = req.headers.origin;
     if (!origin || !options.origins.includes(origin)) {
@@ -118,7 +119,8 @@ export function createRelay(options: RelayOptions): Server {
       answer(res, 413, { error: 'size' });
       return;
     }
-    const data = kind === 'roll' ? readPost(text) : readStatus(text);
+    const data =
+      kind === 'roll' ? readPost(text) : kind === 'status' ? readStatus(text) : readPause(text);
     if (!data) {
       answer(res, 400, { error: 'shape' });
       return;
@@ -149,6 +151,8 @@ export function createRelay(options: RelayOptions): Server {
       void post(req, res, room, 'roll');
     } else if (match[2] === 'status' && req.method === 'POST') {
       void post(req, res, room, 'status');
+    } else if (match[2] === 'pause' && req.method === 'POST') {
+      void post(req, res, room, 'pause');
     } else {
       answer(res, 405, { error: 'method' });
     }

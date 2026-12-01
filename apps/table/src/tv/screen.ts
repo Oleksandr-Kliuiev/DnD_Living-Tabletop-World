@@ -1,3 +1,4 @@
+import { keepAwake } from '../awake.ts';
 import { dress, type Campaign } from '../data.ts';
 import { openBook } from '../packs/library.ts';
 import { DiceStage } from '../dice-stage.ts';
@@ -180,17 +181,8 @@ export function mountTv(host: HTMLElement, campaignId: string, options: TvOption
   tv.addEventListener('dblclick', full);
   window.addEventListener('keydown', onKey);
   wake();
-  let lock: { release: () => Promise<void> } | null = null;
-  void (
-    navigator as unknown as {
-      wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
-    }
-  ).wakeLock
-    ?.request('screen')
-    .then((sentinel) => {
-      lock = sentinel;
-    })
-    .catch(() => undefined);
+  // The TV stays awake, and wakes the lock again after the page was hidden (offline Stage 1360).
+  const letSleep = keepAwake();
   if (!options.embedded || options.onClose) tv.focus({ preventScroll: true });
 
   return {
@@ -200,7 +192,7 @@ export function mountTv(host: HTMLElement, campaignId: string, options: TvOption
       window.removeEventListener('keydown', onKey);
       window.clearTimeout(idle);
       window.clearTimeout(callTimer);
-      void lock?.release().catch(() => undefined);
+      letSleep();
       dice.hide();
       host.innerHTML = '';
     },

@@ -139,8 +139,23 @@ describe('rests (SRD 5.2.1)', () => {
       hitDice: 0,
       uses: {},
       inspired: true,
+      exhaustion: 0,
+      conditions: [],
     });
-    expect(longRest({ ...tired, inspired: false }, 30).inspired).toBeUndefined();
+    expect(longRest({ ...tired, inspired: false }, 30).inspired).toBe(false);
+  });
+
+  it('a Long Rest takes one level of Exhaustion and the Unconscious, keeps the rest', () => {
+    const after = longRest(
+      { ...full, hp: 0, exhaustion: 3, conditions: ['unconscious', 'poisoned'], coins: { gp: 7 } },
+      30,
+    );
+    expect(after).toMatchObject({
+      hp: 30,
+      exhaustion: 2,
+      conditions: ['poisoned'],
+      coins: { gp: 7 },
+    });
   });
 
   it('a mark pressed again gives the use back', () => {

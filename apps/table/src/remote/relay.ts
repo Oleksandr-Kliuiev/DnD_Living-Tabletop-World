@@ -17,46 +17,61 @@ function base(): string | null {
 
 export const relayAvailable = (): boolean => base() !== null;
 
+export interface RoomHandlers {
+  readonly roll: (roll: PublicRoll) => void;
+  /** Heroes' statuses (ADR 0078) of the book's `heroes`. */
+  readonly status?: {
+    readonly heroes: readonly string[];
+    readonly take: (status: HeroStatus) => void;
+  };
+  /** Whether the book hears its room (offline Stage 1350): open, or dropped and reconnecting. */
+  readonly link?: (up: boolean) => void;
+  /** A call for a pause from someone at the table, without a name (offline Stage 1360). */
+  readonly pause?: () => void;
+}
+
 /**
- * The book listens while it is open; the browser reconnects by itself after a drop. Each roll that
- * reads back correctly goes to `onRoll`, each hero's status (ADR 0078) of one of `heroes` to
- * `onStatus`, and `onLink` hears whether the room is reached. Returns the function that stops
- * listening.
+ * The book listens while it is open; the browser reconnects by itself after a drop. Each message
+ * reads back before it is handed on: a roll, a hero's status, a call for a pause. Returns the
+ * function that stops listening.
  */
-export function listenRoom(
-  room: string,
-  campaign: string,
-  onRoll: (roll: PublicRoll) => void,
-  onStatus?: { readonly heroes: readonly string[]; readonly take: (status: HeroStatus) => void },
-  onLink?: (up: boolean) => void,
-): () => void {
+export function listenRoom(room: string, campaign: string, on: RoomHandlers): () => void {
   const at = base();
   if (!at || typeof EventSource === 'undefined') return () => undefined;
   const source = new EventSource(`${at}${room}/events`);
-  // Whether the book hears its room (offline Stage 1350): open, or dropped and reconnecting.
-  if (onLink) {
+  const { link, status, pause } = on;
+  if (link) {
     source.addEventListener('open', () => {
-      onLink(true);
+      link(true);
     });
     source.addEventListener('error', () => {
-      onLink(false);
+      link(false);
     });
   }
   source.addEventListener('roll', (event: MessageEvent<string>) => {
     try {
       const roll = readRemoteRoll(JSON.parse(event.data), campaign);
-      if (roll) onRoll(roll);
+      if (roll) on.roll(roll);
     } catch {
       // Not a roll: ignored.
     }
   });
-  if (onStatus)
+  if (status)
     source.addEventListener('status', (event: MessageEvent<string>) => {
       try {
-        const status = readRemoteStatus(JSON.parse(event.data), campaign, onStatus.heroes);
-        if (status) onStatus.take(status);
+        const heard = readRemoteStatus(JSON.parse(event.data), campaign, status.heroes);
+        if (heard) status.take(heard);
       } catch {
         // Not a status: ignored.
+      }
+    });
+  if (pause)
+    source.addEventListener('pause', (event: MessageEvent<string>) => {
+      try {
+        const value = JSON.parse(event.data) as Record<string, unknown> | null;
+        if (value?.['v'] === 1 && value['campaign'] === campaign) pause();
+      } catch {
+        // Not a call: ignored.
       }
     });
   return () => {
@@ -67,6 +82,11 @@ export function listenRoom(
 /** What became of a sent roll: how many books heard it, or null when it did not get through. */
 export function sendRoll(room: string, roll: RemoteRoll): Promise<number | null> {
   return post(room, 'rolls', roll);
+}
+
+/** A call for a pause (offline Stage 1360): the book only, never the hero; a roll's answer. */
+export function sendPause(room: string, campaign: string): Promise<number | null> {
+  return post(room, 'pause', { v: 1, campaign });
 }
 
 /** A hero's status to the table's book (ADR 0078); the same answer as a roll's. */

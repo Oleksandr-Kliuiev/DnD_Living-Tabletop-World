@@ -53,3 +53,9 @@ Wizard at a level), `player/card-parts.ts` (their markup and the paper sheet ove
 `player/card-comfort.ts` (their presses); the card's link state lives in `player/card.ts`. The DM's
 book shows the phones heard on the TV's miniature (`dm/phones.ts`; `remote/relay.ts` reports the
 room's link). Styles `comfort.css`. Journeys `tests/table/comfort.spec.ts`.
+
+Offline Stage 1360 (ADR 0080) added the purse and found things (`player/purse.ts`), conditions on
+the card and what they do to its rolls (`player/ailments.ts`), their markup and presses
+(`player/card-belongings.ts`, `card-belongings-press.ts`), the call for a pause (`sendPause` in
+`remote/relay.ts`, the notice in `dm/phones.ts`) and awake screens (`awake.ts`). Styles
+`belongings.css`. Journeys `tests/table/belongings.spec.ts`.
