@@ -7,14 +7,8 @@ import { libraryBooks } from './sources.ts';
 
 /**
  * Every foe and every hero has a picture of their own: no two foes of one fight share a picture,
- * and no foe or hero is without one. Books listed in PENDING still await their art (the foe-art
- * program of 2026-12-01); the list shrinks with every pull request and ends empty.
+ * and no foe or hero is without one.
  */
-const PENDING = new Set<string>([
-  'marrow-crown',
-  'mountain-wedding',
-  'rain-check',
-]);
 
 type Picture = { src: string } | null;
 interface Fight {
@@ -23,7 +17,7 @@ interface Fight {
 }
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const books = (await libraryBooks(root)).filter((book) => !PENDING.has(book.id));
+const books = await libraryBooks(root);
 
 describe('foe and hero art', () => {
   it.each(books.map((book) => [book.id, book] as const))('%s', async (_id, spec) => {
