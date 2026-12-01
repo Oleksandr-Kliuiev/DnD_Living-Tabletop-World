@@ -119,11 +119,12 @@ test('a figure moved next to its target is in reach; one far away is said first'
   // Next to the hero: one square to its right.
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  await page.mouse.move(to.x + to.width * 1.5, to.y + to.height / 2, { steps: 8 });
+  // Slow engines (WebKit on CI) need the pointer to rest on the square before it is let go.
+  await page.mouse.move(to.x + to.width * 1.5, to.y + to.height / 2, { steps: 16 });
+  await page.waitForTimeout(150);
   await page.mouse.up();
-  await expect(page.locator('.target-btn.side-party').first().locator('small')).toContainText(
-    '5 фт',
-  );
+  // «5 фт» exactly: «15 фт» also contains it.
+  await expect(page.locator('.target-btn.side-party').first().locator('small')).toHaveText(/^5 фт/);
   await expect(page.locator('.board-cell.is-reach')).not.toHaveCount(0);
   await page.locator('.target-btn.side-party').first().click();
   await expect(page.locator('.slip-warn')).toHaveCount(0);
