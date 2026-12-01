@@ -10,7 +10,7 @@ import { mod } from './words.ts';
  */
 export const MAX_LEVEL = 20;
 
-const HIT_DIE: Readonly<Record<string, number>> = {
+export const HIT_DIE: Readonly<Record<string, number>> = {
   barbarian: 12,
   fighter: 10,
   paladin: 10,

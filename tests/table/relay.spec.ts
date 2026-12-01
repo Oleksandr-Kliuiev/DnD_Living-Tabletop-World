@@ -62,7 +62,7 @@ test('with the book closed the phone says to say the number aloud', async ({ bro
   const phone = await phoneContext.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
   await phone.getByRole('button', { name: /^Атлетика/ }).click();
-  await expect(phone.locator('.tv-heard')).toHaveText(/закрыта: назовите результат вслух/, {
+  await expect(phone.locator('.tv-heard')).toHaveText(/закрыта: называйте результаты вслух/, {
     timeout: 10_000,
   });
   await phoneContext.close();

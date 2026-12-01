@@ -23,6 +23,7 @@ import { fightHeard, fightStatus } from './fight-heard.ts';
 import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from './fight.ts';
 import { BOOKMARKS, chapterOfLeaf, leavesOf, type Leaf, type SpreadView } from './leaves.ts';
 import { bindMonitor, monitorMarkup } from './monitor.ts';
+import { bindPhones } from './phones.ts';
 import { cluesSpread, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
 import { Tray, trayMarkup } from './tray.ts';
@@ -134,6 +135,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     }, ms);
     return corner;
   };
+  // The players' phones on the TV's miniature (offline Stage 1350).
+  const phones = bindPhones(dm, campaign, toast);
   cleanups.push(
     onRoll((roll) => {
       preview(9000)?.roll(
@@ -155,10 +158,13 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       {
         heroes: campaign.heroes.map((hero) => hero.key),
         take: (status) => {
+          phones.heard(status.hero);
           if (fightStatus(campaign, status)) redrawFight();
         },
       },
+      phones.link,
     ),
+    phones.stop,
   );
 
   const leafAt = (i: number): Leaf => leaves[i] ?? { kind: 'title' };
