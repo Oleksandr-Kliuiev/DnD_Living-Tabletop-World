@@ -18,7 +18,9 @@ import { mountTv, type TvHandle } from '../tv/screen.ts';
 import { ABILITY, SKILLS } from '../words.ts';
 import { heroesSpread, peopleSpread, worldSpread } from './atlas.ts';
 import { personCard } from './cards.ts';
-import { bindBoardDrag, fightAction, fightPanel, fightSpread, startFight } from './fight.ts';
+import { bindBoardDrag } from './fight-drag.ts';
+import { fightHeard, fightStatus } from './fight-heard.ts';
+import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from './fight.ts';
 import { BOOKMARKS, chapterOfLeaf, leavesOf, type Leaf, type SpreadView } from './leaves.ts';
 import { bindMonitor, monitorMarkup } from './monitor.ts';
 import { cluesSpread, referenceSpread } from './notes.ts';
@@ -54,6 +56,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
             <div class="page-body"></div><div class="card-layer" hidden></div>
             <footer class="folio"><span class="folio-n"></span>${faceSwitch}<button type="button" class="turn" data-act="next" aria-label="Дальше">${icon('right')}</button></footer>
           </section>
+          <div class="sheet-layer" hidden></div>
           <span class="ribbon-mark" hidden></span>
           <button type="button" class="ribbon-tail" data-act="to-ribbon" hidden title="К ленте" aria-label="К ленте: страница, где остановились"></button>
           ${raw(trayMarkup(campaign.ui, h`<button type="button" class="tray-sound" data-act="sound" aria-pressed="true" aria-label="Звук кубиков">${icon('sound')}</button>${raw(monitorMarkup())}`.text))}
@@ -79,11 +82,14 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   const leftBody = must<HTMLElement>(dm, '.page.left .page-body');
   const rightBody = must<HTMLElement>(dm, '.page.right .page-body');
   const cardLayer = must<HTMLElement>(dm, '.card-layer');
+  const sheetLayer = must<HTMLElement>(dm, '.sheet-layer');
   const toasts = must<HTMLElement>(dm, '.toasts');
   const pip = must<HTMLElement>(dm, '.pip');
   const tvHere = must<HTMLElement>(dm, '.tv-here');
   const privateDice = new DiceStage(dm, { campaign: () => campaign.id, who: 'Только вам' });
   const tray = new Tray(must<HTMLElement>(dm, '.tray'), campaign, privateDice);
+  // The fight's rolls are the DM's own, thrown briefly and kept in the tray's log (ADR 0078 §2).
+  useRoller((spec) => tray.throw(spec, 'self', 1400));
   const cleanups: (() => void)[] = [];
 
   const toast = (text: string, action?: { label: string; run: () => void }) => {
@@ -136,8 +142,23 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       );
     }),
     bindMonitor(dm, campaign, { here: () => placeHere(), openHere, toast }),
-    // Players' rolls from their phones (ADR 0077), thrown on the TV like the DM's public rolls.
-    listenRoom(tableRoom(campaign.id), campaign.id, rollOnTable),
+    // Players' rolls from their phones (ADR 0077), thrown on the TV like the DM's public rolls; in
+    // a fight a hero's attack and damage wait on the sheet, and the heroes' hit points come in
+    // (ADR 0078).
+    listenRoom(
+      tableRoom(campaign.id),
+      campaign.id,
+      (heard) => {
+        rollOnTable(heard);
+        if (fightHeard(campaign, heard)) redrawFight();
+      },
+      {
+        heroes: campaign.heroes.map((hero) => hero.key),
+        take: (status) => {
+          if (fightStatus(campaign, status)) redrawFight();
+        },
+      },
+    ),
   );
 
   const leafAt = (i: number): Leaf => leaves[i] ?? { kind: 'title' };
@@ -184,6 +205,11 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     const view = spreadOf(leaf);
     leftBody.innerHTML = view.left.text;
     rightBody.innerHTML = view.right.text;
+    // A started fight is one sheet across the book (ADR 0078 §1).
+    sheetLayer.innerHTML = view.sheet?.text ?? '';
+    sheetLayer.hidden = !view.sheet;
+    showTurn();
+    must<HTMLElement>(dm, '.spread').classList.toggle('is-sheet', Boolean(view.sheet));
     leftBody.scrollTop = 0;
     rightBody.scrollTop = 0;
     cardLayer.hidden = true;
@@ -208,11 +234,29 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     spread.classList.add(`turn-${turn}`);
   };
 
-  const redrawFight = () => {
-    const panel = dm.querySelector<HTMLElement>('.fight-panel');
-    const key = panel?.dataset['encounter'];
-    if (panel && key) panel.innerHTML = fightPanel(campaign, key).text;
-  };
+  function redrawFight(): void {
+    const leaf = leafAt(index);
+    if (leaf.kind !== 'fight') return;
+    const sheet = fightSheetOf(campaign, leaf.encounter);
+    if (sheet === null) {
+      // Before the start: the right page with the board as it is now.
+      rightBody.innerHTML = fightSpread(campaign, leaf.encounter).right.text;
+      return;
+    }
+    // Drawn again in place: the slip keeps its scroll.
+    const slip = sheetLayer.querySelector('.slip')?.scrollTop ?? 0;
+    sheetLayer.innerHTML = sheet;
+    const next = sheetLayer.querySelector('.slip');
+    if (next) next.scrollTop = slip;
+    showTurn();
+  }
+  /** The faces scroll sideways in a crowded fight: whoever's turn it is stays in view. */
+  function showTurn(): void {
+    const faces = sheetLayer.querySelector<HTMLElement>('.faces');
+    const turn = faces?.querySelector<HTMLElement>('li.is-turn');
+    if (faces && turn)
+      faces.scrollLeft = turn.offsetLeft - (faces.clientWidth - turn.offsetWidth) / 2;
+  }
   bindBoardDrag(campaign, dm, redrawFight);
 
   const cast = (view: TvView, button: HTMLElement | null) => {
@@ -226,10 +270,11 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     const target = (event.target as Element).closest<HTMLElement>('[data-act]');
     if (!target || !dm.contains(target)) return;
     const act = target.dataset['act'] ?? '';
-    const panelKey = target.closest<HTMLElement>('.fight-panel')?.dataset['encounter'] ?? null;
-    if (act.startsWith('fight-') && fightAction(campaign, target, panelKey)) {
-      redrawFight();
-      return;
+    if (act.startsWith('fight-')) {
+      const done = fightAction(campaign, target);
+      if (done === 'redraw') redrawFight();
+      if (done === 'page') go(index);
+      if (done) return;
     }
     switch (act) {
       case 'go':

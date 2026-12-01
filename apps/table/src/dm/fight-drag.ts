@@ -1,0 +1,56 @@
+import type { Campaign } from '../data.ts';
+import { gridOf, moveFighter } from './fight-state.ts';
+import { encounterOf, local, save } from './fight-store.ts';
+import { focus } from './fight-ui.ts';
+import { pick } from './fight.ts';
+
+/** The figure a press on the board means: a click is a pick, a drag a move. */
+export function bindBoardDrag(campaign: Campaign, root: HTMLElement, redraw: () => void): void {
+  root.addEventListener('pointerdown', (event) => {
+    const token = (event.target as Element).closest<HTMLElement>('[data-token]');
+    const holder = token?.closest<HTMLElement>('.fight-panel, .fsheet');
+    const board = token?.closest<HTMLElement>('.board');
+    const encounter = encounterOf(campaign, holder?.dataset['encounter']);
+    if (!token || !board || !holder || !encounter) return;
+    event.preventDefault();
+    token.setPointerCapture(event.pointerId);
+    const [w, hgt] = gridOf(encounter);
+    const box = board.getBoundingClientRect();
+    const from = { x: event.clientX, y: event.clientY };
+    let moved = false;
+    const place = (e: PointerEvent) => {
+      const x = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 0.999);
+      const y = Math.min(Math.max((e.clientY - box.top) / box.height, 0), 0.999);
+      return { x, y, cx: Math.floor(x * w), cy: Math.floor(y * hgt) };
+    };
+    const move = (e: PointerEvent) => {
+      if (!moved && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 6) return;
+      moved = true;
+      token.classList.add('is-dragging');
+      const p = place(e);
+      token.style.left = `${(p.x * 100).toFixed(2)}%`;
+      token.style.top = `${(p.y * 100).toFixed(2)}%`;
+    };
+    const up = (e: PointerEvent) => {
+      token.removeEventListener('pointermove', move);
+      token.removeEventListener('pointerup', up);
+      token.removeEventListener('pointercancel', up);
+      const id = token.dataset['token'] ?? '';
+      const now = local(campaign, encounter);
+      if (!moved) {
+        if (now.started && holder.classList.contains('fsheet')) {
+          focus(encounter.key);
+          pick(campaign, now, id);
+          redraw();
+        }
+        return;
+      }
+      const p = place(e);
+      save(campaign, { ...now, state: moveFighter(now.state, [w, hgt], id, p.cx, p.cy) }, false);
+      redraw();
+    };
+    token.addEventListener('pointermove', move);
+    token.addEventListener('pointerup', up);
+    token.addEventListener('pointercancel', up);
+  });
+}

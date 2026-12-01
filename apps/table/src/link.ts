@@ -1,3 +1,5 @@
+import type { Condition } from './fight/conditions.ts';
+import type { DeathSaves } from './fight/rules.ts';
 import type { RollResult } from './roll.ts';
 
 /**
@@ -19,6 +21,28 @@ export interface Fighter {
   readonly hp: number | null;
   readonly maxHp: number | null;
   readonly ac: number | null;
+  /** Offline Stage 1340 (ADR 0078); a fight saved before it has none of these. */
+  /** What the figure is in the book and its key there: a joined copy keeps its foe's key. */
+  readonly kind?: 'hero' | 'foe' | 'person';
+  readonly source?: string;
+  readonly temp?: number;
+  readonly conditions?: readonly Condition[];
+  readonly concentrating?: boolean;
+  /** A hero's death saving throws as the phone last told them, and when it told. */
+  readonly saves?: DeathSaves;
+  readonly heard?: number;
+}
+
+/** A line of the fight's log; a public one may be shown on the TV. */
+export interface LogLine {
+  readonly round: number;
+  readonly text: string;
+  readonly public?: boolean;
+  /** Damage `amount` dealt by `by` to `to` (fighters' ids), for the summary. */
+  readonly by?: string;
+  readonly to?: string;
+  readonly amount?: number;
+  readonly fell?: string;
 }
 
 export interface FightState {
@@ -26,6 +50,9 @@ export interface FightState {
   readonly round: number;
   readonly turn: number;
   readonly fighters: readonly Fighter[];
+  readonly log?: readonly LogLine[];
+  /** The last public line, for the TV. */
+  readonly event?: string | null;
 }
 
 export type TvView =

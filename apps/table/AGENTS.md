@@ -36,3 +36,12 @@ Offline Stages 1300–1330 added: `party.ts` (party size and the table's level, 
 `packs/families.ts` and `packs/keep-books.ts` (the library's filter and keeping a book offline in a
 browser). `pnpm run table:library` builds the client with every book; `table:build` with the starter
 only (the journeys use it).
+
+Offline Stage 1340 (ADR 0078) worked the fight through: `src/fight/` holds the SRD rules as pure,
+tested functions (`conditions.ts`, `rules.ts`: attack outcome, advantage, cover, reach, movement,
+concentration, death saves); `src/dm/fight-state.ts` (+ `fight-summary.ts`) the fight's state and
+log; `fight-store.ts` where a fight is kept and what the TV gets; `fight.ts` the presses,
+`fight-sheet.ts` + `fight-slip.ts` the started fight as one sheet across the book, `fight-ui.ts` the
+step the DM is at, `fight-drag.ts` the board's pointer, `fight-heard.ts` players' attacks and heroes'
+statuses from the relay. The card keeps death saves (`player/death.ts`) and sends the hero's status
+(`remote/status.ts`). Styles `fight-sheet.css`, `fight-slip.css`, `fight-steps.css`, `death.css`.

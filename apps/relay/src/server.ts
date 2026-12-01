@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { Hub, readPost, ROOM } from './hub.ts';
+import { Hub, readPost, readStatus, ROOM } from './hub.ts';
 
 /**
  * The relay's HTTP side (ADR 0077), behind the site's proxy at the same origin:
@@ -9,6 +9,8 @@ import { Hub, readPost, ROOM } from './hub.ts';
  *   `pingMs` so proxies keep the stream open);
  * - `POST /relay/v1/rooms/<room>/rolls`: a player's card posts one roll (JSON, at most `MAX_BODY`
  *   bytes, only from an allowed origin) and learns how many books heard it;
+ * - `POST /relay/v1/rooms/<room>/status`: a card posts its hero's hit points and death saving
+ *   throws (ADR 0078), the same way and under the same limits;
  * - `GET /relay/healthz`.
  *
  * Nothing is written to disk and no roll is logged.
@@ -22,7 +24,7 @@ export interface RelayOptions {
   readonly pingMs?: number;
 }
 
-const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls)$/;
+const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status)$/;
 
 function answer(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
@@ -100,7 +102,12 @@ export function createRelay(options: RelayOptions): Server {
     res.on('error', stop);
   };
 
-  const post = async (req: IncomingMessage, res: ServerResponse, room: string) => {
+  const post = async (
+    req: IncomingMessage,
+    res: ServerResponse,
+    room: string,
+    kind: 'roll' | 'status',
+  ) => {
     const origin = req.headers.origin;
     if (!origin || !options.origins.includes(origin)) {
       answer(res, 403, { error: 'origin' });
@@ -111,12 +118,12 @@ export function createRelay(options: RelayOptions): Server {
       answer(res, 413, { error: 'size' });
       return;
     }
-    const data = readPost(text);
+    const data = kind === 'roll' ? readPost(text) : readStatus(text);
     if (!data) {
       answer(res, 400, { error: 'shape' });
       return;
     }
-    const sent = hub.post(room, addressOf(req), data);
+    const sent = hub.post(room, addressOf(req), data, kind);
     if (!sent.ok) {
       answer(res, 429, { error: 'busy' });
       return;
@@ -139,7 +146,9 @@ export function createRelay(options: RelayOptions): Server {
     if (match[2] === 'events' && req.method === 'GET') {
       listen(req, res, room);
     } else if (match[2] === 'rolls' && req.method === 'POST') {
-      void post(req, res, room);
+      void post(req, res, room, 'roll');
+    } else if (match[2] === 'status' && req.method === 'POST') {
+      void post(req, res, room, 'status');
     } else {
       answer(res, 405, { error: 'method' });
     }

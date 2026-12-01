@@ -127,11 +127,16 @@ export interface StatBlock {
   readonly speedFt: number;
   readonly abilities: Readonly<Record<Ability, number>>;
   readonly initiativeBonus: number;
+  /** Saving throw bonuses by ability (every library creature has them; older packs may not). */
+  readonly savingThrows?: Readonly<Partial<Record<Ability, number>>>;
   readonly attacksPerAction: number;
   readonly attacks: readonly {
     readonly name: string;
     readonly bonus: number;
+    readonly kind?: string;
     readonly reachFt?: number;
+    readonly normalRangeFt?: number;
+    readonly longRangeFt?: number;
     readonly damage: {
       readonly count: number;
       readonly sides: number;

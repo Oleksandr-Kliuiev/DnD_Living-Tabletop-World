@@ -21,8 +21,9 @@ export const LIMITS: Limits = {
   listenersPerRoom: 4,
   listeners: 1000,
   rooms: 1000,
-  postsPerAddress: 60,
-  postsPerRoom: 120,
+  // A whole table posts from one home address: rolls and the heroes' statuses (ADR 0078).
+  postsPerAddress: 150,
+  postsPerRoom: 240,
 };
 
 /** A room is 128 random bits in base64url, made by the DM's device. */
@@ -72,15 +73,18 @@ export class Hub {
     };
   }
 
-  /** Passes `data` to the room's listeners; counts against the address and the room first. */
-  post(room: string, address: string, data: string): Post {
+  /**
+   * Passes `data` to the room's listeners as `event` (a roll, or a hero's status: ADR 0078);
+   * counts against the address and the room first.
+   */
+  post(room: string, address: string, data: string, event: 'roll' | 'status' = 'roll'): Post {
     if (
       !this.#count(`a:${address}`, this.#limits.postsPerAddress) ||
       !this.#count(`r:${room}`, this.#limits.postsPerRoom)
     )
       return { ok: false, reason: 'busy' };
     const members = this.#rooms.get(room);
-    for (const listener of members ?? []) listener.send('roll', data);
+    for (const listener of members ?? []) listener.send(event, data);
     return { ok: true, heard: members?.size ?? 0 };
   }
 
@@ -125,5 +129,45 @@ export function readPost(text: string): string | null {
     who: v['who'],
     title: v['title'],
     result,
+  });
+}
+
+/**
+ * A hero's status from a card (ADR 0078): which hero, its hit points and death saving throws. Only
+ * small whole numbers pass; the object is written anew. The book checks the hero against its book.
+ */
+export function readStatus(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const short = (x: unknown, max: number) =>
+    typeof x === 'string' && x.length > 0 && x.length <= max;
+  const small = (x: unknown, max: number) =>
+    typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= max;
+  const saves = v['saves'];
+  if (typeof saves !== 'object' || saves === null) return null;
+  const s = saves as Record<string, unknown>;
+  if (
+    v['v'] !== 1 ||
+    !short(v['campaign'], 80) ||
+    !short(v['hero'], 80) ||
+    !small(v['hp'], 999) ||
+    !small(v['max'], 999) ||
+    !small(s['ok'], 3) ||
+    !small(s['fail'], 3)
+  )
+    return null;
+  return JSON.stringify({
+    v: 1,
+    campaign: v['campaign'],
+    hero: v['hero'],
+    hp: v['hp'],
+    max: v['max'],
+    saves: { ok: s['ok'], fail: s['fail'] },
   });
 }

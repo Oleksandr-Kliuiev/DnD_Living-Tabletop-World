@@ -24,6 +24,8 @@ export interface SpreadView {
   readonly head: string;
   readonly left: Html;
   readonly right: Html;
+  /** One sheet across both pages instead of them: a started fight (ADR 0078 §1). */
+  readonly sheet?: Html;
 }
 
 export function leavesOf(campaign: Campaign): Leaf[] {

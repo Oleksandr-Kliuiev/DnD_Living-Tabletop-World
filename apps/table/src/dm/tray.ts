@@ -175,7 +175,8 @@ export class Tray {
     this.throw(this.#spec(), where);
   }
 
-  throw(spec: RollSpec, where: 'self' | 'table'): void {
+  /** Throws `spec` for the DM or for the table and keeps it in the tray's log; `quick` as `DiceStage.show`. */
+  throw(spec: RollSpec, where: 'self' | 'table', quick?: number): RollResult {
     const result = roll(spec);
     this.#log.unshift({ result, where, at: new Date() });
     this.#log.length = Math.min(this.#log.length, 10);
@@ -187,6 +188,7 @@ export class Tray {
       )
       .join('');
     if (where === 'table') rollOnTable({ campaign: this.#campaign.id, result });
-    else void this.#stage.show(result);
+    else void this.#stage.show(result, undefined, quick);
+    return result;
   }
 }

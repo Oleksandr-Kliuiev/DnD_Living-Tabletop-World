@@ -18,19 +18,23 @@ import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '..
 import { closeThrow, openThrow } from './throw.ts';
 import { atLevel, MAX_LEVEL } from '../levels.ts';
 import type { RemoteRoll } from '../remote/message.ts';
-import { sendRoll } from '../remote/relay.ts';
+import { sendRoll, sendStatus } from '../remote/relay.ts';
+import { deathSave, hurtAtZero, type DeathSaves } from '../fight/rules.ts';
+import { deathMarkup, NO_SAVES } from './death.ts';
 import { joinedRoom, sendsToTv, setSendsToTv } from '../remote/room.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
  * the player's own phone. Everything rolls with a press — the background dims and the obsidian
- * dice fall across the card. Hit points and spent spell slots stay on this phone.
+ * dice fall across the card. Hit points and spent spell slots stay on this phone; at 0 hit points
+ * the card keeps death saving throws, and the hero's status goes to the table's book (ADR 0078).
  */
 interface Kept {
   readonly hp: number;
   readonly slots: readonly number[];
   /** The maximum the hit points were kept against: a new level adds its gain (offline Stage 1310). */
   readonly max?: number;
+  readonly saves?: DeathSaves;
 }
 
 const SIDES: readonly Sides[] = [4, 6, 8, 10, 12, 20, 100];
@@ -77,6 +81,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       <div class="vital"><b>${s.speedFt}</b><span>футов</span></div>
       <button type="button" class="vital is-roll" data-p="roll" data-formula="1к20${signed(initiative(s)).replace('−', '-')}" data-label="Инициатива" data-d20="1"><b>${signed(initiative(s))}</b><span>Инициатива</span></button>
     </section>
+    <div class="death-slot">${kept.hp === 0 ? deathMarkup(kept.saves ?? NO_SAVES) : ''}</div>
     <section class="abilities">${ABILITIES.map((a) => {
       const m = abilityMod(s, a);
       const save = saveBonus(s, a);
@@ -179,6 +184,39 @@ export function mountPlayer(
     kept = next;
     store.set(key, kept);
   };
+  // The hero's hit points and death saves to the table's book (ADR 0078): a moment after the last
+  // change (ten presses of «−1» are one message: the whole table shares one address and the relay
+  // counts posts by it) and every 30 seconds while the card is open, so a book opened later hears
+  // them too.
+  let pending = 0;
+  const tellSoon = () => {
+    window.clearTimeout(pending);
+    pending = window.setTimeout(tellStatus, 700);
+  };
+  const tellStatus = () => {
+    const room = joinedRoom(campaign.id);
+    if (!room || document.visibilityState === 'hidden') return;
+    void sendStatus(room, {
+      v: 1,
+      campaign: campaign.id,
+      hero: hero.key,
+      hp: kept.hp,
+      max,
+      saves: kept.saves ?? NO_SAVES,
+    });
+  };
+  const paintHp = () => {
+    must<HTMLElement>(root, '.hp-now').textContent = String(kept.hp);
+    root.classList.toggle('is-down', kept.hp === 0);
+    must<HTMLElement>(root, '.death-slot').innerHTML =
+      kept.hp === 0 ? deathMarkup(kept.saves ?? NO_SAVES).text : '';
+    tellSoon();
+  };
+  const beat = window.setInterval(tellStatus, 30_000);
+  const onVisible = () => {
+    tellStatus();
+  };
+  document.addEventListener('visibilitychange', onVisible);
   // A roll for the TV goes to the table's room; the line under the header says what became of it.
   const heard = must<HTMLElement>(root, '.tv-heard');
   let sent = 0;
@@ -228,9 +266,29 @@ export function mountPlayer(
         0,
         Math.min(hero.sheet.hitPoints.max, kept.hp + Number(target.dataset['delta'] ?? 0)),
       );
-      save({ ...kept, hp });
-      must<HTMLElement>(root, '.hp-now').textContent = String(hp);
-      root.classList.toggle('is-down', hp === 0);
+      // Any hit point back ends the dying: the saves start again from nothing.
+      save({ ...kept, hp, saves: hp > 0 ? NO_SAVES : (kept.saves ?? NO_SAVES) });
+      paintHp();
+    } else if (what === 'death') {
+      const result = roll({
+        label: 'Спасбросок от смерти',
+        dice: [{ sides: 20, count: 1 }],
+        modifier: 0,
+      });
+      const d20 = result.dice[0]?.value ?? 1;
+      const after = deathSave(kept.saves ?? NO_SAVES, d20);
+      save(
+        after.state === 'up'
+          ? { ...kept, hp: 1, saves: NO_SAVES }
+          : { ...kept, saves: after.saves },
+      );
+      const who = `${hero.name} · спасбросок`;
+      paintHp();
+      void openThrow(root, { campaign: campaign.id, who, title: 'От смерти', result });
+      tellTable({ v: 1, campaign: campaign.id, who, title: 'От смерти', result });
+    } else if (what === 'death-hurt') {
+      save({ ...kept, saves: hurtAtZero(kept.saves ?? NO_SAVES, false) });
+      paintHp();
     } else if (what === 'slot') {
       const level = Number(target.dataset['level'] ?? 0);
       const i = Number(target.dataset['i'] ?? 0);
@@ -243,10 +301,9 @@ export function mountPlayer(
         slot.classList.toggle('is-spent', Number(slot.dataset['i']) < (slots[level] ?? 0));
       }
     } else if (what === 'rest') {
-      save({ hp: max, slots: [], max });
-      must<HTMLElement>(root, '.hp-now').textContent = String(hero.sheet.hitPoints.max);
+      save({ hp: max, slots: [], max, saves: NO_SAVES });
       for (const slot of root.querySelectorAll('.slot')) slot.classList.remove('is-spent');
-      root.classList.remove('is-down');
+      paintHp();
     } else if (what === 'level') {
       store.set(levelKey, at + Number(target.dataset['delta'] ?? 0));
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -263,7 +320,11 @@ export function mountPlayer(
     }
   });
   root.classList.toggle('is-down', kept.hp === 0);
+  tellStatus();
   return () => {
+    window.clearInterval(beat);
+    window.clearTimeout(pending);
+    document.removeEventListener('visibilitychange', onVisible);
     closeThrow();
   };
 }
