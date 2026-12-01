@@ -200,6 +200,11 @@ export function mountPlayer(
   const heard = must<HTMLElement>(root, '.tv-heard');
   let link: 'ok' | 'closed' | 'down' | null = null;
   let retry = 0;
+  // Answers can come back out of order (a slow one after a later one): only the answer to the
+  // newest question says the state.
+  let asked = 0;
+  let newest = 0;
+  const ask = () => (asked += 1);
   const paintLink = () => {
     if (!joinedRoom(campaign.id)) return;
     root.dataset['link'] = link ?? '';
@@ -213,7 +218,9 @@ export function mountPlayer(
             : 'Броски только на этом телефоне';
     heard.dataset['state'] = link === 'ok' ? 'heard' : 'missed';
   };
-  const answered = (count: number | null) => {
+  const answered = (n: number, count: number | null) => {
+    if (n < newest) return;
+    newest = n;
     link = count === null ? 'down' : count === 0 ? 'closed' : 'ok';
     paintLink();
     window.clearTimeout(retry);
@@ -222,6 +229,7 @@ export function mountPlayer(
   const tellStatus = () => {
     const room = joinedRoom(campaign.id);
     if (!room || document.visibilityState === 'hidden') return;
+    const n = ask();
     void sendStatus(room, {
       v: 1,
       campaign: campaign.id,
@@ -229,14 +237,16 @@ export function mountPlayer(
       hp: kept.hp,
       max,
       saves: kept.saves ?? NO_SAVES,
-    }).then(answered);
+    }).then((count) => {
+      answered(n, count);
+    });
   };
   const beat = window.setInterval(tellStatus, 30_000);
   const onVisible = () => {
     tellStatus();
   };
   const onOffline = () => {
-    answered(null);
+    answered(ask(), null);
   };
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('online', onVisible);
@@ -245,7 +255,10 @@ export function mountPlayer(
   const tellTable = (message: RemoteRoll) => {
     const room = joinedRoom(campaign.id);
     if (!room || !sendsToTv(campaign.id)) return;
-    void sendRoll(room, message).then(answered);
+    const n = ask();
+    void sendRoll(room, message).then((count) => {
+      answered(n, count);
+    });
   };
   const throwRoll = (spec: RollSpec) => {
     const { title, kind } = caption(spec.label);
