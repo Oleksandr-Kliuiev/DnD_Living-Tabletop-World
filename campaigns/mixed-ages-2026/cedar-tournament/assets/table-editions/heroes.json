@@ -50,7 +50,7 @@
     },
     "eido": {
       "gender": "m",
-      "build": "cleric-healer",
+      "build": "paladin-herald",
       "shield": false,
       "weapons": [
         "quarterstaff"

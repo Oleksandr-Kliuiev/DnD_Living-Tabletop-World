@@ -65,7 +65,7 @@ export const ARMOR: Readonly<Record<string, Armor>> = {
 export const SHIELD = { bonus: 2, name: 'Щит', art: 'items/stag-shield' } as const;
 
 export interface Build {
-  readonly classId: 'fighter' | 'rogue' | 'cleric' | 'wizard' | 'barbarian' | 'monk';
+  readonly classId: 'fighter' | 'rogue' | 'cleric' | 'wizard' | 'barbarian' | 'monk' | 'paladin';
   readonly abilities: Abilities;
   readonly skills: readonly string[];
   readonly expertise?: readonly string[];
@@ -74,6 +74,8 @@ export interface Build {
   readonly unarmored?: Ability;
   readonly shield: boolean;
   readonly weapons: readonly string[];
+  /** The spells a hero of a spellcasting class has by the build; the card adds the class's set. */
+  readonly spells?: readonly string[];
   /** Words of a hero's description that call for this build (lower case, stems). */
   readonly signs: readonly string[];
 }
@@ -217,6 +219,8 @@ export const CLASS: Readonly<
       readonly die: number;
       readonly saves: readonly Ability[];
       readonly caster: boolean;
+      /** The ability a spellcasting class casts with. */
+      readonly casting?: Ability;
       /** Whether a hero of the class may carry a shield at all. */
       readonly shields: boolean;
       /** Feet the class adds to the speed at the level the books begin at. */
@@ -228,9 +232,10 @@ export const CLASS: Readonly<
 > = {
   fighter: { die: 10, saves: ['str', 'con'], caster: false, shields: true },
   rogue: { die: 8, saves: ['dex', 'int'], caster: false, shields: false },
-  cleric: { die: 8, saves: ['wis', 'cha'], caster: true, shields: true },
-  wizard: { die: 6, saves: ['int', 'wis'], caster: true, shields: false },
+  cleric: { die: 8, saves: ['wis', 'cha'], caster: true, casting: 'wis', shields: true },
+  wizard: { die: 6, saves: ['int', 'wis'], caster: true, casting: 'int', shields: false },
   barbarian: { die: 12, saves: ['str', 'con'], caster: false, shields: true },
+  paladin: { die: 10, saves: ['wis', 'cha'], caster: true, casting: 'cha', shields: true },
   monk: {
     die: 8,
     saves: ['str', 'dex'],
@@ -244,4 +249,5 @@ export const CLASS: Readonly<
 export const ORIGIN: Readonly<Partial<Record<Build['classId'], Build['classId']>>> = {
   barbarian: 'fighter',
   monk: 'rogue',
+  paladin: 'cleric',
 };

@@ -56,7 +56,7 @@
     },
     "zin-echo": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"

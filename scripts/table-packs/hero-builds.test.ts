@@ -39,7 +39,7 @@ describe('a hero’s build', () => {
   });
 
   it('gives each class three builds, and a class its armour', () => {
-    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard', 'barbarian', 'monk'])
+    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard', 'barbarian', 'monk', 'paladin'])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
       new Set(
@@ -53,7 +53,7 @@ describe('a hero’s build', () => {
       Object.values(BUILDS)
         .filter((b) => b.shield)
         .map((b) => b.classId),
-    ).toEqual(['fighter', 'cleric', 'cleric', 'barbarian']);
+    ).toEqual(['fighter', 'cleric', 'cleric', 'barbarian', 'paladin', 'paladin']);
     // A Barbarian wears none: Constitution stands beside Dexterity.
     expect([...wears('barbarian')]).toEqual([null]);
   });
@@ -84,6 +84,10 @@ describe('a hero’s build', () => {
     expect(ac('monk-open-hand')).toBe(16);
     expect(ac('monk-wanderer')).toBe(15);
     expect(ac('monk-sage')).toBe(16);
+    // A Paladin's chain mail and shield.
+    expect(ac('paladin-guardian')).toBe(18);
+    expect(ac('paladin-avenger')).toBe(16);
+    expect(ac('paladin-herald')).toBe(17);
   });
 });
 
@@ -280,6 +284,35 @@ describe('the hero of a book who takes a new class', () => {
       armorClass: 16,
       hitPoints: { max: 24 },
       weapons: ['unarmed', 'quarterstaff'],
+    });
+  });
+
+  it('makes a Paladin of a cleric with a half-caster’s slots — and none in a world without magic', () => {
+    const cleric = {
+      ...sheet('cleric'),
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0], expended: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'cleric', ability: 'wis', spells: ['healing-word'] }],
+    };
+    const made = sheetWith(cleric, { build: 'paladin-guardian' });
+    expect(made).toMatchObject({
+      classes: [{ classId: 'paladin', level: 3 }],
+      savingThrows: ['wis', 'cha'],
+      armorClass: 18,
+      // d10 at the first level, six a level after, Constitution +2 a level.
+      hitPoints: { max: 28 },
+      spellSlots: { max: [3, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'paladin', ability: 'cha', spells: ['bless', 'shield-of-faith'] }],
+    });
+    const without = sheetWith(cleric, { build: 'paladin-guardian' }, false, false);
+    expect(without).toMatchObject({
+      classes: [{ classId: 'paladin', level: 3 }],
+      spellSlots: { max: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [],
+    });
+    // A cleric who stays a cleric keeps the spells the edition gave.
+    expect(sheetWith(cleric, { build: 'cleric-healer' })).toMatchObject({
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'cleric', spells: ['healing-word'] }],
     });
   });
 

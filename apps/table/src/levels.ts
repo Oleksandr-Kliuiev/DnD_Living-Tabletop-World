@@ -85,7 +85,8 @@ function pactSlots(at: number): number[] {
   return slots;
 }
 
-function slotsAt(classId: string, at: number): number[] | null {
+/** A class's spell slots at a level, first to ninth circle; null for a class without any. */
+export function slotsAt(classId: string, at: number): number[] | null {
   const row = FULL.has(classId) ? FULL_SLOTS : HALF.has(classId) ? HALF_SLOTS : null;
   if (classId === 'warlock') return pactSlots(at);
   if (!row) return null;

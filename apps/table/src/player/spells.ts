@@ -1,5 +1,6 @@
 import type { Ability, Sheet } from '../data.ts';
 import { abilityMod, level, spellPower } from '../sheet.ts';
+import { MORE_SETS, MORE_SPELLS } from './spells-more.ts';
 import { discipleBonus } from './subclass.ts';
 
 /**
@@ -37,7 +38,7 @@ export interface Spell {
   readonly up?: string;
 }
 
-export const SPELLS: Readonly<Record<string, Spell>> = {
+const FIRST_SPELLS: Readonly<Record<string, Spell>> = {
   // Cantrips
   'fire-bolt': {
     name: 'Огненный снаряд',
@@ -343,12 +344,15 @@ export const SPELLS: Readonly<Record<string, Spell>> = {
   },
 };
 
+/** Every spell the card knows: the first four classes' here, the others' in `spells-more.ts`. */
+export const SPELLS: Readonly<Record<string, Spell>> = { ...FIRST_SPELLS, ...MORE_SPELLS };
+
 /**
  * The standard set of a class by its level: what a hero of the book has prepared beside the spells
  * its book names. The numbers follow the class tables loosely (three cantrips; six spells of the
  * circles at the 3rd level, nine at the 5th) so a card stays short enough to read at the table.
  */
-const SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
+const FIRST_SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
   cleric: [
     [1, 'sacred-flame'],
     [1, 'guidance'],
@@ -392,6 +396,11 @@ const SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
     [11, 'hold-person'],
     [12, 'thunderwave'],
   ],
+};
+
+const SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
+  ...FIRST_SETS,
+  ...MORE_SETS,
 };
 
 /** The highest circle the sheet has slots for. */

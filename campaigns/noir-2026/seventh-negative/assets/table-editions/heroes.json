@@ -25,7 +25,8 @@
     },
     "yana-bruk": {
       "gender": "f",
-      "build": "cleric-pilgrim",
+      "build": "paladin-herald",
+      "shield": false,
       "weapons": [
         "quarterstaff"
       ]

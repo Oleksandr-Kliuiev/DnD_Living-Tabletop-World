@@ -10,12 +10,18 @@
  * A book whose heroes carry no arms — editors, cooks, organisers — keeps its weapons and wears the
  * same protection under a plain name: the class is the rules', the look is the book's.
  */
-import { BARBARIAN, MONK } from './hero-build-classes.ts';
+import { slotsAt } from '../../apps/table/src/levels.ts';
+import { BARBARIAN, MONK, PALADIN } from './hero-build-classes.ts';
 import { ARMOR, CLASS, FIRST_FOUR, ORIGIN, SHIELD, type Build } from './hero-build-table.ts';
 
 export { ARMOR, CLASS, ORIGIN, SHIELD, type Armor, type Build } from './hero-build-table.ts';
 
-export const BUILDS: Readonly<Record<string, Build>> = { ...FIRST_FOUR, ...BARBARIAN, ...MONK };
+export const BUILDS: Readonly<Record<string, Build>> = {
+  ...FIRST_FOUR,
+  ...BARBARIAN,
+  ...MONK,
+  ...PALADIN,
+};
 
 const mod = (score: number): number => Math.floor((score - 10) / 2);
 
@@ -45,9 +51,16 @@ type Sheet = Record<string, unknown> & {
 /**
  * The edition's sheet with the build laid over it; `plain` marks a book without arms. A build of
  * another class makes the hero that class (offline Stage 1632): its hit die and saving throws,
- * and no spells where the class has none. A choice the rules do not know leaves the sheet be.
+ * no spells where the class has none, and where it casts — the class's slots at the hero's level
+ * and the build's spells, unless the book's own casters have none (`magic`): a world without
+ * magic stays without it. A choice the rules do not know leaves the sheet be.
  */
-export function sheetWith(sheet: Sheet, choice: BuildChoice | undefined, plain = false): Sheet {
+export function sheetWith(
+  sheet: Sheet,
+  choice: BuildChoice | undefined,
+  plain = false,
+  magic = true,
+): Sheet {
   const build = choice ? BUILDS[choice.build] : undefined;
   const first = sheet.classes[0];
   if (!choice || !build || !first) return sheet;
@@ -55,6 +68,8 @@ export function sheetWith(sheet: Sheet, choice: BuildChoice | undefined, plain =
   const max =
     rules.die + (first.level - 1) * (rules.die / 2 + 1) + first.level * mod(build.abilities.con);
   const changed = first.classId !== build.classId;
+  const none = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const casts = rules.caster && magic && rules.casting && build.spells?.length;
   return {
     ...sheet,
     ...(changed
@@ -62,15 +77,13 @@ export function sheetWith(sheet: Sheet, choice: BuildChoice | undefined, plain =
           classes: [{ ...first, classId: build.classId }, ...sheet.classes.slice(1)],
           savingThrows: [...rules.saves],
           ...(rules.speed ? { speedFt: Number(sheet['speedFt'] ?? 30) + rules.speed } : {}),
-          ...(rules.caster
-            ? {}
-            : {
-                spellSlots: {
-                  max: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-                  expended: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-                },
-                spellcasting: [],
-              }),
+          spellSlots: {
+            max: casts ? (slotsAt(build.classId, first.level) ?? none) : none,
+            expended: none,
+          },
+          spellcasting: casts
+            ? [{ source: build.classId, ability: rules.casting, spells: [...(build.spells ?? [])] }]
+            : [],
         }
       : {}),
     abilities: build.abilities,

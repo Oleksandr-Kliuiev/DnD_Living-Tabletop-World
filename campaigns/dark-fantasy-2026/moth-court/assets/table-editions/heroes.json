@@ -50,7 +50,7 @@
     },
     "yust-vern": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"
