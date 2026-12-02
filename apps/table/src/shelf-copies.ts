@@ -9,6 +9,7 @@ const REASON: Readonly<Record<CopyReason, string>> = {
   evening: 'перед вечером',
   load: 'перед загрузкой файла',
   restore: 'перед возвратом копии',
+  group: 'перед удалением группы',
 };
 
 const when = (at: number): string =>

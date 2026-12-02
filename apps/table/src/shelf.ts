@@ -12,6 +12,8 @@ import { onUpdated, UPDATED_WORDS } from './offline.ts';
 import { takeCopy } from './packs/state-copies.ts';
 import { loadState, peekState, StateFileError } from './packs/state-file.ts';
 import { copiesMarkup, copyPress } from './shelf-copies.ts';
+import { activeId } from './groups.ts';
+import { groupsButton, mountGroups, paintTile } from './shelf-groups.ts';
 
 /**
  * The first screen (offline Stage 1210): the shelf of books on this table — the starter book the
@@ -30,9 +32,11 @@ function bookTile(book: ShelfBook): string {
       ${
         playerOnly()
           ? h`<a class="primary" href="#player-${book.id}">${icon('people')}<span>Экран игрока</span></a>`
-          : h`<a class="primary" href="#dm-${book.id}">${icon('book')}<span>Книга мастера</span></a>
-      <a class="cast is-wide" href="#tv-${book.id}">${icon('tv')}<span>Телевизор</span></a>
-      <a class="cast is-wide" href="#player-${book.id}">${icon('people')}<span>Экран игрока</span></a>`
+          : // The group of players the DM's book was last opened for (offline Stage 1600).
+            h`<a class="primary" data-open="dm" href="#dm-${activeId(book.id)}">${icon('book')}<span>Книга мастера</span></a>
+      <a class="cast is-wide" data-open="tv" href="#tv-${activeId(book.id)}">${icon('tv')}<span>Телевизор</span></a>
+      <a class="cast is-wide" data-open="player" href="#player-${activeId(book.id)}">${icon('people')}<span>Экран игрока</span></a>
+      ${groupsButton(book)}`
       }
       ${book.source === 'device' ? h`<button type="button" class="cast is-quiet" data-remove="${book.id}">${icon('close')}<span>Убрать с устройства</span></button>` : ''}
     </div>
@@ -114,8 +118,19 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     void paintKeeping(shelf, books);
   };
 
+  const groups = mountGroups(
+    app,
+    (id) => books.find((b) => b.id === id),
+    (book) => {
+      const tile = shelf.querySelector<HTMLElement>(`.shelf-book[data-book="${book.id}"]`);
+      if (tile) paintTile(tile, book);
+      paintKeep();
+    },
+  );
+
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element;
+    if (groups.press(target)) return;
     const remove = target.closest<HTMLElement>('[data-remove]');
     const keep = target.closest<HTMLElement>('[data-keep]');
     const forget = target.closest<HTMLElement>('[data-forget]');
@@ -181,6 +196,8 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   };
   const onChange = (event: Event) => {
     const input = event.target as HTMLInputElement;
+    // Only the two file pickers: a group's name typed in its window is not theirs.
+    if (input.type !== 'file') return;
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
@@ -233,6 +250,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   }
   return () => {
     unfind();
+    groups.stop();
     offUpdated();
     window.removeEventListener('online', onNetwork);
     window.removeEventListener('offline', onNetwork);

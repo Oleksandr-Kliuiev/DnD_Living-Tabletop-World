@@ -1,3 +1,4 @@
+import { bookOf, groupName, groupOpen } from './groups.ts';
 import type { ShelfEntry } from './packs/shelf.ts';
 
 /**
@@ -293,13 +294,23 @@ export function anyone(campaign: Campaign, key: string): Person | Hero | undefin
 export const placeName = (campaign: Campaign, key: string): string =>
   campaign.places[key]?.name ?? key;
 
+/**
+ * The group of players a DM's book is open for, in words, once the book has more than one
+ * (offline Stage 1600); '' otherwise.
+ */
+export function groupWords(campaign: Campaign): string {
+  const group = groupOpen(campaign.id);
+  return group ? groupName(group) : '';
+}
+
 /** Applies the campaign's binding: accent, materials and lettering, as CSS custom properties. */
 export function dress(element: HTMLElement, book: Campaign | ShelfEntry): void {
   const m = book.materials;
   // Absolute: a relative url() inside a custom property resolves against the stylesheet using it.
   const url = (name: string) =>
     m[name] ? `url("${new URL(m[name], document.baseURI).href}")` : 'none';
-  element.dataset['campaign'] = book.id;
+  // A group of the book (offline Stage 1600) wears the book's own binding.
+  element.dataset['campaign'] = bookOf(book.id);
   element.dataset['lettering'] = book.lettering;
   element.style.setProperty('--accent', book.accent);
   element.style.setProperty('--leather', url('cover'));

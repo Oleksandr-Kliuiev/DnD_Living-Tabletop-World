@@ -1,3 +1,4 @@
+import { bookOf } from './groups.ts';
 import type { Condition } from './fight/conditions.ts';
 import type { DeathSaves } from './fight/rules.ts';
 import type { RollResult } from './roll.ts';
@@ -125,7 +126,8 @@ function nativeShell(): NativeShell | null {
 /** The DM's book tells LTW DM which book's TV screen its external screen shows. */
 export function showBookOnNativeTv(book: string): void {
   const shell = nativeShell();
-  if (shell?.app === 'dm') shell.post({ type: 'table-tv', book });
+  // The shell knows books, not their groups (offline Stage 1600): the screen follows the state.
+  if (shell?.app === 'dm') shell.post({ type: 'table-tv', book: bookOf(book) });
 }
 
 window.addEventListener('ltw-native', (event: Event) => {

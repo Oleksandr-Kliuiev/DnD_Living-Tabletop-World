@@ -1,6 +1,6 @@
 import { MAX_LEVEL } from '../levels.ts';
 import { baseLevel, chosenLevel, partySizes } from '../party.ts';
-import type { Campaign, Chapter } from '../data.ts';
+import { groupWords, type Campaign, type Chapter } from '../data.ts';
 import { h, icon, paragraphs, raw, store } from '../html.ts';
 import { unsaved } from '../keep.ts';
 import { evening, plural } from '../words.ts';
@@ -36,6 +36,7 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
       <span class="eyebrow">Книга мастера</span>
       <h1 class="book-title">${campaign.title}</h1>
       <p class="book-world">${campaign.world.worldName ?? ''}</p>
+      ${groupWords(campaign) ? h`<p class="book-group">Группа игроков: <b>${groupWords(campaign)}</b></p>` : ''}
       <div class="ornament-rule"></div>
       ${paragraphs(brief.intent)}
       <dl class="facts compact">

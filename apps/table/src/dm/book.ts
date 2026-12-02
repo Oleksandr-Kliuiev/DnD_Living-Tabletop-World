@@ -1,5 +1,5 @@
 import { chooseLevel, chooseSize, chosenLevel } from '../party.ts';
-import { dress, type Campaign } from '../data.ts';
+import { dress, groupWords, type Campaign } from '../data.ts';
 import { DiceStage } from '../dice-stage.ts';
 import { setSound, soundOn } from '../sound.ts';
 import { h, icon, must, raw } from '../html.ts';
@@ -59,7 +59,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       <div class="book">
         <div class="spread">
           <section class="page left">
-            <header class="running"><a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}<span>Полка</span></a><span class="dm-campaign">${campaign.title}</span><span class="dm-running is-narrow"></span></header>
+            <header class="running"><a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}<span>Полка</span></a><span class="dm-campaign">${campaign.title}${groupWords(campaign) ? ` · ${groupWords(campaign)}` : ''}</span><span class="dm-running is-narrow"></span></header>
             <div class="page-body" tabindex="0" role="region" aria-label="Левая страница"></div>
             <footer class="folio"><button type="button" class="turn" data-act="prev" aria-label="Назад">${icon('left')}</button>${faceSwitch}<button type="button" class="folio-note" data-act="note" title="Заметка на полях этой страницы">${icon('pen')}<span>Заметка</span></button><span class="folio-n"></span></footer>
           </section>

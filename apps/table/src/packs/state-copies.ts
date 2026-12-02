@@ -9,7 +9,7 @@ import { saveState, type StateFile } from './state-file.ts';
  * fight begun anew, an evening erased. They do not outlive the site's data: a browser that clears
  * the state clears them too, and only the state file saves from that.
  */
-export type CopyReason = 'evening' | 'load' | 'restore';
+export type CopyReason = 'evening' | 'load' | 'restore' | 'group';
 
 export interface StateCopy {
   /** When it was taken; the copy's key. */

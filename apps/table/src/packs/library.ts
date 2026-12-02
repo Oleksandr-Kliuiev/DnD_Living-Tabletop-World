@@ -1,4 +1,5 @@
 import type { Campaign } from '../data.ts';
+import { bookOf } from '../groups.ts';
 import { forgetBook, keepBook, storedBook, storedBooks } from './device.ts';
 import { PackError, readPack, type ReadPack } from './format.ts';
 import { resolvePaths } from './paths.ts';
@@ -80,8 +81,13 @@ const withDefaults = (book: Campaign): Campaign => ({
   ui: (book as { readonly ui?: Campaign['ui'] }).ui ?? {},
 });
 
-/** Opens a book: its JSON with every picture path turned into an address this page can use. */
-export function openBook(id: string): Promise<Campaign> {
+/**
+ * Opens a book: its JSON with every picture path turned into an address this page can use. A
+ * group's name (`<book>.<n>`, offline Stage 1600) opens the same book under that name.
+ */
+export function openBook(name: string): Promise<Campaign> {
+  const id = bookOf(name);
+  if (id !== name) return openBook(id).then((book) => ({ ...book, id: name }));
   let loading = campaigns.get(id);
   if (!loading) {
     loading = (async () => {

@@ -2,6 +2,16 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — several groups for one book, 2026-12-02
+
+- Owner: «Да, слить и выложить» for queue 1, then «давай не выкладывай, а приступай к следующему
+  этапу» (`reviews/OWNER_TABLE_BETWEEN_EVENINGS_2026-12-02.json`): the merge stands, the
+  deployment is called off, and the next stage begins — offline 1600, several groups of players for
+  one book (finding 13), the first of queue 2. Stages 1610 and 1620, queue 3 and finding 17 are
+  not authorized. Merging and deploying stay the owner's.
+- Status: Stage 1600 done on `claude/offline-1600-groups` from main fb2fdd63 (ADR 0098, report
+  `reports/OFFLINE_1600_COMPLETION.md`). Not merged, not deployed.
+
 ## Request — at the table (queue 1), 2026-12-02
 
 - Owner: «Да, и предложи дальнейшие этапы», then «Да» to queue 1
@@ -15,8 +25,10 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-1570-hand-to-a-player`, `claude/offline-1580-rest-area-saves`,
   `claude/offline-1590-handing-heroes-out`); ADRs 0095–0097; reports
   `reports/OFFLINE_1550_COMPLETION.md` … `reports/OFFLINE_1590_COMPLETION.md` (the last holds the
-  stack's validation and the layout audit). Not merged, not deployed; a deploy needs the relay's
-  `hub.ts` and `server.ts` with the client (the route `tell`, a status's `device`).
+  stack's validation and the layout audit). Merged 2026-12-02 on the owner's «Да, слить и
+  выложить» as PRs 167–171 (main fb2fdd63); the deployment was called off by his next word, so the
+  VPS stays on release 8d9c90eb. A deploy needs the relay's `hub.ts` and `server.ts` with the
+  client (the route `tell`, a status's `device`).
 
 ## Request — the second readiness pass, 2026-12-02
 
