@@ -7,9 +7,11 @@ import {
   readKept,
   readPause,
   readPost,
+  readScreen,
   readStatus,
   readTable,
   ROOM,
+  tvOf,
   type RelayEvent,
 } from './hub.ts';
 
@@ -31,6 +33,9 @@ import {
  * - `POST /relay/v1/rooms/<room>/restore`: the book posts its copy of a hero back to the cards;
  * - `POST /relay/v1/rooms/<room>/table`: the book posts the table's level and the heroes' names to
  *   the cards (ADR 0091);
+ * - `GET /relay/v1/rooms/<room>/tv`: a TV on another device listens (SSE) for what the book shows;
+ * - `POST /relay/v1/rooms/<room>/screen`: the book posts the screen's state or a roll for the table
+ *   to those screens (ADR 0092; at most `MAX_KEPT_BODY` bytes);
  * - `GET /relay/healthz`.
  *
  * Nothing is written to disk and no roll is logged.
@@ -47,7 +52,7 @@ export interface RelayOptions {
 }
 
 const PATH =
-  /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore|table)$/;
+  /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore|table|tv|screen)$/;
 
 function answer(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
@@ -137,7 +142,8 @@ export function createRelay(options: RelayOptions): Server {
       return;
     }
     const copy = kind === 'kept' || kind === 'restore';
-    const text = await readBody(req, copy ? MAX_KEPT_BODY : MAX_BODY);
+    const large = copy || kind === 'screen';
+    const text = await readBody(req, large ? MAX_KEPT_BODY : MAX_BODY);
     if (text === null) {
       answer(res, 413, { error: 'size' });
       return;
@@ -153,7 +159,9 @@ export function createRelay(options: RelayOptions): Server {
               ? readKept(text, kind === 'restore')
               : kind === 'table'
                 ? readTable(text)
-                : readConditions(text);
+                : kind === 'screen'
+                  ? readScreen(text)
+                  : readConditions(text);
     if (!data) {
       answer(res, 400, { error: 'shape' });
       return;
@@ -161,7 +169,8 @@ export function createRelay(options: RelayOptions): Server {
     // What the book sends (the heroes' conditions, its copy of a hero) goes to the cards' side of
     // the room, everything else to the book's.
     const toCards = kind === 'conditions' || kind === 'restore' || kind === 'table';
-    const sent = hub.post(toCards ? cardsOf(room) : room, addressOf(req), data, kind);
+    const side = kind === 'screen' ? tvOf(room) : toCards ? cardsOf(room) : room;
+    const sent = hub.post(side, addressOf(req), data, kind);
     if (!sent.ok) {
       answer(res, 429, { error: 'busy' });
       return;
@@ -191,6 +200,10 @@ export function createRelay(options: RelayOptions): Server {
       void post(req, res, room, 'pause');
     } else if (match[2] === 'cards' && req.method === 'GET') {
       listen(req, res, cardsOf(room));
+    } else if (match[2] === 'tv' && req.method === 'GET') {
+      listen(req, res, tvOf(room));
+    } else if (match[2] === 'screen' && req.method === 'POST') {
+      void post(req, res, room, 'screen');
     } else if (match[2] === 'conditions' && req.method === 'POST') {
       void post(req, res, room, 'conditions');
     } else if (

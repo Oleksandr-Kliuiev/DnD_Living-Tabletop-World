@@ -184,7 +184,8 @@ export function readStatus(text: string): string | null {
  * heroes' conditions from the DM's fight to the cards (ADR 0084), a card's kept state to the book
  * and the book's copy back to the cards (ADR 0088).
  */
-export type RelayEvent = 'roll' | 'status' | 'pause' | 'conditions' | 'kept' | 'restore' | 'table';
+export type RelayEvent =
+  'roll' | 'status' | 'pause' | 'conditions' | 'kept' | 'restore' | 'table' | 'screen';
 
 /**
  * A hero's kept state (offline Stage 1440, ADR 0088): from a card to the book (`kept`; `state` is
@@ -248,6 +249,9 @@ export function readPause(text: string): string | null {
 
 /** The cards' side of a room (ADR 0084): phones listen there, so a book's listeners count alone. */
 export const cardsOf = (room: string): string => `${room}~cards`;
+
+/** The screens' side of a room (ADR 0092): a TV on another device listens there. */
+export const tvOf = (room: string): string => `${room}~tv`;
 
 const MAX_HEROES = 12;
 const MAX_CONDITIONS = 20;
@@ -328,4 +332,25 @@ export function readTable(text: string): string | null {
     names.push({ hero: h['hero'], name: h['name'] });
   }
   return JSON.stringify({ v: 1, campaign: v['campaign'], level, heroes: names });
+}
+
+/**
+ * What the DM's book shows, for a TV on another device (offline Stage 1500, ADR 0092): the screen's
+ * state or a roll thrown for the table. The relay checks the envelope and passes the body as it
+ * is, under the larger body's limit; the screen reads every field of it anew.
+ */
+export function readScreen(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const { campaign, type, body } = v;
+  if (v['v'] !== 1 || typeof campaign !== 'string' || campaign.length === 0) return null;
+  if (campaign.length > 80 || (type !== 'state' && type !== 'roll')) return null;
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
+  return JSON.stringify({ v: 1, campaign, type, body });
 }

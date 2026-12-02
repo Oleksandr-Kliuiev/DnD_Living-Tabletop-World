@@ -264,3 +264,28 @@
 .book-find-field input::-webkit-search-cancel-button {
   appearance: none;
 }
+
+/* «Телевизор на другом устройстве» (offline Stage 1500): the address as a code and in words. */
+.far-code {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+.far-code .qr {
+  width: 132px;
+  height: 132px;
+}
+.far-address {
+  margin: 0 0 6px;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 480px) {
+  .far-code {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+}

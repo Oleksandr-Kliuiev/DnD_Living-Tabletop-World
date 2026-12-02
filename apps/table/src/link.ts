@@ -142,7 +142,23 @@ window.addEventListener('ltw-native', (event: Event) => {
   }
 });
 
+/**
+ * A TV on another device (offline Stage 1500, ADR 0092): the book hands each state and roll to
+ * `far`, which sends it over the relay; a far screen hands what it heard back through `fromFar`.
+ */
+let far:
+  | ((message: { type: 'state'; state: TvState } | { type: 'roll'; roll: PublicRoll }) => void)
+  | null = null;
+export function sendFar(to: typeof far): void {
+  far = to;
+}
+export function fromFar(heard: { state: TvState } | { roll: PublicRoll }): void {
+  if ('state' in heard) receive({ ltw: MARK, type: 'state', state: heard.state });
+  else receive({ ltw: MARK, type: 'roll', roll: heard.roll });
+}
+
 function send(message: Message): void {
+  if (message.type === 'state' || message.type === 'roll') far?.(message);
   channel?.postMessage(message);
   nativeShell()?.post({ type: 'table-state', data: JSON.stringify(message) });
   for (const target of [tvWindow, window.opener as Window | null]) {

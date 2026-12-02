@@ -41,6 +41,8 @@ import { keepOffline } from './offline.ts';
 import { askToKeep } from './keep.ts';
 import { joinRoom, splitRoom } from './remote/room.ts';
 import { giveName, nameFromLink } from './hero-names.ts';
+import { fromFar } from './link.ts';
+import { listenScreen } from './remote/relay.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -151,7 +153,21 @@ async function render(): Promise<void> {
     leave = mountPrint(app, atTable(campaign));
   } else if (screen === 'tv') {
     const tv = mountTv(app, campaign.id, { embedded: false });
-    leave = tv.destroy;
+    // On another device than the DM's (offline Stage 1500): the book's screen comes over the relay.
+    const stopFar = room
+      ? listenScreen(room, campaign.id, {
+          state: (state) => {
+            fromFar({ state });
+          },
+          roll: (roll) => {
+            fromFar({ roll });
+          },
+        })
+      : () => undefined;
+    leave = () => {
+      stopFar();
+      tv.destroy();
+    };
   } else {
     const hero = campaign.heroes.find((x) => x.key === rest);
     if (room) joinRoom(campaign.id, room);
