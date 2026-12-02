@@ -127,9 +127,16 @@ function recharged(sheet: Sheet, kept: Kept, back: (recharge: Recharge) => numbe
   return { ...kept, uses: Object.fromEntries(uses) };
 }
 
-/** What a Short Rest's end gives back: one use of some features, all of others. */
-export const endShortRest = (sheet: Sheet, kept: Kept): Kept =>
-  recharged(sheet, kept, (r) => (r === 'short-one' ? 1 : r === 'short-all' ? Infinity : 0));
+/**
+ * What a Short Rest's end gives back: one use of some features, all of others — and a Warlock's
+ * Pact Magic slots (offline Stage 1639).
+ */
+export const endShortRest = (sheet: Sheet, kept: Kept): Kept => {
+  const next = recharged(sheet, kept, (r) =>
+    r === 'short-one' ? 1 : r === 'short-all' ? Infinity : 0,
+  );
+  return sheet.classes[0]?.classId === 'warlock' ? { ...next, slots: [] } : next;
+};
 
 /**
  * A Long Rest (SRD 5.2.1): all hit points and Hit Point Dice back, every spell slot and feature use,

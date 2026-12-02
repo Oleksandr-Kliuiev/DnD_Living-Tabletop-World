@@ -58,7 +58,7 @@
     },
     "niva": {
       "gender": "f",
-      "build": "wizard-artificer",
+      "build": "warlock-hexer",
       "weapons": [
         "quarterstaff"
       ]

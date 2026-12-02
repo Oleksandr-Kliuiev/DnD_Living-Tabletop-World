@@ -143,6 +143,13 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
   if (classId === 'paladin') return strike.hit * (strike.damage * twice + 9 * 0.4);
   // A Ranger's mark adds a die to each blow, the Hunter's prey a die a round.
   if (classId === 'ranger') return strike.hit * ((strike.damage + 3.5) * twice + 4.5 * 0.8);
+  // A Warlock's blast — a beam, two from the fifth level — with Charisma from the second level
+  // and the hex's die on each beam that hits.
+  if (classId === 'warlock') {
+    const beams = level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
+    const hit = hitChance(prof + mod(a.cha), ac);
+    return hit * beams * (5.5 + (level >= 2 ? Math.max(0, mod(a.cha)) : 0) + 3.5);
+  }
   // A Druid's wisp each round, and from the third level a moonbeam that burns a foe three rounds
   // of four (half on a save).
   if (classId === 'druid') {

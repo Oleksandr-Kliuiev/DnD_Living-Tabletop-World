@@ -1,6 +1,7 @@
 import type { Ability, Sheet } from '../data.ts';
 import { abilityMod, level, spellPower } from '../sheet.ts';
 import { potentSpellcasting } from './classes/druid.ts';
+import { agonizingBlast } from './classes/warlock.ts';
 import { MORE_SETS, MORE_SPELLS } from './spells-more.ts';
 import { discipleBonus } from './subclass.ts';
 
@@ -448,12 +449,18 @@ export function spellDice(sheet: Sheet, id: string): string | null {
   const power = spellPower(sheet);
   if (!spell?.dice || !power) return null;
   const d = spell.dice;
-  const count = spell.level === 0 ? d.count * cantripDice(level(sheet)) : d.count;
+  // A cantrip of several beams grows in beams, not in dice (a Warlock's blast).
+  const count = spell.level === 0 && !d.each ? d.count * cantripDice(level(sheet)) : d.count;
   // A Life cleric's healing with a slot gives more (Disciple of Life).
   const life = d.kind === 'heal' && spell.level > 0 ? discipleBonus(sheet, spell.level) : 0;
   // A Druid's Potent Spellcasting adds to a cantrip's damage.
   const potent = d.kind === 'damage' && spell.level === 0 ? potentSpellcasting(sheet) : 0;
-  const plus = (d.plus ?? 0) + (d.mod ? abilityMod(sheet, power.ability) : 0) + life + potent;
+  const plus =
+    (d.plus ?? 0) +
+    (d.mod ? abilityMod(sheet, power.ability) : 0) +
+    life +
+    potent +
+    agonizingBlast(sheet, id);
   const tail = plus === 0 ? '' : plus > 0 ? `+${String(plus)}` : `−${String(-plus)}`;
   return `${String(count)}к${String(d.sides)}${tail}`;
 }

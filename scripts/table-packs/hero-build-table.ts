@@ -76,7 +76,8 @@ export interface Build {
     | 'ranger'
     | 'bard'
     | 'druid'
-    | 'sorcerer';
+    | 'sorcerer'
+    | 'warlock';
   readonly abilities: Abilities;
   readonly skills: readonly string[];
   readonly expertise?: readonly string[];
@@ -236,6 +237,8 @@ export const CLASS: Readonly<
       readonly shields: boolean;
       /** Feet the class adds to the speed at the level the books begin at. */
       readonly speed?: number;
+      /** The age a book is written for at least, for a hero of it to take the class. */
+      readonly fromAge?: number;
       /** A class that is its magic: no hero takes it in a book whose heroes cast nothing. */
       readonly magicOnly?: true;
       /** What a hero of the class carries in a book without arms, where others keep their own. */
@@ -267,6 +270,15 @@ export const CLASS: Readonly<
     shields: false,
     magicOnly: true,
   },
+  warlock: {
+    die: 8,
+    saves: ['wis', 'cha'],
+    caster: true,
+    casting: 'cha',
+    shields: false,
+    magicOnly: true,
+    fromAge: 12,
+  },
   monk: {
     die: 8,
     saves: ['str', 'dex'],
@@ -285,4 +297,5 @@ export const ORIGIN: Readonly<Partial<Record<Build['classId'], Build['classId']>
   bard: 'rogue',
   druid: 'cleric',
   sorcerer: 'wizard',
+  warlock: 'wizard',
 };

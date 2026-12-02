@@ -95,11 +95,21 @@
     `levels.ts`, for the build, the level and the count of a fight), and Charisma beside
     Dexterity in the armour class (the build's `unarmored`). Five spells the card lacked. Taken
     from a Wizard, in a share of the books: the rest are the Warlock's.
+15. **The Warlock** (Stage 1639): the Pact Magic — slots of one circle (`levels.ts`), back after a
+    Short Rest (`hero-state.ts`), and the spells panel and the rest's sheet say so; the Eldritch
+    Invocations — a player's choice, of which the card takes one for each the table gives and
+    counts the Agonizing Blast in the blast's roll; Magical Cunning, Contact Patron, the Mystic
+    Arcanum; the Fiend Patron's Blessing, spells, Own Luck, Resilience and Hurl Through Hell. The
+    blast grows in beams, not in dice. Six spells the card lacked. Taken from a Wizard, the ones
+    the Sorcerer left.
+16. **A patron who is a fiend is for a book of twelve and older** (`CLASS.fromAge`): the SRD has
+    no other patron, and a book written for the youngest takes no Warlock. In a book without arms
+    the patron's features are named without the Dark One.
 
 ## Consequences
 
 - 40 books have a Barbarian, 31 a Paladin (25 with spells, six in books without magic), 20 a
-  Monk, 16 a Ranger, nine a Bard (seven with spells), six a Druid, 13 a Sorcerer. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
+  Monk, 16 a Ranger, nine a Bard (seven with spells), six a Druid, 13 a Sorcerer, 16 a Warlock. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
   the Ranger is taken from a Rogue.
 - Thirteen books have no Barbarian: three have four heroes and the others one Fighter, or all of
   them in the smallest party.

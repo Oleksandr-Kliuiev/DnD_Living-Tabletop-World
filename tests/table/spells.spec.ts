@@ -49,3 +49,19 @@ test('the 5th level opens the third circle; a fighter has no spell book', async 
   await expect(page.locator('.player .hero-name-plate')).toBeVisible();
   await expect(page.locator('.spell-book')).toHaveCount(0);
 });
+
+/**
+ * Offline Stage 1639: a Long Rest gives the spent slots back on the page at once — the marks had
+ * stayed until the card was opened again.
+ */
+test('a Long Rest clears the spent slots on the card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#player-lighthouse-mika');
+  const first = page.locator('.spell-book .slot[data-level="0"]').first();
+  await first.click();
+  await expect(first).toHaveClass(/is-spent/);
+  await page.getByRole('button', { name: 'Долгий отдых' }).click();
+  await page.getByRole('button', { name: 'Отдохнуть' }).click();
+  await expect(page.locator('.player-sheet')).toHaveCount(0);
+  await expect(page.locator('.spell-book .slot.is-spent')).toHaveCount(0);
+});

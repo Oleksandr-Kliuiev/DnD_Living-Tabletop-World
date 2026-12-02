@@ -250,5 +250,10 @@ Offline Stage 1632 (ADR 0105): a class beyond the four. Each has its file under
 book without arms (`sheet.plain`) where the rules' own are not the book's tone — and is wired into
 `features.ts` `featuresAt`, `subclass.ts` `SUBCLASSES` and, for a second attack, `levels.ts`
 `attacksAt`. Its builds, hit die and saving throws are the pack builder's
-(`scripts/table-packs/hero-builds.ts`). The Barbarian is the first; the order of the others is in
-ADR 0105.
+(`scripts/table-packs/hero-builds.ts`, `hero-build-table.ts`, `hero-build-classes.ts`). All eight
+are written (Stages 1632–1639): Barbarian, Monk, Paladin, Ranger, Bard, Druid, Sorcerer, Warlock.
+A class that casts has its spells and its set by level in `player/spells-more.ts`; what a class
+adds to the sheet's own sums is in the sums — a Bard's Jack of All Trades in `sheet.ts`, a Druid's
+Potent Spellcasting and a Warlock's Agonizing Blast in `spells.ts` `spellDice`, a Draconic
+Sorcerer's hit points in `levels.ts` `draconicHp`, a Warlock's slots back after a Short Rest in
+`hero-state.ts` `endShortRest`.

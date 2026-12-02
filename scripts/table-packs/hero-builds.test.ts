@@ -52,6 +52,7 @@ describe('a hero’s build', () => {
       'bard',
       'druid',
       'sorcerer',
+      'warlock',
     ])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
@@ -127,6 +128,10 @@ describe('a hero’s build', () => {
     expect(ac('sorcerer-flame')).toBe(15);
     expect(ac('sorcerer-storm')).toBe(15);
     expect(ac('sorcerer-charmer')).toBe(14);
+    // A Warlock's leather, or studded leather.
+    expect(ac('warlock-hexer')).toBe(13);
+    expect(ac('warlock-seeker')).toBe(13);
+    expect(ac('warlock-emissary')).toBe(14);
   });
 });
 
@@ -413,6 +418,25 @@ describe('the hero of a book who takes a new class', () => {
         { source: 'sorcerer', ability: 'cha', spells: ['fire-bolt', 'burning-hands'] },
       ],
     });
+  });
+
+  it('makes a Warlock of a wizard with the pact’s slots, for a book of twelve and older', () => {
+    const wizard = {
+      ...sheet('wizard'),
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0], expended: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'wizard', ability: 'int', spells: ['fire-bolt'] }],
+    };
+    expect(sheetWith(wizard, { build: 'warlock-hexer' })).toMatchObject({
+      classes: [{ classId: 'warlock', level: 3 }],
+      savingThrows: ['wis', 'cha'],
+      armorClass: 13,
+      hitPoints: { max: 24 },
+      // Two slots, both of the second circle.
+      spellSlots: { max: [0, 2, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'warlock', ability: 'cha', spells: ['eldritch-blast', 'hex'] }],
+    });
+    expect(CLASS.warlock).toMatchObject({ magicOnly: true, fromAge: 12 });
+    expect(CLASS.sorcerer.fromAge).toBeUndefined();
   });
 
   it('keeps the weapons of a book without arms, and a shield where one is described', () => {

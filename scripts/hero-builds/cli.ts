@@ -60,6 +60,7 @@ for (const spec of await libraryBooks(root)) {
         spells: unknown[];
       }[];
       parties: { size: number; party: string[] }[];
+      audience?: string;
     };
     const listed = made.heroes.map((hero) => ({
       key: hero.key,
@@ -69,6 +70,9 @@ for (const spec of await libraryBooks(root)) {
       weapons: told.heroes[hero.key]?.weapons ?? hero.weapons.map((weapon) => weapon.id),
     }));
     if (listed.some((hero) => hero.classId === taking)) continue;
+    // A patron who is a fiend is not for a book written for the youngest.
+    const age = Number.parseInt(made.audience ?? '', 10);
+    if (CLASS[taking].fromAge && !(age >= CLASS[taking].fromAge)) continue;
     // A class that is its magic stays out of a book whose heroes cast nothing.
     if (CLASS[taking].magicOnly && !made.heroes.some((hero) => hero.spells.length)) continue;
     const core = [...made.parties].sort((x, y) => x.size - y.size)[0]?.party ?? [];
