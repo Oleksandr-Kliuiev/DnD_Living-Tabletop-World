@@ -1,5 +1,5 @@
 import { h, icon, store } from '../html.ts';
-import { askLabel, giftWords, type Ask, type Gift } from '../remote/hand.ts';
+import { askLabel, giftWords, type Ask, type Gift, type Rest } from '../remote/hand.ts';
 import type { Kept } from './hero-state.ts';
 import { COINS, gainCoins, writeFound } from './purse.ts';
 
@@ -35,6 +35,7 @@ const coinShort = (coin: string): string => COINS.find((c) => c.id === coin)?.sh
 export function bindHand(host: HandHost): {
   readonly gift: (gift: Gift) => void;
   readonly ask: (ask: Ask) => void;
+  readonly rest: (rest: Rest) => void;
   readonly stop: () => void;
 } {
   const { root, campaign, hero } = host;
@@ -67,6 +68,7 @@ export function bindHand(host: HandHost): {
       h`<p>${text}</p><div class="hand-notice-row">${buttons.map(([act, label], i) => h`<button type="button" class="${i === 0 ? 'is-main' : ''}" data-notice="${act}">${label}</button>`)}</div>`.text;
   };
   let asked: Ask | null = null;
+  let called: Rest['rest'] | null = null;
 
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element;
@@ -91,7 +93,10 @@ export function bindHand(host: HandHost): {
       );
       button?.click();
     }
+    if (act === 'rest' && called)
+      root.querySelector<HTMLElement>(`[data-p="sheet"][data-sheet="${called}"]`)?.click();
     asked = null;
+    called = null;
   };
   root.addEventListener('click', onClick);
   paintLetters();
@@ -132,6 +137,14 @@ export function bindHand(host: HandHost): {
       say(`Мастер просит бросок: ${askLabel(ask).replace(/^Проверка: /, '')}.`, [
         ['roll', 'Бросить'],
         ['later', 'Не сейчас'],
+      ]);
+    },
+    rest: (rest) => {
+      // The DM calls it; the player rests on the card's own sheet (the dice, the features).
+      called = rest.rest;
+      say(`Мастер объявил ${rest.rest === 'long' ? 'долгий' : 'короткий'} отдых.`, [
+        ['rest', 'Отдохнуть'],
+        ['later', 'Позже'],
       ]);
     },
     stop: () => {

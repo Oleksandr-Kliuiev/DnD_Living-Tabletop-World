@@ -1,5 +1,6 @@
 import { h, type Html } from '../html.ts';
 import type { SpreadView } from './leaves.ts';
+import { restButton } from './hand-ui.ts';
 
 /**
  * «Как вести игру» (offline Stage 1480): the reference's second spread, for a DM who runs a game
@@ -46,6 +47,7 @@ export function rulesSpread(): SpreadView {
       </section>
       <section class="rules"><h3>Отдых</h3>
         <p>Короткий (час): герои тратят кости хитов и лечатся, часть умений возвращается. Долгий (ночь): все хиты, ячейки и умения. У игрока на карточке — «Короткий отдых» и «Долгий отдых».</p>
+      <div class="cast-row">${restButton()}</div>
       </section>
       <section class="rules"><h3>Когда не знаете правила</h3>
         <p>Решите честно и интересно, скажите решение вслух и играйте дальше; проверить можно после вечера. Спор дольше минуты решает мастер.</p>

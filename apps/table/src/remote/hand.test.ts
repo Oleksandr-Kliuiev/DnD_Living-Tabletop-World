@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { askLabel, giftWords, newId, readAsk, readGift } from './hand.ts';
+import { askLabel, giftWords, newId, readAsk, readGift, readRest } from './hand.ts';
 
 describe('what the DM hands a player', () => {
   it('is read anew: a found thing, coins, a note, a handout — one or several', () => {
@@ -78,5 +78,17 @@ describe('a roll the DM asks a phone for', () => {
     expect(askLabel({ id: 'a1b2c3d4', kind: 'skill', skill: 'perception' })).toBe('Внимательность');
     expect(askLabel({ id: 'a1b2c3d4', kind: 'ability', ability: 'str' })).toBe('Проверка: Сила');
     expect(askLabel({ id: 'a1b2c3d4', kind: 'save', ability: 'dex' })).toBe('Спасбросок: Ловкость');
+  });
+});
+
+describe('a rest the DM calls for the table', () => {
+  it('is short or long, and nothing else', () => {
+    expect(readRest({ id: 'a1b2c3d4', rest: 'long', hp: 99 })).toEqual({
+      id: 'a1b2c3d4',
+      rest: 'long',
+    });
+    expect(readRest({ id: 'a1b2c3d4', rest: 'short' })?.rest).toBe('short');
+    expect(readRest({ id: 'a1b2c3d4', rest: 'week' })).toBeNull();
+    expect(readRest({ rest: 'long' })).toBeNull();
   });
 });
