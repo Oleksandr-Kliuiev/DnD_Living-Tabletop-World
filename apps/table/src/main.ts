@@ -31,6 +31,7 @@ import './styles/turn.css';
 import './styles/card-head.css';
 import './styles/hand.css';
 import './styles/groups.css';
+import './styles/told.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';

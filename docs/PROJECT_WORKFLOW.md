@@ -2,6 +2,17 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — the players' start and end of an evening, 2026-12-02
+
+- Owner: «Да, слить и дальше» to «Слить #172 и перейти к этапу 1610?»
+  (`reviews/OWNER_TABLE_PLAYERS_EVENING_2026-12-02.json`): offline Stage 1610, finding 15 — the
+  table is told «в прошлый раз», an evening's end and the story's end on the TV, and the journal
+  prints as a chronicle. Stage 1620, queue 3 and finding 17 are not authorized. Merging and
+  deploying stay the owner's.
+- Status: Stage 1610 done on `claude/offline-1610-evening-for-players`, stacked on
+  `claude/offline-1600-groups` (ADR 0099, report `reports/OFFLINE_1610_COMPLETION.md`). Not
+  deployed.
+
 ## Request — several groups for one book, 2026-12-02
 
 - Owner: «Да, слить и выложить» for queue 1, then «давай не выкладывай, а приступай к следующему
