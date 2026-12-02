@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "taya": {
+      "gender": "f"
+    },
+    "grigory": {
+      "gender": "m"
+    },
+    "lina": {
+      "gender": "f"
+    },
+    "danya": {
+      "gender": "m"
+    },
+    "rada": {
+      "gender": "f"
+    },
+    "seva": {
+      "gender": "m"
+    },
+    "mila": {
+      "gender": "f"
+    }
+  }
+}

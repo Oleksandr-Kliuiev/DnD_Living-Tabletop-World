@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "vera-ilina": {
+      "gender": "f"
+    },
+    "gleb-ten": {
+      "gender": "m"
+    },
+    "asya-bel": {
+      "gender": "f"
+    },
+    "roman-vek": {
+      "gender": "m"
+    },
+    "nina-veld": {
+      "gender": "f"
+    },
+    "oskar-lin": {
+      "gender": "m"
+    },
+    "maya-rud": {
+      "gender": "f"
+    },
+    "denis-brom": {
+      "gender": "m"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "arina-klen": {
+      "gender": "f"
+    },
+    "yar-glen": {
+      "gender": "m"
+    },
+    "mira-siv": {
+      "gender": "f"
+    },
+    "olta-renn": {
+      "gender": "f"
+    },
+    "sava-tes": {
+      "gender": "m"
+    },
+    "nika-ors": {
+      "gender": "f"
+    },
+    "teren-yasen": {
+      "gender": "m"
+    }
+  }
+}

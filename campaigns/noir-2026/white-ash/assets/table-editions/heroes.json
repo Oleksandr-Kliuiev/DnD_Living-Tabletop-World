@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "lidia-orlova": {
+      "gender": "f"
+    },
+    "timur-savin": {
+      "gender": "m"
+    },
+    "marta-kedrova": {
+      "gender": "f"
+    },
+    "oleg-berest": {
+      "gender": "m"
+    },
+    "adina-gorina": {
+      "gender": "f"
+    },
+    "roman-sedov": {
+      "gender": "m"
+    },
+    "zoya-krestova": {
+      "gender": "f"
+    },
+    "yan-luzhin": {
+      "gender": "m"
+    }
+  }
+}

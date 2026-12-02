@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "taya-skat": {
+      "gender": "f"
+    },
+    "miro-lin": {
+      "gender": "m"
+    },
+    "ena-ton": {
+      "gender": "f"
+    },
+    "lissa-yor": {
+      "gender": "f"
+    },
+    "ruen-pik": {
+      "gender": "m"
+    },
+    "orey-kley": {
+      "gender": "m"
+    },
+    "nimi-rey": {
+      "gender": "f"
+    }
+  }
+}

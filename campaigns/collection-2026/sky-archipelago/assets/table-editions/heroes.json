@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "hero-alta": {
+      "gender": "f"
+    },
+    "hero-lis": {
+      "gender": "m"
+    },
+    "hero-yara": {
+      "gender": "f"
+    },
+    "hero-brin": {
+      "gender": "m"
+    },
+    "hero-ruta": {
+      "gender": "f"
+    },
+    "hero-iskra": {
+      "gender": "f"
+    },
+    "hero-sev": {
+      "gender": "m"
+    },
+    "hero-meya": {
+      "gender": "f"
+    }
+  }
+}

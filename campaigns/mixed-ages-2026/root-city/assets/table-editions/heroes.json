@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "naya-vek": {
+      "gender": "f"
+    },
+    "mark-ru": {
+      "gender": "m"
+    },
+    "eli-den": {
+      "gender": "f"
+    },
+    "sana-lis": {
+      "gender": "f"
+    },
+    "vets-om": {
+      "gender": "m"
+    },
+    "ora-tal": {
+      "gender": "f"
+    },
+    "gero-is": {
+      "gender": "m"
+    }
+  }
+}

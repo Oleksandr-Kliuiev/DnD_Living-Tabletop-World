@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "asya-krug": {
+      "gender": "f"
+    },
+    "tim-nero": {
+      "gender": "m"
+    },
+    "rada-vey": {
+      "gender": "f"
+    },
+    "mir-sol": {
+      "gender": "m"
+    },
+    "nika-ott": {
+      "gender": "f"
+    },
+    "fedya-lan": {
+      "gender": "m"
+    },
+    "levi-ar": {
+      "gender": "m"
+    }
+  }
+}

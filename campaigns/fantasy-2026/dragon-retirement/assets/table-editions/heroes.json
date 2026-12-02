@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "yara-knots": {
+      "gender": "f"
+    },
+    "nik-sidepath": {
+      "gender": "m"
+    },
+    "eda-openhand": {
+      "gender": "f"
+    },
+    "polin-margins": {
+      "gender": "m"
+    },
+    "tam-secondstep": {
+      "gender": "m"
+    },
+    "mira-ownvoice": {
+      "gender": "f"
+    },
+    "sava-evening": {
+      "gender": "m"
+    },
+    "es-clearline": {
+      "gender": "m"
+    }
+  }
+}

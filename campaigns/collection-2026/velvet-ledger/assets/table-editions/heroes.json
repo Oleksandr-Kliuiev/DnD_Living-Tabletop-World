@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "vera-shtal": {
+      "gender": "f"
+    },
+    "yan-otek": {
+      "gender": "m"
+    },
+    "mira-lenn": {
+      "gender": "f"
+    },
+    "lev-sorin": {
+      "gender": "m"
+    },
+    "rada-ven": {
+      "gender": "f"
+    },
+    "daniil-kest": {
+      "gender": "m"
+    },
+    "sev-erda": {
+      "gender": "m"
+    },
+    "eva-tarn": {
+      "gender": "f"
+    }
+  }
+}

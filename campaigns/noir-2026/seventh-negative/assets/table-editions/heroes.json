@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "nika-orl": {
+      "gender": "f"
+    },
+    "timur-klen": {
+      "gender": "m"
+    },
+    "sofya-lan": {
+      "gender": "f"
+    },
+    "yana-bruk": {
+      "gender": "f"
+    },
+    "arkady-res": {
+      "gender": "m"
+    },
+    "mila-arzh": {
+      "gender": "f"
+    },
+    "denis-vel": {
+      "gender": "m"
+    },
+    "ester-fon": {
+      "gender": "f"
+    }
+  }
+}

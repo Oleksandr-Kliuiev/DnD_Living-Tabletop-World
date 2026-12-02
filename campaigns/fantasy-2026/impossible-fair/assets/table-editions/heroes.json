@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "vesta-rivet": {
+      "gender": "f"
+    },
+    "myrt-fitting": {
+      "gender": "m"
+    },
+    "runa-warmchalk": {
+      "gender": "f"
+    },
+    "elli-fold": {
+      "gender": "f"
+    },
+    "bora-grip": {
+      "gender": "f"
+    },
+    "tavi-countstep": {
+      "gender": "m"
+    },
+    "senna-repair": {
+      "gender": "f"
+    },
+    "yaro-caption": {
+      "gender": "m"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "boris": {
+      "gender": "m"
+    },
+    "nika": {
+      "gender": "f"
+    },
+    "yara": {
+      "gender": "f"
+    },
+    "oren": {
+      "gender": "m"
+    }
+  }
+}

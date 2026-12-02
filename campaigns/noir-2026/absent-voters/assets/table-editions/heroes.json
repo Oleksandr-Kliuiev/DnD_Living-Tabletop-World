@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "ira-voss": {
+      "gender": "f"
+    },
+    "rem-dorn": {
+      "gender": "m"
+    },
+    "ona-tell": {
+      "gender": "f"
+    },
+    "sol-isk": {
+      "gender": "f"
+    },
+    "avren-nell": {
+      "gender": "m"
+    },
+    "mirta-keld": {
+      "gender": "f"
+    },
+    "teor-brin": {
+      "gender": "m"
+    },
+    "lissa-orn": {
+      "gender": "f"
+    }
+  }
+}

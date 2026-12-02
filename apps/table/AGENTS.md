@@ -229,3 +229,10 @@ custom property to a written colour in a stylesheet, or set `--<name>-rgb` besid
 blanks the whole page on iOS before 16.4), no class static block, and a browser call newer than the
 floor only behind a check with another way (`player/inflate.ts`, `remote/relay.ts` `within`).
 `pnpm run table:floor` checks the built client; `tests/table/floor.spec.ts` plays an old browser.
+
+Offline Stage 1630 (ADR 0101): who plays. `atTable` gives `campaign.heroes` — the party at the
+table — and `campaign.roster` — every hero of the book. The party is the DM's pick (`who:<book>`,
+`party.ts` `chosenParty`, pressed on the title page's «Кто играет», `dm/who-ui.ts`) or the book's
+offer for the number (`defaultParty`; for three, two men and a woman by `who.ts`). A hero's gender
+comes from `campaigns/<book>/assets/table-editions/heroes.json` through the pack. Fights follow
+the number of players, never their names. There is no table of two.

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "mira-kalinina": {
+      "gender": "f"
+    },
+    "pavel-ustinov": {
+      "gender": "m"
+    },
+    "sofia-nechaeva": {
+      "gender": "f"
+    },
+    "anton-belozersky": {
+      "gender": "m"
+    },
+    "elena-gurina": {
+      "gender": "f"
+    },
+    "grigory-shumov": {
+      "gender": "m"
+    },
+    "yana-belskaya": {
+      "gender": "f"
+    },
+    "rustam-karimov": {
+      "gender": "m"
+    }
+  }
+}

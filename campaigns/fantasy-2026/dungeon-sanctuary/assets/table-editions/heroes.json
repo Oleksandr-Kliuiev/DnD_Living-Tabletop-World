@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "hero-dara": {
+      "gender": "f"
+    },
+    "hero-ilmar": {
+      "gender": "m"
+    },
+    "hero-sana": {
+      "gender": "f"
+    },
+    "hero-esta": {
+      "gender": "f"
+    },
+    "hero-orren": {
+      "gender": "m"
+    },
+    "hero-tiva": {
+      "gender": "f"
+    },
+    "hero-ren": {
+      "gender": "m"
+    },
+    "hero-fenna": {
+      "gender": "f"
+    }
+  }
+}

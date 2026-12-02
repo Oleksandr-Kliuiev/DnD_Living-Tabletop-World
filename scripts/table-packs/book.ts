@@ -211,6 +211,10 @@ export async function buildBook(
     });
   }
 
+  // Beside the editions: what the table knows of a hero that no edition says (offline Stage 1630).
+  const told: Record<string, J> = (
+    await loadOr(join(base, 'assets/table-editions/heroes.json'), { heroes: {} })
+  ).heroes;
   const heroes: J[] = [];
   const partyKeys = [
     ...new Set<string>([edition.party, ...editions.map((e) => e.edition.party)].flat()),
@@ -248,6 +252,9 @@ export async function buildBook(
       name: e.name,
       description: e.description,
       sheet: e.sheet,
+      ...(told[key]?.gender === 'm' || told[key]?.gender === 'f'
+        ? { gender: told[key].gender }
+        : {}),
       img: await portrait(key),
       mini:
         (await mini('heroes', key)) ??

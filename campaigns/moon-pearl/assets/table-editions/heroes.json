@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "toren": {
+      "gender": "m"
+    },
+    "leya": {
+      "gender": "f"
+    },
+    "amalia": {
+      "gender": "f"
+    },
+    "emil": {
+      "gender": "m"
+    }
+  }
+}

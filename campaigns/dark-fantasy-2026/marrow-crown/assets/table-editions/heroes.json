@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "irma-skol": {
+      "gender": "f"
+    },
+    "fedor-nev": {
+      "gender": "m"
+    },
+    "lada-vey": {
+      "gender": "f"
+    },
+    "nika-torn": {
+      "gender": "f"
+    },
+    "yar-osok": {
+      "gender": "m"
+    },
+    "sana-mel": {
+      "gender": "f"
+    },
+    "oles-kray": {
+      "gender": "m"
+    }
+  }
+}

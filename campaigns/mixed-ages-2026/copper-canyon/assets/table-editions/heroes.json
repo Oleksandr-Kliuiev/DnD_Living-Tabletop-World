@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "iva-leden": {
+      "gender": "f"
+    },
+    "arsen-lutek": {
+      "gender": "m"
+    },
+    "tamara-ven": {
+      "gender": "f"
+    },
+    "nina-otley": {
+      "gender": "f"
+    },
+    "oleg-iskren": {
+      "gender": "m"
+    },
+    "zoya-trell": {
+      "gender": "f"
+    },
+    "lev-norin": {
+      "gender": "m"
+    }
+  }
+}

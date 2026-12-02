@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "tarna-brik": {
+      "gender": "f"
+    },
+    "ollir-pen": {
+      "gender": "m"
+    },
+    "radeya-list": {
+      "gender": "f"
+    },
+    "demek-harr": {
+      "gender": "m"
+    },
+    "vonda-kress": {
+      "gender": "f"
+    },
+    "sunya-fert": {
+      "gender": "f"
+    },
+    "nel-tor": {
+      "gender": "m"
+    },
+    "irsa-med": {
+      "gender": "f"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "nina-bazhenova": {
+      "gender": "f"
+    },
+    "semen-orlov": {
+      "gender": "m"
+    },
+    "olga-yarovaya": {
+      "gender": "f"
+    },
+    "alexey-metlin": {
+      "gender": "m"
+    },
+    "zlata-tikhova": {
+      "gender": "f"
+    },
+    "ruslan-elov": {
+      "gender": "m"
+    },
+    "boris-drozd": {
+      "gender": "m"
+    },
+    "elena-krasina": {
+      "gender": "f"
+    }
+  }
+}

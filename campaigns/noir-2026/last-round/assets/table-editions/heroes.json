@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "tamara-lesk": {
+      "gender": "f"
+    },
+    "yakov-rutov": {
+      "gender": "m"
+    },
+    "nina-chek": {
+      "gender": "f"
+    },
+    "sava-melin": {
+      "gender": "m"
+    },
+    "elina-gran": {
+      "gender": "f"
+    },
+    "gleb-ostrin": {
+      "gender": "m"
+    },
+    "dina-rat": {
+      "gender": "f"
+    },
+    "osip-verst": {
+      "gender": "m"
+    }
+  }
+}

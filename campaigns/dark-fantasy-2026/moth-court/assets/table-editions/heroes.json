@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "agnia-vet": {
+      "gender": "f"
+    },
+    "borey-nit": {
+      "gender": "m"
+    },
+    "sava-rem": {
+      "gender": "m"
+    },
+    "leta-ols": {
+      "gender": "f"
+    },
+    "fadey-kel": {
+      "gender": "m"
+    },
+    "mirra-stok": {
+      "gender": "f"
+    },
+    "yust-vern": {
+      "gender": "m"
+    }
+  }
+}

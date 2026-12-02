@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "anna-rudneva": {
+      "gender": "f"
+    },
+    "ilya-melov": {
+      "gender": "m"
+    },
+    "kira-osokina": {
+      "gender": "f"
+    },
+    "lev-narets": {
+      "gender": "m"
+    },
+    "tamara-zorn": {
+      "gender": "f"
+    },
+    "semen-vorot": {
+      "gender": "m"
+    },
+    "nina-kolt": {
+      "gender": "f"
+    },
+    "viktor-lesk": {
+      "gender": "m"
+    }
+  }
+}

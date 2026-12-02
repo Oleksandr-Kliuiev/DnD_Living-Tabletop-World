@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "h-mara": {
+      "gender": "f"
+    },
+    "h-ilan": {
+      "gender": "m"
+    },
+    "h-sava": {
+      "gender": "m"
+    },
+    "h-tera": {
+      "gender": "f"
+    },
+    "h-nadir": {
+      "gender": "m"
+    },
+    "h-lis": {
+      "gender": "f"
+    },
+    "h-vey": {
+      "gender": "m"
+    },
+    "h-ora": {
+      "gender": "f"
+    }
+  }
+}

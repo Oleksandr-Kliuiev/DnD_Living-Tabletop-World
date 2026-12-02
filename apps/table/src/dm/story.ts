@@ -13,6 +13,7 @@ import type { Leaf, SpreadView } from './leaves.ts';
 import { marksOf, pathNow } from './path.ts';
 import { pathList, playedButton } from './path-ui.ts';
 import { toldStory, toldTonight } from './told.ts';
+import { whoPlays } from './who-ui.ts';
 
 /**
  * The story's spreads (docs/OFFLINE_TABLE_PLAN.md §2): the title page, the contents, and for every
@@ -52,6 +53,7 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
               )}</dd></div>`
             : fact('Игроков', brief['partySize'])
         }
+        ${whoPlays(campaign)}
         <div class="fact"><dt>Уровень героев</dt><dd class="level-step" role="group" aria-label="Уровень героев">
           <button type="button" data-act="level" data-delta="-1" aria-label="Уровень ниже" ${chosenLevel(campaign) <= baseLevel(campaign) ? 'disabled' : ''}>${icon('minus')}</button>
           <b>${chosenLevel(campaign)}</b>
