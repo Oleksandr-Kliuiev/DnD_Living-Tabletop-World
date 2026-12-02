@@ -17,7 +17,7 @@ import { tableRoom } from '../remote/room.ts';
 import { mountTv, type TvHandle } from '../tv/screen.ts';
 import { heroesSpread, peopleSpread, worldSpread } from './atlas.ts';
 import { personCard } from './cards.ts';
-import { callTitle } from './evening-extras.ts';
+import { callOnTv } from './call.ts';
 import { bindBoardDrag } from './fight-drag.ts';
 import { fightHeard, fightStatus } from './fight-heard.ts';
 import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from './fight.ts';
@@ -28,7 +28,7 @@ import { bindPhones } from './phones.ts';
 import { openFind } from './find-ui.ts';
 import { marginMarkup, openNoteEditor } from './margin.ts';
 import { showBigCode } from './big-code.ts';
-import { bindJournal, openJournal } from './journal-ui.ts';
+import { bindJournal } from './journal-ui.ts';
 import { bindRoom } from './room.ts';
 import { pathAction } from './path-ui.ts';
 import { copyAction, heroCopies } from './hero-copies.ts';
@@ -152,8 +152,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   const phones = bindPhones(dm, campaign, toast);
   // The night page, the large type and the table's sound (offline Stage 1390).
   cleanups.push(bindRoom(dm, campaign));
-  const journal = bindJournal(campaign, toast, () => {
-    openJournal(dm, campaign, leaves, null);
+  const journal = bindJournal(dm, campaign, leaves, toast, () => {
+    go(index);
   });
   cleanups.push(
     // The book stays awake while it is open in front (offline Stage 1360).
@@ -336,10 +336,12 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         );
         break;
       case 'journal':
-        openJournal(dm, campaign, leaves, target);
+        journal.open(target);
         break;
       case 'pace-reset':
-        journal.restart(leafAt(index));
+      case 'evening-start':
+      case 'evening-end':
+        journal.press(act, leafAt(index));
         go(index);
         break;
       case 'note':
@@ -420,18 +422,9 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
           'self',
         );
         break;
-      case 'call': {
-        const title = callTitle(target.dataset);
-        if (!title) break;
-        const now = current();
-        const view: TvView = now?.campaign === campaign.id ? now.view : { kind: 'cover' };
-        show(campaign.id, view, {
-          title,
-          detail: 'Бросают те, кого назовёт мастер',
-        });
-        preview(4500);
+      case 'call':
+        if (callOnTv(campaign.id, target.dataset)) preview(4500);
         break;
-      }
       case 'ribbon':
         ribbon = index;
         store.set(`ribbon:${campaign.id}`, ribbon);

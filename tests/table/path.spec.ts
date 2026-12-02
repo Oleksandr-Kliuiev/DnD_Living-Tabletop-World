@@ -15,6 +15,8 @@ test('the contents page shows the path and follows the DM’s marks', async ({ p
 
   // The first evening: open it, find a clue, lay the ribbon at its end and mark it played.
   await rows.first().locator('.path-go').click();
+  // The evening is begun, so that the log sees it (offline Stage 1530).
+  await page.getByRole('button', { name: 'Начать вечер' }).click();
   for (let i = 0; i < 12 && !(await page.locator('.close-evening').isVisible()); i += 1)
     await page.keyboard.press('ArrowRight');
   await page.getByRole('button', { name: 'Заложить ленту' }).click();

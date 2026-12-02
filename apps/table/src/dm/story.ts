@@ -246,9 +246,10 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
       ${chapter.guide?.length ? h`<section><h3>Если пошло иначе</h3>${chapter.guide.map((g) => h`<div class="guide"><b>${g.title}.</b> ${g.text}</div>`)}</section>` : ''}
       ${chapter.detour ? h`<section><h3>Мелочь на обратный путь</h3><p><b>${chapter.detour.choice}</b> ${chapter.detour.result}</p></section>` : ''}
       <section class="close-evening"><h3>Закрыть вечер</h3>
-        <p>Выведите заставку, спросите у стола, что запомнилось, и заложите ленту — в следующий раз книга откроется здесь.</p>
+        <p>Выведите заставку, спросите у стола, что запомнилось, и заложите ленту — в следующий раз книга откроется здесь. «Закончить вечер» останавливает журнал и часы: дальше книгу можно читать заранее.</p>
         <div class="cast-row">${castButton({ kind: 'cover' }, 'Заставка на ТВ', 'is-wide')}
-        <button type="button" class="cast is-wide is-quiet" data-act="ribbon">${icon('ribbon')}<span>Заложить ленту</span></button>${playedButton(campaign, n)}</div>
+        <button type="button" class="cast is-wide is-quiet" data-act="ribbon">${icon('ribbon')}<span>Заложить ленту</span></button>${playedButton(campaign, n)}
+        <button type="button" class="cast is-wide is-quiet" data-act="evening-end">${icon('check')}<span>Закончить вечер</span></button></div>
         ${next >= 0 ? h`<button type="button" class="primary" data-act="go" data-to="${next}">${icon('book')}<span>${evening(n + 1)}</span></button>` : ''}
       </section>
     </div>`,

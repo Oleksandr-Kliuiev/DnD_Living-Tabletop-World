@@ -5,10 +5,14 @@ import { store } from '../html.ts';
  * The evening's log (offline Stage 1380, ADR 0082): what the book did at the table, written by
  * itself — the scenes opened, what went on the TV, the rolls thrown on the table, the fights begun
  * and ended, the notes written. Kept on the device with the book's state, at most `MAX` lines, the
- * oldest dropped first. Evenings are told apart by a pause of six hours or more. The DM's secret
- * rolls and the book's text are never written here.
+ * oldest dropped first. The DM's secret rolls and the book's text are never written here.
+ *
+ * An evening is at the table; reading is not (offline Stage 1530, ADR 0093). An evening begins
+ * with «Начать вечер» or with something only a table does — a picture on the TV, a roll on the
+ * table, a fight — and goes on until «Закончить вечер» or a pause of six hours. A scene opened or a
+ * note written while no evening goes on is not logged: the DM is reading ahead.
  */
-export type JournalKind = 'scene' | 'tv' | 'roll' | 'fight' | 'note';
+export type JournalKind = 'scene' | 'tv' | 'roll' | 'fight' | 'note' | 'end';
 
 export interface JournalLine {
   /** When, in milliseconds since 1970. */
@@ -23,11 +27,26 @@ export interface JournalLine {
 export const MAX = 800;
 export const EVENING_GAP_MS = 6 * 60 * 60 * 1000;
 const SAME_WITHIN_MS = 2 * 60 * 1000;
+/** What only a table does begins an evening by itself; a scene or a note does not. */
+const BEGINS: Readonly<Record<JournalKind, boolean>> = {
+  tv: true,
+  roll: true,
+  fight: true,
+  scene: false,
+  note: false,
+  end: false,
+};
 
 const keyOf = (campaign: Campaign): string => `journal:${campaign.id}`;
 
 export const journalOf = (campaign: Campaign): JournalLine[] =>
   store.get<JournalLine[]>(keyOf(campaign), []);
+
+/** Whether an evening goes on: its last line is not its end and is younger than the pause. */
+export function eveningOn(lines: readonly JournalLine[], now: number = Date.now()): boolean {
+  const last = lines[lines.length - 1];
+  return last !== undefined && last.kind !== 'end' && now - last.at < EVENING_GAP_MS;
+}
 
 /** A line written now; the same line again within two minutes is not written twice. */
 export function addLine(lines: readonly JournalLine[], line: JournalLine): JournalLine[] {
@@ -42,28 +61,73 @@ export function addLine(lines: readonly JournalLine[], line: JournalLine): Journ
   return [...lines, line].slice(-MAX);
 }
 
+interface Where {
+  readonly leaf?: string;
+  readonly chapter?: number;
+}
+
+/** The story's spread open while no evening goes on: the evening's first line once it begins. */
+const reading = new Map<string, { readonly text: string } & Where>();
+const beginnings = new Set<(campaign: Campaign) => void>();
+
+/** Told when an evening begins, by the DM's press or by the table's first act. */
+export function onEveningBegin(listener: (campaign: Campaign) => void): () => void {
+  beginnings.add(listener);
+  return () => {
+    beginnings.delete(listener);
+  };
+}
+
+/**
+ * Writes a line; true when it was written. While no evening goes on, only a line that begins one
+ * is written (`begins`, by default what a table does); the scene open then is written before it.
+ */
 export function write(
   campaign: Campaign,
   kind: JournalKind,
   text: string,
-  extra: { readonly leaf?: string; readonly chapter?: number } = {},
+  extra: Where & { readonly begins?: boolean } = {},
   now: number = Date.now(),
-): void {
+): boolean {
   const clean = text.replace(/\s+/g, ' ').trim().slice(0, 200);
-  if (!clean) return;
-  store.set(
-    keyOf(campaign),
-    addLine(journalOf(campaign), { at: now, kind, text: clean, ...extra }),
-  );
+  if (!clean) return false;
+  const { begins = BEGINS[kind], ...where } = extra;
+  let lines = journalOf(campaign);
+  const on = eveningOn(lines, now);
+  if (!on && !begins) {
+    if (kind === 'scene') reading.set(campaign.id, { text: clean, ...where });
+    return false;
+  }
+  const open = reading.get(campaign.id);
+  if (!on && open && kind !== 'scene') lines = addLine(lines, { at: now, kind: 'scene', ...open });
+  reading.delete(campaign.id);
+  store.set(keyOf(campaign), addLine(lines, { at: now, kind, text: clean, ...where }));
+  if (!on) for (const told of beginnings) told(campaign);
+  return true;
 }
 
-/** The log cut into evenings: a pause of six hours or more starts a new one. Oldest first. */
+/** «Закончить вечер»: what is opened or noted after it is reading again. False with no evening on. */
+export function endEvening(campaign: Campaign, now: number = Date.now()): boolean {
+  const lines = journalOf(campaign);
+  if (!eveningOn(lines, now)) return false;
+  store.set(keyOf(campaign), addLine(lines, { at: now, kind: 'end', text: 'Вечер закончен' }));
+  return true;
+}
+
+/** Takes an evening out of the log (a try of the book that was not a game), by its first line's time. */
+export function dropEvening(campaign: Campaign, start: number): void {
+  const kept = evenings(journalOf(campaign)).filter((evening) => evening[0]?.at !== start);
+  store.set(keyOf(campaign), kept.flat());
+}
+
+/** The log cut into evenings: an evening's end or a pause of six hours starts a new one. Oldest first. */
 export function evenings(lines: readonly JournalLine[]): JournalLine[][] {
   const out: JournalLine[][] = [];
   for (const line of lines) {
     const current = out[out.length - 1];
     const last = current?.[current.length - 1];
-    if (!current || !last || line.at - last.at >= EVENING_GAP_MS) out.push([line]);
+    if (!current || !last || last.kind === 'end' || line.at - last.at >= EVENING_GAP_MS)
+      out.push([line]);
     else current.push(line);
   }
   return out;
@@ -107,8 +171,8 @@ export function summarize(evening: readonly JournalLine[]): EveningSummary {
 }
 
 /**
- * The evening before this one, when the last line is six hours old or more: what «в прошлый раз»
- * tells. Null on a book never played or while the evening goes on.
+ * The evening before this one, or the last one once it is over: what «в прошлый раз» tells. Null on
+ * a book never played.
  */
 export function lastEvening(
   lines: readonly JournalLine[],
@@ -116,8 +180,7 @@ export function lastEvening(
 ): EveningSummary | null {
   const all = evenings(lines);
   const last = all[all.length - 1];
-  const lastAt = last?.[last.length - 1]?.at;
-  if (!last || lastAt === undefined || now - lastAt < EVENING_GAP_MS)
+  if (!last || eveningOn(lines, now))
     return all.length > 1 ? summarize(all[all.length - 2] ?? []) : null;
   return summarize(last);
 }
@@ -134,8 +197,7 @@ export function chapterStart(
 ): { readonly at: number; readonly page: number } | null {
   const all = evenings(lines);
   const last = all[all.length - 1] ?? [];
-  const lastAt = last[last.length - 1]?.at;
-  if (lastAt === undefined || now - lastAt >= EVENING_GAP_MS) return null;
+  if (!eveningOn(lines, now)) return null;
   const first = last.find((l) => l.kind === 'scene' && l.chapter === chapter);
   if (!first) return null;
   const page = /^scene:\d+:(\d+)$/.exec(first.leaf ?? '')?.[1];

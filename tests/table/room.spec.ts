@@ -40,6 +40,9 @@ test('the table’s sound is picked in the TV’s menu, kept and written in the 
   page,
 }) => {
   await page.goto('/#dm-lighthouse');
+  // The log writes while an evening goes on; a sound tried while reading begins none.
+  await page.locator('.bookmark[data-part="story"]').click();
+  await page.getByRole('button', { name: 'Начать вечер' }).click();
   await page.locator('[data-monitor="menu"]').click();
   const sounds = page.getByRole('group', { name: 'Звук стола' });
   await expect(sounds.getByRole('button', { name: 'Тишина' })).toHaveAttribute(

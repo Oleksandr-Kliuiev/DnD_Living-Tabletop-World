@@ -150,3 +150,10 @@ beside the main road (`dm/forks.ts`: `routes`' refusal, defeat, discovery, decis
 evening's own facts (`dm/evening-extras.ts`: length, level by the book with the press that raises
 the table, puzzle, gains, rest, every way of a check with its call). The words are the campaign's;
 the client adds labels. Journey `tests/table/book-knows.spec.ts`.
+
+Offline Stage 1530 (ADR 0093): an evening is at the table. `dm/journal.ts` logs a scene or a note
+only while an evening goes on; «Начать вечер» or the table's first act (the TV, a roll on the
+table, a fight) begins one, «Закончить вечер» or six hours end it, an evening that was a try is
+taken out (`dropEvening`). `dm/journal-ui.ts` draws «Вечер не начат» in the pace line's place and
+owns the slip; a new line written outside `bindJournal` goes through `write` and follows the rule
+by its kind (`begins` overrides). Tests `dm/evening.test.ts`.
