@@ -7,6 +7,7 @@ import { evening, plural } from '../words.ts';
 import { castButton, chip, dmText, minutes, plate, readAloud } from './cards.ts';
 import { checkWays, eveningFacts, gainsAndRest, puzzleCard, waysOf } from './evening-extras.ts';
 import { decisionFork, defeatFork, discoveryFork, refusalFork } from './forks.ts';
+import { canHand } from './hand-ui.ts';
 import type { Leaf, SpreadView } from './leaves.ts';
 import { marksOf, pathNow } from './path.ts';
 import { pathList, playedButton } from './path-ui.ts';
@@ -210,6 +211,7 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
         ${ways.length > 1 ? checkWays(page.check) : ''}
         <div class="cast-row">
           ${ways.length === 1 ? checkWays(page.check) : ''}
+          ${ways.length && canHand() ? h`<button type="button" class="cast is-wide is-quiet" data-act="ask-roll" data-ways="${JSON.stringify(ways.map((way) => way.check))}">${icon('people')}<span>Попросить бросок на телефоне</span></button>` : ''}
           <button type="button" class="cast is-wide is-quiet" data-act="roll" data-formula="1к20" data-label="${page.title}">${icon('lock')}<span>Бросить себе к20</span></button>
         </div>
         ${page.failForward ? h`<p class="fail"><b>Если провал.</b> ${page.failForward}</p>` : ''}

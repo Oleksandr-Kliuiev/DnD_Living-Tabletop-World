@@ -4,6 +4,7 @@ import { worthGp } from '../player/purse.ts';
 import { judge, type HeroCopy, type RemoteKept } from '../remote/kept.ts';
 import { sendRestore } from '../remote/relay.ts';
 import { tableRoom } from '../remote/room.ts';
+import { handAction } from './hand-ui.ts';
 import { nameAction } from './hero-name-ui.ts';
 import { tellTable } from './tell-table.ts';
 
@@ -90,7 +91,7 @@ export function copyLine(campaign: Campaign, hero: Hero): Html {
 /** «Забыть копию» on a hero's page; true when the press was it and the page should redraw. */
 export function copyAction(campaign: Campaign, act: string, target: HTMLElement): boolean {
   // The pen beside the hero's name opens its slip; the book opens again once the name is kept.
-  if (nameAction(campaign, act, target)) return true;
+  if (nameAction(campaign, act, target) || handAction(campaign, act, target)) return true;
   if (act !== 'copy-forget') return false;
   forgetCopy(campaign.id, target.dataset['hero'] ?? '');
   return true;

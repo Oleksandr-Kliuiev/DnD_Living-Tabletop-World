@@ -1,5 +1,7 @@
 import { soundOn } from '../sound.ts';
+import { readAsk, readGift } from '../remote/hand.ts';
 import { readTurn, wordFor, type RemoteTurn, type TurnWord } from '../remote/turn.ts';
+import { bindHand, type HandHost } from './card-hand.ts';
 
 /**
  * What the card does with the book's word (offline Stage 1550, ADR 0095). For now the fight's
@@ -24,16 +26,16 @@ function hum(): void {
   }
 }
 
-export function bindTell(
-  root: HTMLElement,
-  hero: string,
-): {
+export function bindTell(host: HandHost): {
   readonly heard: (word: {
     readonly kind: string;
     readonly body: Readonly<Record<string, unknown>>;
   }) => void;
   readonly stop: () => void;
 } {
+  const { root, hero } = host;
+  // What the DM hands this player and asks of this phone (offline Stage 1570).
+  const hand = bindHand(host);
   const line = root.querySelector<HTMLElement>('.turn-line');
   let was: TurnWord = 'none';
   let stale = 0;
@@ -62,12 +64,20 @@ export function bindTell(
   };
   return {
     heard: (word) => {
-      if (word.kind !== 'turn') return;
-      const turn = readTurn(word.body);
-      if (turn) show(turn);
+      if (word.kind === 'turn') {
+        const turn = readTurn(word.body);
+        if (turn) show(turn);
+      } else if (word.kind === 'gift') {
+        const gift = readGift(word.body);
+        if (gift) hand.gift(gift);
+      } else if (word.kind === 'ask') {
+        const ask = readAsk(word.body);
+        if (ask) hand.ask(ask);
+      }
     },
     stop: () => {
       window.clearTimeout(stale);
+      hand.stop();
     },
   };
 }

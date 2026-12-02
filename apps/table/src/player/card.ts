@@ -146,6 +146,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
     ${restPanel(s, kept)}
     ${pursePanel(kept)}
     ${itemsPanel(hero.items, kept)}
+    <div class="from-dm-slot"></div>
     <section class="panel story"><h2>Кто ты</h2>${paragraphs(hero.description)}</section>
     <p class="keep-line" role="status"></p>
   </div></div>
@@ -315,7 +316,16 @@ export function mountPlayer(
   // The conditions the DM's fight puts on this hero (offline Stage 1400): kept beside the player's
   // marks, drawn at once, the row flashes so the player sees it changed.
   const room = joinedRoom(campaign.id);
-  const tell = bindTell(root, hero.key);
+  const tell = bindTell({
+    root,
+    campaign: campaign.id,
+    hero: hero.key,
+    kept: () => kept,
+    save,
+    refresh: () => {
+      comfort.refresh();
+    },
+  });
   const stopJumps = bindJumps(root);
   const stopCards = room
     ? listenCards(
