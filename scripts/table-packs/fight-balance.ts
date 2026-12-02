@@ -137,6 +137,12 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
   if (classId === 'paladin') return strike.hit * (strike.damage * twice + 9 * 0.4);
   // A Ranger's mark adds a die to each blow, the Hunter's prey a die a round.
   if (classId === 'ranger') return strike.hit * ((strike.damage + 3.5) * twice + 4.5 * 0.8);
+  // A Bard mocks with a cantrip, and every other round spends a slot on whispers (half on a
+  // save). What the inspiration die saves the party the count leaves to the table.
+  if (classId === 'bard') {
+    const fails = Math.min(0.95, Math.max(0.05, (7 + prof + mod(a.cha)) / 20));
+    return (twice * 3.5 * fails + 10.5 * (0.5 + fails / 2)) / 2;
+  }
   // A Monk strikes with the class's die on Dexterity: once (twice from the fifth level), a bonus
   // strike, and a flurry every other round.
   if (classId === 'monk') {

@@ -51,7 +51,7 @@ describe('the SRD subclass of each class (offline Stage 1410)', () => {
     expect(subclassOf('rogue', 3)?.name).toBe('Вор');
     expect(subclassOf('cleric', 3)?.name).toBe('Домен Жизни');
     expect(subclassOf('wizard', 3)?.name).toBe('Воплотитель');
-    expect(subclassOf('bard', 3)).toBeNull();
+    expect(subclassOf('artificer', 3)).toBeNull();
     expect(classLine(sheet('fighter', 3))).toBe('Воин, 3 уровень · Чемпион');
     expect(classLine(sheet('rogue', 2))).toBe('Плут, 2 уровень');
   });

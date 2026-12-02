@@ -207,6 +207,6 @@ describe('class features at a level (SRD 5.2.1)', () => {
   });
 
   it('another class shows none', () => {
-    expect(featuresAt(sheet('bard', 5))).toEqual([]);
+    expect(featuresAt(sheet('artificer', 5))).toEqual([]);
   });
 });

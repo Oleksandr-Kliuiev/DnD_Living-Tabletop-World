@@ -43,7 +43,7 @@
     },
     "nim-veres": {
       "gender": "m",
-      "build": "rogue-scout",
+      "build": "bard-minstrel",
       "weapons": [
         "rapier",
         "shortbow"

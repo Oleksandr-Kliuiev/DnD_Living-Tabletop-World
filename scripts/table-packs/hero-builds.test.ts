@@ -48,6 +48,7 @@ describe('a hero’s build', () => {
       'monk',
       'paladin',
       'ranger',
+      'bard',
     ])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
@@ -101,6 +102,10 @@ describe('a hero’s build', () => {
     expect(ac('ranger-archer')).toBe(15);
     expect(ac('ranger-skirmisher')).toBe(15);
     expect(ac('ranger-warden')).toBe(17);
+    // A Bard's leather, or studded leather.
+    expect(ac('bard-minstrel')).toBe(13);
+    expect(ac('bard-storyteller')).toBe(13);
+    expect(ac('bard-envoy')).toBe(14);
   });
 });
 
@@ -210,7 +215,7 @@ describe('builds chosen for a book’s heroes', () => {
       hero('d', 'fighter', 'Четвёртый воин.'),
       hero('e', 'cleric', 'Жрица с посохом странницы.'),
       hero('f', 'wizard', 'Маг с линзой и приборами.'),
-      hero('g', 'bard', 'Певец.'),
+      hero('g', 'artificer', 'Механик.'),
     ]);
     expect(chosen).toEqual({
       a: { build: 'fighter-marksman' },
@@ -326,6 +331,29 @@ describe('the hero of a book who takes a new class', () => {
     expect(sheetWith(cleric, { build: 'cleric-healer' })).toMatchObject({
       spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0] },
       spellcasting: [{ source: 'cleric', spells: ['healing-word'] }],
+    });
+  });
+
+  it('makes a Bard of a rogue with a full caster’s slots, six skills and two by Expertise', () => {
+    const made = sheetWith(sheet('rogue'), { build: 'bard-minstrel' });
+    expect(made).toMatchObject({
+      classes: [{ classId: 'bard', level: 3 }],
+      savingThrows: ['dex', 'cha'],
+      armorClass: 13,
+      // d8 at the first level, five a level after, Constitution +2 a level.
+      hitPoints: { max: 24 },
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [
+        { source: 'bard', ability: 'cha', spells: ['vicious-mockery', 'healing-word'] },
+      ],
+      skills: { expertise: ['performance', 'persuasion'] },
+    });
+    expect(made.skills.proficient).toHaveLength(6);
+    // In a world without magic a Bard inspires and casts nothing.
+    expect(sheetWith(sheet('rogue'), { build: 'bard-minstrel' }, true, false)).toMatchObject({
+      spellSlots: { max: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [],
+      plain: true,
     });
   });
 
