@@ -95,3 +95,16 @@ Offline Stage 1430 (ADR 0087): printing to paper — `#print-<book>` (`main.ts` 
 with boxes and the QR code), `print/dm-memo.ts` (the DM's memo, the handouts); styles `print.css`
 (`@page` A4, the bar screen-only, the sheets zoomed down on small screens); journey
 `tests/table/print.spec.ts`.
+
+Offline Stage 1440 (ADR 0088): the evening holds when something is missing. A book the device cannot
+reach says why (`main.ts` `bookFailed`, `packs/library.ts` `BookAway`), the shelf marks books that
+were not kept (`library-find.ts`), and a shipped book the DM opens with a network is kept
+(`packs/keep-books.ts` `keepOpened`). The DM keeps the hit points of a hero whose phone says
+nothing (`dm/fight-state.ts` `keepHeroHp`, `keptHere`, `phoneSilent`; from fight to fight in
+`dm/fight-store.ts`, `herohp:<book>`). The fight's sheet is drawn again by `dm/fight-view.ts`: on a
+narrow screen it keeps its scroll and brings the slip into view. The table's book keeps a copy of
+each hero's state from the phone: `remote/kept.ts` (the shape, the check of every field, the
+newer-wins rule), `dm/hero-copies.ts` (`herocopy:<book>:<hero>`, the hero's page line, «Забыть
+копию»), `player/card-keep.ts` (the card's sending and taking back, the foot's line, the note on
+Safari on an iPhone or iPad; `heroat:<book>:<hero>` is when the player last changed the hero). Journeys
+`tests/table/holds.spec.ts`, `tests/table/hero-copy.spec.ts`.

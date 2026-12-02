@@ -4,8 +4,12 @@ import { encounterOf, local, save } from './fight-store.ts';
 import { focus } from './fight-ui.ts';
 import { pick } from './fight.ts';
 
-/** The figure a press on the board means: a click is a pick, a drag a move. */
-export function bindBoardDrag(campaign: Campaign, root: HTMLElement, redraw: () => void): void {
+/** The figure a press on the board means: a click is a pick (its slip comes into view), a drag a move. */
+export function bindBoardDrag(
+  campaign: Campaign,
+  root: HTMLElement,
+  redraw: (after?: 'slip') => void,
+): void {
   root.addEventListener('pointerdown', (event) => {
     const token = (event.target as Element).closest<HTMLElement>('[data-token]');
     const holder = token?.closest<HTMLElement>('.fight-panel, .fsheet');
@@ -41,7 +45,7 @@ export function bindBoardDrag(campaign: Campaign, root: HTMLElement, redraw: () 
         if (now.started && holder.classList.contains('fsheet')) {
           focus(encounter.key);
           pick(campaign, now, id);
-          redraw();
+          redraw('slip');
         }
         return;
       }

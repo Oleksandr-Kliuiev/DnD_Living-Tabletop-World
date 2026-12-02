@@ -21,6 +21,7 @@ import { personCard } from './cards.ts';
 import { bindBoardDrag } from './fight-drag.ts';
 import { fightHeard, fightStatus } from './fight-heard.ts';
 import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from './fight.ts';
+import { afterPress, redrawSheet, type After } from './fight-view.ts';
 import { BOOKMARKS, chapterOfLeaf, leavesOf, type Leaf, type SpreadView } from './leaves.ts';
 import { bindMonitor, monitorMarkup } from './monitor.ts';
 import { bindPhones } from './phones.ts';
@@ -30,6 +31,7 @@ import { showBigCode } from './big-code.ts';
 import { bindJournal, openJournal } from './journal-ui.ts';
 import { bindRoom } from './room.ts';
 import { pathAction } from './path-ui.ts';
+import { copyAction, heroCopies } from './hero-copies.ts';
 import { keepAwake } from '../awake.ts';
 import { cluesSpread, pickRumour, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
@@ -169,7 +171,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     listenRoom(tableRoom(campaign.id), campaign.id, {
       roll: (heard) => {
         rollOnTable(heard);
-        if (fightHeard(campaign, heard)) redrawFight();
+        if (fightHeard(campaign, heard)) redrawFight('slip');
       },
       status: {
         heroes: campaign.heroes.map((hero) => hero.key),
@@ -180,6 +182,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       },
       link: phones.link,
       pause: phones.pause,
+      kept: heroCopies(campaign),
     }),
     phones.stop,
     journal.stop,
@@ -264,7 +267,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     spread.classList.add(`turn-${turn}`);
   };
 
-  function redrawFight(): void {
+  function redrawFight(after: After = 'keep'): void {
     const leaf = leafAt(index);
     if (leaf.kind !== 'fight') return;
     const sheet = fightSheetOf(campaign, leaf.encounter);
@@ -273,11 +276,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       rightBody.innerHTML = fightSpread(campaign, leaf.encounter).right.text;
       return;
     }
-    // Drawn again in place: the slip keeps its scroll.
-    const slip = sheetLayer.querySelector('.slip')?.scrollTop ?? 0;
-    sheetLayer.innerHTML = sheet;
-    const next = sheetLayer.querySelector('.slip');
-    if (next) next.scrollTop = slip;
+    // Drawn again in place: the slip and a narrow sheet keep their scroll (`fight-view.ts`).
+    redrawSheet(sheetLayer, sheet, after);
     showTurn();
   }
   /** The faces scroll sideways in a crowded fight: whoever's turn it is stays in view. */
@@ -301,13 +301,13 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     if (!target || !dm.contains(target)) return;
     const act = target.dataset['act'] ?? '';
     // The path's marks (offline Stage 1420): the page redraws with them.
-    if (pathAction(campaign, act, target)) {
+    if (pathAction(campaign, act, target) || copyAction(campaign, act, target)) {
       go(index);
       return;
     }
     if (act.startsWith('fight-')) {
       const done = fightAction(campaign, target);
-      if (done === 'redraw') redrawFight();
+      if (done === 'redraw') redrawFight(afterPress(target));
       if (done === 'page') go(index);
       if (done) return;
     }

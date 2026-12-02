@@ -12,7 +12,7 @@ import { initiative } from '../sheet.ts';
  * fallen foe and count rounds and conditions' rounds, hit points by damage and healing with
  * temporary ones first, conditions and concentration, creatures joining and leaving, a delayed
  * turn, a figure moved on the grid, and the log every change writes. Heroes' hit points come from
- * their players' phones (`heroStatus`).
+ * their players' phones (`heroStatus`), or the DM keeps them when no phone tells them (`keepHeroHp`).
  */
 export function freshFight(campaign: Campaign, encounter: Encounter): FightState {
   const fighters: Fighter[] = encounter.combatants.map((c) => {
@@ -140,6 +140,16 @@ export function isOut(f: Fighter | undefined): boolean {
 export const isDown = (f: Fighter | undefined): boolean =>
   f !== undefined && f.hp !== null && f.hp <= 0;
 
+/** The book keeps this figure's hit points: a foe's, or a hero's the DM took over. */
+export const keptHere = (f: Fighter): boolean =>
+  f.hp !== null && (f.kind !== 'hero' || f.byDm === true);
+
+const SILENT = 90_000;
+
+/** A hero whose phone says nothing: never heard, or silent for three of its beats. */
+export const phoneSilent = (f: Fighter, now = Date.now()): boolean =>
+  f.kind === 'hero' && f.byDm !== true && (f.hp === null || !f.heard || now - f.heard > SILENT);
+
 function update(state: FightState, id: string, change: (f: Fighter) => Fighter): FightState {
   return { ...state, fighters: state.fighters.map((f) => (f.id === id ? change(f) : f)) };
 }
@@ -181,7 +191,7 @@ export function nextTurn(state: FightState): FightState {
 /** A foe's hit points changed by `delta`, kept between 0 and the maximum; heroes are left alone. */
 export function changeHp(state: FightState, id: string, delta: number): FightState {
   const f = state.fighters.find((x) => x.id === id);
-  if (!f || f.hp === null || f.kind === 'hero') return state;
+  if (!f || !keptHere(f)) return state;
   return delta < 0 ? damage(state, id, -delta).state : heal(state, id, delta);
 }
 
@@ -204,7 +214,7 @@ export function damage(state: FightState, id: string, amount: number, by?: strin
   const concentration = f.concentrating ? concentrationDc(dealt) : null;
   const byName = state.fighters.find((x) => x.id === by)?.name;
   const from = by ? { by } : {};
-  if (f.hp === null || f.kind === 'hero') {
+  if (f.hp === null || !keptHere(f)) {
     const text = `${f.name} получает ${String(dealt)} урона${byName ? ` от: ${byName}` : ''}`;
     const next = write(state, { text, public: true, ...from, to: id, amount: dealt });
     return { state: next, concentration, fell: false };
@@ -219,13 +229,21 @@ export function damage(state: FightState, id: string, amount: number, by?: strin
     temp: temp - fromTemp,
     concentrating: fell ? false : (x.concentrating ?? false),
   }));
+  // A hero's hit is the table's to hear, without the numbers, as when a phone keeps them.
   next = write(next, {
-    text: `${f.name}: −${String(dealt)} хитов (${String(hp)}/${String(f.maxHp ?? hp)})`,
+    text:
+      f.kind === 'hero'
+        ? `${f.name} получает ${String(dealt)} урона${byName ? ` от: ${byName}` : ''}`
+        : `${f.name}: −${String(dealt)} хитов (${String(hp)}/${String(f.maxHp ?? hp)})`,
+    ...(f.kind === 'hero' ? { public: true } : {}),
     ...from,
     to: id,
     amount: dealt,
   });
-  if (fell) next = write(next, { text: `${f.name} повержен`, public: true, fell: id });
+  if (fell) {
+    const text = f.kind === 'hero' ? `${f.name} падает без сознания` : `${f.name} повержен`;
+    next = write(next, { text, public: true, fell: id });
+  }
   return { state: next, concentration: fell ? null : concentration, fell };
 }
 
@@ -233,22 +251,25 @@ export function heal(state: FightState, id: string, amount: number): FightState 
   const f = state.fighters.find((x) => x.id === id);
   const healed = Math.max(0, Math.round(amount));
   if (!f || healed === 0) return state;
-  if (f.hp === null || f.kind === 'hero')
+  if (f.hp === null || !keptHere(f))
     return write(state, {
       text: `${f.name} восстанавливает ${String(healed)} хитов`,
       public: true,
     });
   const hp = Math.min(f.maxHp ?? f.hp + healed, f.hp + healed);
-  const next = update(state, id, (x) => ({ ...x, hp }));
-  return write(next, {
-    text: `${f.name}: +${String(healed)} хитов (${String(hp)}/${String(f.maxHp ?? hp)})`,
-  });
+  const next = write(
+    update(state, id, (x) => ({ ...x, hp })),
+    { text: `${f.name}: +${String(healed)} хитов (${String(hp)}/${String(f.maxHp ?? hp)})` },
+  );
+  return f.kind === 'hero' && f.hp === 0
+    ? write(next, { text: `${f.name} снова на ногах`, public: true })
+    : next;
 }
 
 /** Temporary hit points do not add up: the larger stays. */
 export function setTemp(state: FightState, id: string, amount: number): FightState {
   const f = state.fighters.find((x) => x.id === id);
-  if (!f || f.hp === null || f.kind === 'hero') return state;
+  if (!f || !keptHere(f)) return state;
   const temp = Math.max(f.temp ?? 0, Math.max(0, Math.round(amount)));
   return write(
     update(state, id, (x) => ({ ...x, temp })),
@@ -421,6 +442,7 @@ export function heroStatus(state: FightState, status: HeroStatus): FightState {
     maxHp: status.max,
     saves: status.saves,
     heard: status.at,
+    byDm: false,
   }));
   if (was !== null && was > 0 && status.hp === 0)
     next = write(next, { text: `${f.name} падает без сознания`, public: true, fell: f.id });
@@ -429,4 +451,20 @@ export function heroStatus(state: FightState, status: HeroStatus): FightState {
   if (!wasDead && deathState(status.saves) === 'dead' && status.hp === 0)
     next = write(next, { text: `${f.name} погибает`, public: true });
   return next;
+}
+
+/**
+ * The DM keeps a hero's hit points in this fight (offline Stage 1440): no phone tells them, or the
+ * phone fell silent. From the numbers the fight already has, else from `hp`, else full at `max`;
+ * the phone's next word takes them back (`heroStatus`).
+ */
+export function keepHeroHp(state: FightState, id: string, max: number, hp?: number): FightState {
+  const f = state.fighters.find((x) => x.id === id);
+  if (f?.kind !== 'hero' || f.byDm) return state;
+  const top = Math.max(1, Math.round(f.maxHp ?? max));
+  const from = Math.max(0, Math.min(top, Math.round(f.hp ?? hp ?? top)));
+  return write(
+    update(state, id, (x) => ({ ...x, hp: from, maxHp: top, byDm: true })),
+    { text: `${f.name}: хиты ведёт мастер (${String(from)}/${String(top)})` },
+  );
 }

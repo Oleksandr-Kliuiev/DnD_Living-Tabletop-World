@@ -28,6 +28,7 @@ import { conditionRow, itemsPanel, pursePanel } from './card-belongings.ts';
 import { d20Penalty, rollMode, speedOf } from './ailments.ts';
 import { keepAwake } from '../awake.ts';
 import { takeDamage, type Kept } from './hero-state.ts';
+import { bindKeep } from './card-keep.ts';
 import { athleteEdge, critNote, discipleBonus, keptD20, classLine, survivor } from './subclass.ts';
 
 /**
@@ -66,6 +67,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       <span class="player-tools">${tvToggle(campaign)}${pauseButton(campaign)}<button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button></span>
     </header>
     <p class="tv-heard" role="status" aria-live="polite"></p>
+    <div class="keep-note" role="status" hidden></div>
     <div class="sheet"><div class="sheet-side">
     <section class="hero-plate">
       ${hero.img ? h`<img class="hero-art" src="${hero.img.src}" alt="" />` : ''}
@@ -148,6 +150,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
     })}</ul></section>
     ${itemsPanel(hero.items, kept)}
     <section class="panel story"><h2>Кто ты</h2>${paragraphs(hero.description)}</section>
+    <p class="keep-line" role="status"></p>
   </div></div>
   </div>
   <nav class="player-dice" aria-label="Кубики">
@@ -174,7 +177,9 @@ export function mountPlayer(
   const hero: Hero = { ...written, sheet: atLevel(written.sheet, at) };
   const max = hero.sheet.hitPoints.max;
   const key = `hero:${campaign.id}:${hero.key}`;
-  const found = store.get<Kept>(key, { hp: max, slots: [], max });
+  const untouched: Kept = { hp: max, slots: [], max };
+  const had = store.get<Kept | null>(key, null);
+  const found = had ?? untouched;
   let kept: Kept =
     found.max === undefined || found.max === max
       ? { ...found, max }
@@ -184,9 +189,22 @@ export function mountPlayer(
   host.innerHTML = h`<div class="player">${cardMarkup(campaign, hero, kept, lowest)}</div>`.text;
   const root = must<HTMLElement>(host, '.player');
   dress(root, campaign);
+  // The hero's copy in the table's book (offline Stage 1440, ADR 0088).
+  const keep = bindKeep({
+    root,
+    campaign: campaign.id,
+    hero: hero.key,
+    level: at,
+    levelKey,
+    stateKey: key,
+    untouched,
+    had,
+    kept: () => kept,
+  });
   const save = (next: Kept) => {
     kept = next;
     store.set(key, kept);
+    keep.changed();
   };
   // The hero's hit points and death saves to the table's book (ADR 0078): a moment after the last
   // change (ten presses of «−1» are one message: the whole table shares one address and the relay
@@ -226,6 +244,7 @@ export function mountPlayer(
     newest = n;
     link = count === null ? 'down' : count === 0 ? 'closed' : 'ok';
     paintLink();
+    if (link === 'ok') keep.linked();
     window.clearTimeout(retry);
     if (link !== 'ok') retry = window.setTimeout(tellStatus, 10_000);
   };
@@ -295,14 +314,20 @@ export function mountPlayer(
   // marks, drawn at once, the row flashes so the player sees it changed.
   const room = joinedRoom(campaign.id);
   const stopCards = room
-    ? listenCards(room, campaign.id, hero.key, (heard) => {
-        const before = JSON.stringify(kept.fromDm ?? null);
-        const next = { conditions: heard.conditions, concentrating: heard.concentrating };
-        if (JSON.stringify(next) === before) return;
-        save({ ...kept, fromDm: next });
-        comfort.refresh();
-        root.querySelector('.cond-row')?.classList.add('is-news');
-      })
+    ? listenCards(
+        room,
+        campaign.id,
+        hero.key,
+        (heard) => {
+          const before = JSON.stringify(kept.fromDm ?? null);
+          const next = { conditions: heard.conditions, concentrating: heard.concentrating };
+          if (JSON.stringify(next) === before) return;
+          save({ ...kept, fromDm: next });
+          comfort.refresh();
+          root.querySelector('.cond-row')?.classList.add('is-news');
+        },
+        keep.restore,
+      )
     : () => undefined;
   const paintHp = () => {
     comfort.paintHp();
@@ -383,6 +408,7 @@ export function mountPlayer(
       }
     } else if (what === 'level') {
       store.set(levelKey, at + Number(target.dataset['delta'] ?? 0));
+      keep.touch();
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     } else if (what === 'totv') {
       const on = !sendsToTv(campaign.id);
@@ -406,6 +432,7 @@ export function mountPlayer(
     window.removeEventListener('online', onVisible);
     window.removeEventListener('offline', onOffline);
     comfort.close();
+    keep.stop();
     stopCards();
     letSleep();
     closeThrow();

@@ -4,7 +4,7 @@ import { attackRangeFt, damageFormula, deathState, distanceFt, isRanged } from '
 import { h, icon, raw, type Html } from '../html.ts';
 import type { FightState, Fighter } from '../link.ts';
 import { ABILITIES, ABILITY, damageType, signed } from '../words.ts';
-import { isDown } from './fight-state.ts';
+import { isDown, keptHere, phoneSilent } from './fight-state.ts';
 import type { Attempt, Keypad, Mode } from './fight-ui.ts';
 
 /**
@@ -50,9 +50,9 @@ function ago(at: number | undefined): string {
 }
 
 function hpBlock(f: Fighter): Html {
-  if (f.kind === 'hero') {
+  if (f.kind === 'hero' && !f.byDm) {
     if (f.hp === null)
-      return h`<div class="slip-hp is-phone"><span>Хиты</span><b>у игрока</b><small>Телефон игрока пришлёт их, когда будет сеть</small></div>`;
+      return h`<div class="slip-hp is-phone"><span>Хиты</span><b>у игрока</b><small>Телефон игрока пришлёт их, когда будет связь</small></div>`;
     const saves = f.saves;
     const dying = f.hp === 0 && saves;
     return h`<div class="slip-hp is-phone"><span>Хиты</span><b>${f.hp}<small>/${f.maxHp ?? ''}</small></b><small>с телефона · ${ago(f.heard)}</small>
@@ -61,7 +61,7 @@ function hpBlock(f: Fighter): Html {
   if (f.hp === null)
     return h`<div class="slip-hp"><span>Хиты</span><b>—</b><small>не ведутся</small></div>`;
   const share = f.maxHp ? Math.max(0, Math.min(1, f.hp / f.maxHp)) : 1;
-  return h`<div class="slip-hp"><span>Хиты</span><b>${f.hp}<small>/${f.maxHp ?? ''}</small></b>${f.temp ? h`<small>врем. ${f.temp}</small>` : ''}
+  return h`<div class="slip-hp"><span>Хиты</span><b>${f.hp}<small>/${f.maxHp ?? ''}</small></b>${f.temp ? h`<small>врем. ${f.temp}</small>` : ''}${f.byDm ? h`<small>ведёт мастер</small>` : ''}
     <i class="slip-bar" style="--hp:${share.toFixed(3)}"></i></div>`;
 }
 
@@ -89,7 +89,7 @@ export function figureSlip(
   const hero = f.kind === 'hero' ? campaign.heroes.find((x) => x.key === (f.source ?? f.id)) : null;
   const speed = foe?.statBlock.speedFt ?? hero?.sheet.speedFt ?? 30;
   const attacks = foe?.statBlock.attacks ?? [];
-  const kept = f.hp !== null && f.kind !== 'hero';
+  const kept = keptHere(f);
   return h`<header class="slip-head">${face(f, true)}<div>
       <span class="eyebrow">${SIDE[f.side]}${active ? h` · <b class="flag">Ходит</b>` : ''}</span>
       <h3>${f.name}</h3></div></header>
@@ -105,6 +105,12 @@ export function figureSlip(
         ? h`<div class="slip-row"><button type="button" class="paper-btn is-hurt" data-act="fight-keypad" data-id="${f.id}" data-purpose="damage">Урон</button>
       <button type="button" class="paper-btn" data-act="fight-keypad" data-id="${f.id}" data-purpose="heal">Лечение</button>
       <button type="button" class="paper-btn" data-act="fight-keypad" data-id="${f.id}" data-purpose="temp">Врем. хиты</button></div>`
+        : ''
+    }
+    ${
+      phoneSilent(f)
+        ? h`<div class="slip-takeover"><button type="button" class="paper-btn" data-act="fight-hero-keep" data-id="${f.id}">Вести хиты здесь</button>
+      <p class="muted small">Телефона нет или он молчит — книга поведёт хиты героя сама. Выйдет телефон на связь — его числа заменят эти.</p></div>`
         : ''
     }
     ${conditionChips(f)}
@@ -200,7 +206,8 @@ export function resultSlip(
   const block =
     a.attack === null ? null : foeOf(campaign, encounter, attacker)?.statBlock.attacks[a.attack];
   const formula = block ? damageFormula(block.damage, a.outcome === 'critical') : null;
-  const isHero = target.kind === 'hero';
+  // A hero whose hit points a phone keeps: the player marks the hit there.
+  const isHero = target.kind === 'hero' && !target.byDm;
   const hits = a.outcome !== 'miss';
   return h`${back}<header class="slip-head">${face(attacker)}<div><span class="eyebrow">${attacker.name} → ${target.name}</span><h3>${a.label}</h3></div></header>
     <div class="verdict is-${a.outcome}" role="status"><b>${OUTCOME[a.outcome]}</b>

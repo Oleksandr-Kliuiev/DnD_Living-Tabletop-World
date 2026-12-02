@@ -31,6 +31,8 @@ export interface Fighter {
   /** A hero's death saving throws as the phone last told them, and when it told. */
   readonly saves?: DeathSaves;
   readonly heard?: number;
+  /** The DM keeps this hero's hit points in the fight: no phone tells them (offline Stage 1440). */
+  readonly byDm?: boolean;
 }
 
 /** A line of the fight's log; a public one may be shown on the TV. */

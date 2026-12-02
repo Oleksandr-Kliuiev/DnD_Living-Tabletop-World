@@ -23,6 +23,7 @@ import {
   heal,
   isDown,
   join,
+  keepHeroHp,
   leave,
   nextTurn,
   removeCondition,
@@ -324,6 +325,13 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
     case 'fight-hero-damage':
       ui.mode = { kind: 'keypad', target: id, purpose: 'hit', value: '' };
       return 'redraw';
+    case 'fight-hero-keep': {
+      const key = fighter(state, id)?.source ?? id;
+      const sheet = campaign.heroes.find((hero) => hero.key === key)?.sheet;
+      if (!sheet) return false;
+      commit(keepHeroHp(state, id, sheet.hitPoints.max));
+      return 'redraw';
+    }
     case 'fight-key': {
       if (mode.kind !== 'keypad') return false;
       const key = target.dataset['key'] ?? '';

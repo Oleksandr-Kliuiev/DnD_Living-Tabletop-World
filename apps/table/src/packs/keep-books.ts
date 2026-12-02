@@ -53,3 +53,18 @@ export async function keepBookOffline(
   }
   await cache.put(marker(id), new Response(version));
 }
+
+/**
+ * A book the DM opens while there is a network is kept for the next time without one (offline
+ * Stage 1440): nobody has to remember the shelf's button before leaving for a place with no
+ * network. Quiet: a failure leaves the book as it was, and the shelf says which books are kept.
+ */
+export async function keepOpened(id: string, version: string): Promise<void> {
+  if (!canKeepBooks() || !navigator.onLine) return;
+  try {
+    if (await isKept(id, version)) return;
+    await keepBookOffline(id, version, () => undefined);
+  } catch {
+    // Not kept this time: the next open with a network tries again.
+  }
+}

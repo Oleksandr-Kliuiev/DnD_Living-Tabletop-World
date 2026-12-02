@@ -4,6 +4,7 @@ import {
   cardsOf,
   Hub,
   readConditions,
+  readKept,
   readPause,
   readPost,
   readStatus,
@@ -24,11 +25,16 @@ import {
  * - `GET /relay/v1/rooms/<room>/cards`: the players' cards listen (SSE) for what the book sends them;
  * - `POST /relay/v1/rooms/<room>/conditions`: the book posts the heroes' conditions from its fight
  *   to the cards (ADR 0084); the answer counts the cards that heard it;
+ * - `POST /relay/v1/rooms/<room>/kept`: a card posts its hero's kept state to the book, which keeps
+ *   a copy (ADR 0088; at most `MAX_KEPT_BODY` bytes);
+ * - `POST /relay/v1/rooms/<room>/restore`: the book posts its copy of a hero back to the cards;
  * - `GET /relay/healthz`.
  *
  * Nothing is written to disk and no roll is logged.
  */
 export const MAX_BODY = 4096;
+/** A hero's kept state carries what the player wrote down (found things with notes). */
+export const MAX_KEPT_BODY = 16 * 1024;
 
 export interface RelayOptions {
   readonly hub?: Hub;
@@ -37,7 +43,8 @@ export interface RelayOptions {
   readonly pingMs?: number;
 }
 
-const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions)$/;
+const PATH =
+  /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore)$/;
 
 function answer(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
@@ -57,7 +64,7 @@ function addressOf(req: IncomingMessage): string {
   return last || req.socket.remoteAddress || 'unknown';
 }
 
-function readBody(req: IncomingMessage): Promise<string | null> {
+function readBody(req: IncomingMessage, most: number): Promise<string | null> {
   return new Promise((resolve) => {
     const chunks: Buffer[] = [];
     let size = 0;
@@ -65,7 +72,7 @@ function readBody(req: IncomingMessage): Promise<string | null> {
     req.on('data', (chunk: Buffer) => {
       if (done) return;
       size += chunk.length;
-      if (size > MAX_BODY) {
+      if (size > most) {
         done = true;
         resolve(null);
         req.resume();
@@ -126,7 +133,8 @@ export function createRelay(options: RelayOptions): Server {
       answer(res, 403, { error: 'origin' });
       return;
     }
-    const text = await readBody(req);
+    const copy = kind === 'kept' || kind === 'restore';
+    const text = await readBody(req, copy ? MAX_KEPT_BODY : MAX_BODY);
     if (text === null) {
       answer(res, 413, { error: 'size' });
       return;
@@ -138,13 +146,17 @@ export function createRelay(options: RelayOptions): Server {
           ? readStatus(text)
           : kind === 'pause'
             ? readPause(text)
-            : readConditions(text);
+            : copy
+              ? readKept(text, kind === 'restore')
+              : readConditions(text);
     if (!data) {
       answer(res, 400, { error: 'shape' });
       return;
     }
-    // The heroes' conditions go to the cards' side of the room, everything else to the book's.
-    const sent = hub.post(kind === 'conditions' ? cardsOf(room) : room, addressOf(req), data, kind);
+    // What the book sends (the heroes' conditions, its copy of a hero) goes to the cards' side of
+    // the room, everything else to the book's.
+    const toCards = kind === 'conditions' || kind === 'restore';
+    const sent = hub.post(toCards ? cardsOf(room) : room, addressOf(req), data, kind);
     if (!sent.ok) {
       answer(res, 429, { error: 'busy' });
       return;
@@ -176,6 +188,8 @@ export function createRelay(options: RelayOptions): Server {
       listen(req, res, cardsOf(room));
     } else if (match[2] === 'conditions' && req.method === 'POST') {
       void post(req, res, room, 'conditions');
+    } else if ((match[2] === 'kept' || match[2] === 'restore') && req.method === 'POST') {
+      void post(req, res, room, match[2]);
     } else {
       answer(res, 405, { error: 'method' });
     }

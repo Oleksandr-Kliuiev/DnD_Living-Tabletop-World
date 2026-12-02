@@ -6,6 +6,7 @@ import { abilityMod, initiative, level, passivePerception } from '../sheet.ts';
 import { ABILITIES, ABILITY, signed } from '../words.ts';
 import { classLine } from '../player/subclass.ts';
 import { castButton, personCard, readAloud } from './cards.ts';
+import { copyLine } from './hero-copies.ts';
 import type { SpreadView } from './leaves.ts';
 import { heroAddress, nativeApp } from '../native.ts';
 import { relayAvailable } from '../remote/relay.ts';
@@ -109,6 +110,7 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
       <a class="cast is-wide is-quiet" href="#${relayAvailable() ? withRoom(`player-${campaign.id}-${hero.key}`, tableRoom(campaign.id)) : `player-${campaign.id}-${hero.key}`}">${icon('people')}<span>Открыть экран игрока</span></a>
       <a class="cast is-wide is-quiet print-link" href="#print-${campaign.id}">${icon('scroll')}<span>Напечатать лист героя</span></a></div>
     </div>
+    ${copyLine(campaign, hero)}
   </article>`;
 }
 

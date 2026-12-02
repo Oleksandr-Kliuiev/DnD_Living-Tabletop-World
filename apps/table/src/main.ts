@@ -29,7 +29,8 @@ import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
 import { mountPrint } from './print/print.ts';
 import { h, must } from './html.ts';
-import { bookIds, openBook } from './packs/library.ts';
+import { BookAway, bookIds, listBooks, openBook } from './packs/library.ts';
+import { keepOpened } from './packs/keep-books.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';
 import { decodeHeroCode, HeroCodeError, heroFromCode } from './player/hero-code.ts';
 import { atTable, chosenLevel } from './party.ts';
@@ -84,6 +85,24 @@ async function openHeroCode(text: string, room: string | null): Promise<() => vo
   }
 }
 
+/**
+ * A book that did not open (offline Stage 1440): said in words with the way back, never a screen
+ * that waits for ever. Without a network a book the device did not keep cannot open.
+ */
+function bookFailed(error: unknown, screen: string): void {
+  const away = error instanceof BookAway;
+  const why = away
+    ? 'Сейчас нет сети, а эта книга не сохранена на этом устройстве.'
+    : 'Что-то пошло не так. Обновите страницу; если не помогло — вернитесь на полку.';
+  const how = !away
+    ? ''
+    : screen === 'player'
+      ? 'Попросите у мастера QR-код героя: карточка по коду открывается и без книги.'
+      : 'Когда будет интернет, нажмите у книги на полке «Сохранить для игры без сети» — после этого она открывается без сети.';
+  app.innerHTML =
+    h`<div class="loading is-error" role="alert"><p><b>Книга не открылась.</b></p><p>${why}</p>${how ? h`<p>${how}</p>` : ''}<p><a href="#start">К полке</a></p></div>`.text;
+}
+
 async function render(): Promise<void> {
   leave?.();
   leave = null;
@@ -110,10 +129,19 @@ async function render(): Promise<void> {
     return;
   }
   app.innerHTML = '<div class="loading">Открываем книгу…</div>';
-  const campaign = await openBook(id);
+  let campaign;
+  try {
+    campaign = await openBook(id);
+  } catch (error) {
+    bookFailed(error, screen);
+    return;
+  }
   document.title = `${campaign.title} · ${screen === 'dm' ? 'книга мастера' : screen === 'tv' ? 'телевизор' : 'игрок'}`;
   if (screen === 'dm') {
     leave = mountBook(app, atTable(campaign));
+    // Opened with a network: kept for the evening without one.
+    const shipped = (await listBooks()).find((book) => book.id === id && book.source === 'app');
+    if (shipped) void keepOpened(id, shipped.version);
   } else if (screen === 'print') {
     leave = mountPrint(app, atTable(campaign));
   } else if (screen === 'tv') {

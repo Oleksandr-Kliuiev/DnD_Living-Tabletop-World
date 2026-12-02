@@ -2,6 +2,19 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — the evening holds, 2026-12-02
+
+- Owner: a check that the table is ready for comfortable offline play with family and friends, then
+  «Да, делай 1, 2, 3, 10» to the first four of ten weak places
+  (`reviews/OWNER_TABLE_EVENING_HOLDS_2026-12-02.json`): offline 1440 — a book that does not open
+  says why and is kept when the DM opens it, the DM keeps the hit points of a hero with no phone,
+  the table's book keeps a copy of each hero's state (ADR 0088), the fight's slip on a narrow screen.
+  One pull request. Merging and deploying (the client and the relay's `hub.ts`, `server.ts`) stay
+  the owner's. Not authorized: spells for casters, a newcomer's way in and short adventures, the
+  age rating on the shelf, undo in a fight, hero creation, a TV on another device.
+- Status: Stage 1440 on `claude/offline-1440-evening-holds`, work order
+  `work-orders/OFFLINE_1440.md`, report `reports/OFFLINE_1440_COMPLETION.md`.
+
 ## Request — three more stages for the table, 2026-12-02
 
 - Owner: «дальше что по плану?», «выполняй 1-3» (`reviews/OWNER_TABLE_THREE_MORE_2026-12-02.json`):
