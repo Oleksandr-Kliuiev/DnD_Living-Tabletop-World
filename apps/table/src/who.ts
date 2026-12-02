@@ -65,3 +65,23 @@ export function toggled(
   if (!sizes.includes(next.length)) return null;
   return roster.filter((k) => next.includes(k));
 }
+
+/**
+ * A fight's party seats for the heroes at the table. A book's fight names the heroes it was
+ * written with; with another pick each of them still at the table keeps the seat, and the others
+ * take the seats left empty, in the book's order. A seat nobody takes is not drawn.
+ */
+export function seated<T extends { readonly entity: string; readonly side: string }>(
+  combatants: readonly T[],
+  who: readonly string[],
+): T[] {
+  const kept = new Set(
+    combatants.filter((c) => c.side === 'party' && who.includes(c.entity)).map((c) => c.entity),
+  );
+  const coming = who.filter((key) => !kept.has(key));
+  return combatants.flatMap((c) => {
+    if (c.side !== 'party' || kept.has(c.entity)) return [c];
+    const hero = coming.shift();
+    return hero === undefined ? [] : [{ ...c, entity: hero }];
+  });
+}
