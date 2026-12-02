@@ -31,7 +31,7 @@ const state: FightState = {
   ],
   log: [],
 };
-const area: Extract<Mode, { kind: 'area' }> = { kind: 'area', value: '', hit: {} };
+const area: Extract<Mode, { kind: 'area' }> = { kind: 'area', step: 'who', value: '', hit: {} };
 
 describe('damage to several figures at once', () => {
   it('marks a figure whole, then by half, then not at all', () => {

@@ -195,3 +195,9 @@ applies the fight's own `damage` to each marked figure, a saved one by half. «�
 (`dm/hand-ui.ts` `restSlip`) sends the word `rest` to every card and makes whole the heroes the DM
 keeps by hand (`fight-store.ts` `restByDm`); it works without the relay too. Journey
 `tests/table/area-rest.spec.ts`.
+
+Offline Stage 1590 (ADR 0097): handing the heroes out. A card's status says its device
+(`player/device.ts`, `remote/status.ts`); `dm/phones.ts` counts the devices heard for a hero
+(`seatOf`), draws the Heroes page's line (`seatLine`) and tells two phones on one hero the word
+`twice`. `my-heroes.ts` keeps the heroes a device opened (`myheroes`) and draws «Мои герои» on the
+shelf; `main.ts` remembers a hero when its card opens. Journey `tests/table/seats.spec.ts`.

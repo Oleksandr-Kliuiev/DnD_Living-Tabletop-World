@@ -396,7 +396,8 @@
 @media (max-width: 1280px) {
   .fsheet-tools {
     display: grid;
-    grid-template-columns: repeat(2, 76px);
+    /* Five tools since «По области» (offline Stage 1580): three and two, not a third row. */
+    grid-template-columns: repeat(3, 76px);
     gap: 4px;
     align-self: center;
     max-width: none;
@@ -441,7 +442,7 @@
     font-size: 1.3rem;
   }
   .fsheet-tools {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .fsheet-tools .tool-tag {
     width: auto;

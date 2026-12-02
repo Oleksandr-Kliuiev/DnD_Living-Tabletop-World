@@ -7,9 +7,9 @@ import type { Mode, Ui } from './fight-ui.ts';
 
 /**
  * Damage to several figures at once (offline Stage 1580): a burst of flame, a collapsing bridge.
- * The DM opens «По области», marks who is caught — one press the whole damage, a second press
- * half of it (the figure saved), a third takes the mark off — types the number once and presses
- * «Нанести». Each figure is hurt by the fight's own `damage`, so a foe's hit points fall, a hero's
+ * The DM opens «По области» and goes two steps, as an attack does: who is caught — one press the
+ * whole damage, a second press half of it (the figure saved), a third takes the mark off — then
+ * the number, typed once, and «Нанести». Each figure is hurt by the fight's own `damage`, so a foe's hit points fall, a hero's
  * hit is said for the table as ever, and a concentration check is asked for. One step of «Отменить»
  * takes the whole burst back. «Попросить спасбросок на телефонах» asks the heroes' phones first
  * (ADR 0096), where the relay is.
@@ -47,25 +47,33 @@ export function burst(
 
 const SAVES = JSON.stringify(ABILITIES.map((ability: Ability) => ({ kind: 'save', ability })));
 const WORD: Readonly<Record<Caught, string>> = { full: 'весь урон', half: 'половина' };
+const MARK: Readonly<Record<Caught, string>> = { full: 'весь', half: '½' };
 
 export function areaSlip(state: FightState, mode: Area, canAsk: boolean): Html {
-  const marked = Object.keys(mode.hit).length;
-  return h`<button type="button" class="slip-back" data-act="fight-idle">${icon('left')}<span>Назад</span></button>
-    <header class="slip-head"><div><span class="eyebrow">Бой</span><h3>Урон по области</h3></div></header>
-    <p class="muted small">Отметьте, кого задело: первое нажатие — весь урон, второе — половина (спасся), третье снимает отметку. Фигуры можно отмечать и на карте.</p>
+  const marked = Object.values(mode.hit);
+  const head = h`<header class="slip-head"><div><span class="eyebrow">Бой</span><h3>Урон по области</h3></div></header>`;
+  if (mode.step === 'who')
+    return h`<button type="button" class="slip-back" data-act="fight-idle">${icon('left')}<span>Назад</span></button>
+    ${head}
+    <p class="muted small">Кого задело: первое нажатие — весь урон, второе — половина (спасся), третье снимает отметку. Можно отмечать и на карте.</p>
     <ul class="area-list">${state.fighters
       .filter((f) => !isOut(f))
       .map((f) => {
         const caught = mode.hit[f.id];
-        return h`<li><button type="button" class="area-pick ${caught ? `is-${caught}` : ''}" data-act="fight-area-pick" data-id="${f.id}" aria-pressed="${String(Boolean(caught))}">
-          <span>${f.name}</span><b>${caught ? WORD[caught] : '—'}</b></button></li>`;
+        return h`<li><button type="button" class="area-pick ${caught ? `is-${caught}` : ''}" data-act="fight-area-pick" data-id="${f.id}" aria-pressed="${String(Boolean(caught))}" aria-label="${f.name}: ${caught ? WORD[caught] : 'не задет'}">
+          <span>${f.name}</span><b>${caught ? MARK[caught] : ''}</b></button></li>`;
       })}</ul>
     ${canAsk ? h`<button type="button" class="paper-btn area-ask" data-act="ask-roll" data-ways="${SAVES}">${icon('people')}<span>Попросить спасбросок на телефонах</span></button>` : ''}
+    <button type="button" class="paper-btn is-primary area-next" data-act="fight-area-step" data-step="how" ${marked.length ? '' : 'disabled'}>Дальше: урон</button>`;
+  const half = marked.filter((caught) => caught === 'half').length;
+  return h`<button type="button" class="slip-back" data-act="fight-area-step" data-step="who">${icon('left')}<span>Кого задело</span></button>
+    ${head}
+    <p class="muted small">Задето: ${marked.length}${half ? `, из них половину получат: ${String(half)}` : ''}.</p>
     <output class="keypad-value" aria-live="polite" aria-label="Урон">${mode.value || '0'}</output>
     <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h`<button type="button" data-act="fight-area-key" data-key="${n}">${n}</button>`)}
       <button type="button" data-act="fight-area-key" data-key="back" aria-label="Стереть">⌫</button>
       <button type="button" data-act="fight-area-key" data-key="0">0</button>
-      <button type="button" class="is-ok" data-act="fight-area-apply" ${mode.value && marked ? '' : 'disabled'}>Нанести</button></div>`;
+      <button type="button" class="is-ok" data-act="fight-area-apply" ${mode.value && marked.length ? '' : 'disabled'}>Нанести</button></div>`;
 }
 
 /**
@@ -79,7 +87,7 @@ export function areaPress(
   ui: Ui,
 ): FightState | 'ui' | null {
   if (act === 'fight-area') {
-    ui.mode = { kind: 'area', value: '', hit: {} };
+    ui.mode = { kind: 'area', step: 'who', value: '', hit: {} };
     ui.notice = null;
     return 'ui';
   }
@@ -87,6 +95,11 @@ export function areaPress(
   if (mode.kind !== 'area') return null;
   if (act === 'fight-area-pick') {
     ui.mode = toggled(mode, target.dataset['id'] ?? '');
+    return 'ui';
+  }
+  if (act === 'fight-area-step') {
+    const step = target.dataset['step'] === 'how' && Object.keys(mode.hit).length ? 'how' : 'who';
+    ui.mode = { ...mode, step };
     return 'ui';
   }
   if (act === 'fight-area-key') {

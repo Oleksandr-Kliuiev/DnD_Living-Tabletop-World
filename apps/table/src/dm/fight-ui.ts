@@ -59,6 +59,7 @@ export type Mode =
   /** Damage to several figures at once (offline Stage 1580): who is caught, whole or by half. */
   | {
       readonly kind: 'area';
+      readonly step: 'who' | 'how';
       readonly value: string;
       readonly hit: Readonly<Record<string, 'full' | 'half'>>;
     }

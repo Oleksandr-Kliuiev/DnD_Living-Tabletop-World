@@ -8,6 +8,7 @@ import { classLine } from '../player/subclass.ts';
 import { castButton, personCard, readAloud } from './cards.ts';
 import { canHand } from './hand-ui.ts';
 import { copyLine } from './hero-copies.ts';
+import { seatLine } from './phones.ts';
 import type { SpreadView } from './leaves.ts';
 import { heroAddress, nativeApp } from '../native.ts';
 import { nameToLink } from '../hero-names.ts';
@@ -120,6 +121,7 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
       <a class="cast is-wide is-quiet" href="#${relayAvailable() ? withRoom(`player-${campaign.id}-${hero.key}`, tableRoom(campaign.id)) : `player-${campaign.id}-${hero.key}`}">${icon('people')}<span>Открыть экран игрока</span></a>
       <a class="cast is-wide is-quiet print-link" href="#print-${campaign.id}">${icon('scroll')}<span>Напечатать лист героя</span></a></div>
     </div>
+    ${seatLine(campaign.id, hero.key)}
     ${copyLine(campaign, hero)}
   </article>`;
 }

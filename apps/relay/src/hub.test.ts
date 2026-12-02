@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Hub, readPost, ROOM } from './hub.ts';
+import { Hub, readPost, readStatus, ROOM } from './hub.ts';
 
 const room = 'AAAAAAAAAAAAAAAAAAAAAA';
 const limits = {
@@ -73,5 +73,20 @@ describe('a post', () => {
     expect(ROOM.test(room)).toBe(true);
     expect(ROOM.test('short')).toBe(false);
     expect(ROOM.test('AAAAAAAAAAAAAAAAAAAA/A')).toBe(false);
+  });
+});
+
+describe('a hero’s status through the relay', () => {
+  const status = { v: 1, campaign: 'c', hero: 'finn', hp: 12, max: 31, saves: { ok: 0, fail: 0 } };
+
+  it('says which device speaks when the word is well-formed, and nothing else new', () => {
+    expect(
+      JSON.parse(readStatus(JSON.stringify({ ...status, device: 'a1b2c3d4e5' })) ?? ''),
+    ).toEqual({ ...status, device: 'a1b2c3d4e5' });
+    for (const device of ['A1B2C3', 'x', 'a'.repeat(17), 7, null])
+      expect(JSON.parse(readStatus(JSON.stringify({ ...status, device, extra: 1 })) ?? '')).toEqual(
+        status,
+      );
+    expect(JSON.parse(readStatus(JSON.stringify(status)) ?? '')).toEqual(status);
   });
 });

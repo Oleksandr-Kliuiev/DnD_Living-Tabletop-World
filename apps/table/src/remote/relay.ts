@@ -1,7 +1,7 @@
 import type { HeroStatus } from '../dm/fight-state.ts';
 import type { PublicRoll } from '../link.ts';
 import { readRemoteRoll, type RemoteRoll } from './message.ts';
-import { readRemoteStatus, type RemoteStatus } from './status.ts';
+import { readDevice, readRemoteStatus, type RemoteStatus } from './status.ts';
 import { readRemoteConditions, type RemoteConditions } from './conditions.ts';
 import type { Condition } from '../fight/conditions.ts';
 import { readRemoteKept, type RemoteKept } from './kept.ts';
@@ -29,7 +29,7 @@ export interface RoomHandlers {
   /** Heroes' statuses (ADR 0078) of the book's `heroes`. */
   readonly status?: {
     readonly heroes: readonly string[];
-    readonly take: (status: HeroStatus) => void;
+    readonly take: (status: HeroStatus, device: string | null) => void;
   };
   /** Whether the book hears its room (offline Stage 1350): open, or dropped and reconnecting. */
   readonly link?: (up: boolean) => void;
@@ -71,8 +71,9 @@ export function listenRoom(room: string, campaign: string, on: RoomHandlers): ()
   if (status)
     source.addEventListener('status', (event: MessageEvent<string>) => {
       try {
-        const heard = readRemoteStatus(JSON.parse(event.data), campaign, status.heroes);
-        if (heard) status.take(heard);
+        const said: unknown = JSON.parse(event.data);
+        const heard = readRemoteStatus(said, campaign, status.heroes);
+        if (heard) status.take(heard, readDevice(said));
       } catch {
         // Not a status: ignored.
       }

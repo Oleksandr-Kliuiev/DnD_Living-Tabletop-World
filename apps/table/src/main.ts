@@ -46,6 +46,7 @@ import { keepOffline } from './offline.ts';
 import { askToKeep } from './keep.ts';
 import { joinRoom, splitRoom } from './remote/room.ts';
 import { giveName, nameFromLink } from './hero-names.ts';
+import { rememberHero } from './my-heroes.ts';
 import { fromFar } from './link.ts';
 import { listenScreen } from './remote/relay.ts';
 
@@ -88,6 +89,13 @@ async function openHeroCode(text: string, room: string | null): Promise<() => vo
     const named = nameFromLink(nameText);
     if (named) giveName(campaign.id, hero.key, named, hero.name);
     document.title = `${named ?? hero.name} · ${campaign.title}`;
+    rememberHero({
+      campaign: campaign.id,
+      hero: hero.key,
+      name: named ?? hero.name,
+      book: campaign.title,
+      link: location.hash.slice(1),
+    });
     return mountPlayer(app, campaign, hero, Number(levelText ?? 0) || 0);
   } catch (error) {
     const reason = error instanceof HeroCodeError ? error.message : 'Код героя не открылся.';
@@ -176,6 +184,14 @@ async function render(): Promise<void> {
   } else {
     const hero = campaign.heroes.find((x) => x.key === rest);
     if (room) joinRoom(campaign.id, room);
+    if (hero)
+      rememberHero({
+        campaign: campaign.id,
+        hero: hero.key,
+        name: hero.name,
+        book: campaign.title,
+        link: location.hash.slice(1),
+      });
     leave = hero
       ? mountPlayer(app, campaign, hero, chosenLevel(campaign))
       : mountPicker(app, campaign);

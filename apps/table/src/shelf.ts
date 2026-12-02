@@ -6,6 +6,7 @@ import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.
 import { findData, findMarkup, keepFromShelf, mountFind, paintKeeping } from './library-find.ts';
 import { KEEPING_WORDS, keeping, unsaved } from './keep.ts';
 import { saveStateToFile } from './keep-file.ts';
+import { forgetHero, myHeroesMarkup } from './my-heroes.ts';
 import { canScan, nativeApp, scanHero } from './native.ts';
 import { onUpdated, UPDATED_WORDS } from './offline.ts';
 import { takeCopy } from './packs/state-copies.ts';
@@ -67,6 +68,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
         ? h`<section class="shelf-scan" aria-label="Код героя"><button type="button" class="primary" data-scan>${icon('people')}<span>Сканировать код героя</span></button><p class="muted">Мастер показывает QR-код героя в своей книге — наведите камеру, и откроется карточка с кубиками.</p></section>`
         : ''
     }
+    ${myHeroesMarkup()}
     <section class="shelf-keep" aria-label="Сохранность стола">
       <div class="keep-unsaved" hidden><p><b>Стол изменился с последнего сохранения.</b> Сохраните состояние в файл: если браузер или устройство сотрёт данные, из файла всё вернётся.</p><button type="button" class="primary" data-save>${icon('flag')}<span>Сохранить сейчас</span></button></div>
       <div class="keep-updated" hidden><p>${UPDATED_WORDS}</p><button type="button" class="primary" data-reopen>${icon('book')}<span>Открыть заново</span></button></div>
@@ -116,7 +118,12 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     const target = event.target as Element;
     const remove = target.closest<HTMLElement>('[data-remove]');
     const keep = target.closest<HTMLElement>('[data-keep]');
-    if (target.closest('[data-reopen]')) {
+    const forget = target.closest<HTMLElement>('[data-forget]');
+    if (forget) {
+      const [book = '', hero = ''] = (forget.dataset['forget'] ?? '').split(':');
+      forgetHero(book, hero);
+      forget.closest('li')?.remove();
+    } else if (target.closest('[data-reopen]')) {
       location.reload();
     } else if (target.closest('[data-copy]')) {
       void copyPress(target).then((said) => {
