@@ -60,6 +60,7 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
         <li>Скажите, чего в этой игре не будет (список справа).</li>
         <li>Откройте вечер первый: слева то, что вы читаете, справа то, что видит стол.</li>
       </ol>
+      <div class="cast-row"><button type="button" class="cast is-wide is-quiet" data-act="go" data-to="${leaves.findIndex((l) => l.kind === 'reference' && l.rules === true)}">${icon('book')}<span>Ведёте впервые? Как вести игру</span></button></div>
     </div>`,
     right: h`<div class="stack">
       ${plate(campaign.cover, { kind: 'cover' }, 'Заставка кампании')}
@@ -98,7 +99,12 @@ export function contentsSpread(
       `${String(campaign.clues.length)} улик, ${String(campaign.handouts.length)} раздаток`,
       at((l) => l.kind === 'clues'),
     ],
-    ['Справочник', 'Слухи, люди и места под рукой, правила', at((l) => l.kind === 'reference')],
+    ['Справочник', 'Слухи, люди и места под рукой', at((l) => l.kind === 'reference')],
+    [
+      'Как вести игру',
+      'Круг игры, бросок к20, бой за минуту, отдых',
+      at((l) => l.kind === 'reference' && l.rules === true),
+    ],
   ];
   return {
     head: 'Оглавление',

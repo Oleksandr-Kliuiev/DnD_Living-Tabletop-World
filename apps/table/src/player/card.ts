@@ -29,6 +29,7 @@ import { keepAwake } from '../awake.ts';
 import { takeDamage, type Kept } from './hero-state.ts';
 import { bindKeep } from './card-keep.ts';
 import { spellsPanel } from './card-spells.ts';
+import { helpChip } from './card-help.ts';
 import { athleteEdge, critNote, keptD20, classLine, survivor } from './subclass.ts';
 
 /**
@@ -77,7 +78,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       <button type="button" data-p="level" data-delta="-1" aria-label="Уровень ниже" ${level(s) <= lowest ? 'disabled' : ''}>${icon('minus')}</button>
       <b>${level(s)}</b>
       <button type="button" data-p="level" data-delta="1" aria-label="Уровень выше" ${level(s) >= MAX_LEVEL ? 'disabled' : ''}>${icon('plus')}</button>
-      ${inspirationChip(kept)}
+      ${inspirationChip(kept)}${helpChip()}
     </div>
     <section class="vitals">
       <div class="vital shield"><b>${s.armorClass}</b><span>КД</span></div>

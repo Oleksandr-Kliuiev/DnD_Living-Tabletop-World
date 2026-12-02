@@ -125,3 +125,8 @@ and circles 1–3 of the Cleric and the Wizard (2024 rules), each with what it r
 `spellsOf` (a hero's book spells and its class's set by level; none for a hero whose book gave
 none), `spellDice`; `player/card-spells.ts` draws «Заклинания» by circle with each circle's slots;
 styles `spells.css`; journey `tests/table/spells.spec.ts`.
+
+Offline Stage 1480: a way in for a first table. `dm/rules-page.ts` is «Как вести игру», the
+reference's second spread (a `reference` leaf with `rules`), opened from the title page and the
+contents; `player/card-help.ts` is «Как играть», a sheet opened from a chip on the card. Both are
+the client's own words. Journey `tests/table/how-to-play.spec.ts`.

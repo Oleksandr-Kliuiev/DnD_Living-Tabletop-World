@@ -350,3 +350,27 @@
 .monitor-phones[data-state='down'] i {
   background: #ff8a73;
 }
+
+/* «Как играть» (offline Stage 1480): the chip beside «Вдохновение» and its sheet of words. */
+.player-level .how-to {
+  opacity: 1;
+}
+.help-text h3 {
+  margin: 14px 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+.help-text dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.help-text dt {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.help-text dd {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}

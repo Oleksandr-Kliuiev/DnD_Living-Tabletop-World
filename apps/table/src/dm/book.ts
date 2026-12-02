@@ -225,7 +225,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       case 'clues':
         return cluesSpread(campaign);
       case 'reference':
-        return referenceSpread(campaign);
+        return referenceSpread(campaign, leaf.rules);
     }
   };
 

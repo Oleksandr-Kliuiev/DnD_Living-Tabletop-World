@@ -2,6 +2,7 @@ import type { Campaign } from '../data.ts';
 import { h, icon, paragraphs } from '../html.ts';
 import { castButton } from './cards.ts';
 import type { SpreadView } from './leaves.ts';
+import { rulesSpread } from './rules-page.ts';
 import { foundButton } from './path-ui.ts';
 
 /**
@@ -45,7 +46,8 @@ export function cluesSpread(campaign: Campaign): SpreadView {
   };
 }
 
-export function referenceSpread(campaign: Campaign): SpreadView {
+export function referenceSpread(campaign: Campaign, rules = false): SpreadView {
+  if (rules) return rulesSpread();
   const pocket = campaign.pocket ?? {};
   return {
     head: 'Справочник',
@@ -69,6 +71,7 @@ export function referenceSpread(campaign: Campaign): SpreadView {
           <div class="fact"><dt>Ход в бою</dt><dd>Перемещение, действие, бонусное действие если есть, одна реакция за раунд.</dd></div>
           <div class="fact"><dt>0 хитов</dt><dd>Герой падает; спасброски от смерти: к20, 10+ успех, три успеха — стабилен.</dd></div>
         </dl>
+        <p class="muted small">Подробнее — на следующем развороте: «Как вести игру».</p>
       </section>`,
   };
 }
