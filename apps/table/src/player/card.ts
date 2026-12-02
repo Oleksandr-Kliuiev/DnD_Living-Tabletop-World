@@ -30,6 +30,8 @@ import { takeDamage, type Kept } from './hero-state.ts';
 import { bindKeep } from './card-keep.ts';
 import { spellsPanel } from './card-spells.ts';
 import { helpChip } from './card-help.ts';
+import { levelLed, tableHeard } from './card-table.ts';
+import { givenName } from '../hero-names.ts';
 import { athleteEdge, critNote, keptD20, classLine, survivor } from './subclass.ts';
 
 /**
@@ -58,6 +60,8 @@ function tvToggle(campaign: Campaign): Html {
 
 function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number): Html {
   const s = hero.sheet;
+  // The DM's book leads the level once this phone has heard it (offline Stage 1490).
+  const led = Boolean(joinedRoom(campaign.id)) && levelLed(campaign.id);
   const classes = classLine(s);
   const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
   return h`<div class="player-scroll">
@@ -75,9 +79,13 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
     </section>
     <div class="player-level" role="group" aria-label="Уровень героя">
       <span>Уровень</span>
-      <button type="button" data-p="level" data-delta="-1" aria-label="Уровень ниже" ${level(s) <= lowest ? 'disabled' : ''}>${icon('minus')}</button>
+      ${
+        led
+          ? h`<b>${level(s)}</b><small class="level-led">ведёт мастер</small>`
+          : h`<button type="button" data-p="level" data-delta="-1" aria-label="Уровень ниже" ${level(s) <= lowest ? 'disabled' : ''}>${icon('minus')}</button>
       <b>${level(s)}</b>
-      <button type="button" data-p="level" data-delta="1" aria-label="Уровень выше" ${level(s) >= MAX_LEVEL ? 'disabled' : ''}>${icon('plus')}</button>
+      <button type="button" data-p="level" data-delta="1" aria-label="Уровень выше" ${level(s) >= MAX_LEVEL ? 'disabled' : ''}>${icon('plus')}</button>`
+      }
       ${inspirationChip(kept)}${helpChip()}
     </div>
     <section class="vitals">
@@ -156,7 +164,12 @@ export function mountPlayer(
   const lowest = Math.max(level(written.sheet), Math.min(MAX_LEVEL, from));
   const levelKey = `herolevel:${campaign.id}:${written.key}`;
   const at = Math.min(MAX_LEVEL, Math.max(lowest, store.get<number>(levelKey, lowest)));
-  const hero: Hero = { ...written, sheet: atLevel(written.sheet, at) };
+  // The name the table gave the hero, from its QR code or the DM's book (offline Stage 1490).
+  const hero: Hero = {
+    ...written,
+    name: givenName(campaign.id, written.key) ?? written.name,
+    sheet: atLevel(written.sheet, at),
+  };
   const max = hero.sheet.hitPoints.max;
   const key = `hero:${campaign.id}:${hero.key}`;
   const untouched: Kept = { hp: max, slots: [], max };
@@ -309,6 +322,21 @@ export function mountPlayer(
           root.querySelector('.cond-row')?.classList.add('is-news');
         },
         keep.restore,
+        (heard) => {
+          tableHeard(
+            {
+              root,
+              campaign: campaign.id,
+              hero: hero.key,
+              bookName: written.name,
+              lowest,
+              level: at,
+              levelKey,
+              stateKey: key,
+            },
+            heard,
+          );
+        },
       )
     : () => undefined;
   const paintHp = () => {

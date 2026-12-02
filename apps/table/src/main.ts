@@ -40,6 +40,7 @@ import { mountTv } from './tv/screen.ts';
 import { keepOffline } from './offline.ts';
 import { askToKeep } from './keep.ts';
 import { joinRoom, splitRoom } from './remote/room.ts';
+import { giveName, nameFromLink } from './hero-names.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -71,12 +72,15 @@ async function route(
 async function openHeroCode(text: string, room: string | null): Promise<() => void> {
   try {
     // `<code>.<level>` when the table has levelled up since the code was printed (offline Stage 1310).
-    const [sheetCode = '', levelText] = text.split('.');
+    // After the level, the name the table gave the hero (offline Stage 1490).
+    const [sheetCode = '', levelText, nameText] = text.split('.');
     const code = await decodeHeroCode(sheetCode);
     const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
     const { campaign, hero } = heroFromCode(code, book);
     if (room) joinRoom(campaign.id, room);
-    document.title = `${hero.name} · ${campaign.title}`;
+    const named = nameFromLink(nameText);
+    if (named) giveName(campaign.id, hero.key, named, hero.name);
+    document.title = `${named ?? hero.name} · ${campaign.title}`;
     return mountPlayer(app, campaign, hero, Number(levelText ?? 0) || 0);
   } catch (error) {
     const reason = error instanceof HeroCodeError ? error.message : 'Код героя не открылся.';

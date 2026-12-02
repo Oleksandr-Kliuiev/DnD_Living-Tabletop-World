@@ -39,8 +39,13 @@ export interface Keep {
   readonly stop: () => void;
 }
 
-/** The card the book has just given back: said once, on the card drawn again with it. */
-let returned: string | null = null;
+/** What to say once on a card drawn again (the book gave the hero back, the DM changed the level). */
+const next = new Map<string, string>();
+
+/** A line for the card of `stateKey` when it is drawn again; the newest replaces an older one. */
+export function sayNext(stateKey: string, text: string): void {
+  next.set(stateKey, text);
+}
 
 const NOTE_SEEN = 'meta:keep-note';
 
@@ -101,9 +106,10 @@ export function bindKeep(o: Hooks): Keep {
     timer = window.setTimeout(tell, ms);
   };
 
-  if (returned === o.stateKey) {
-    returned = null;
-    say('Книга мастера вернула героя: хиты, деньги и находки — как в прошлый раз.');
+  const news = next.get(o.stateKey);
+  if (news) {
+    next.delete(o.stateKey);
+    say(news);
   } else if (!store.get<boolean>(NOTE_SEEN, false)) {
     void keeping().then((state) => {
       if (state !== 'home-screen') return;
@@ -142,7 +148,10 @@ export function bindKeep(o: Hooks): Keep {
       store.set(o.stateKey, { ...heard.state, ...(mine.fromDm ? { fromDm: mine.fromDm } : {}) });
       store.set(atKey, heard.at);
       if (heard.level > o.level) store.set(o.levelKey, heard.level);
-      returned = o.stateKey;
+      sayNext(
+        o.stateKey,
+        'Книга мастера вернула героя: хиты, деньги и находки — как в прошлый раз.',
+      );
       // The card is drawn again with what came back, as after a level's change.
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     },

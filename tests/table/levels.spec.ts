@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 /**
  * Offline Stage 1310: the table levels up. The DM raises the heroes' level on the book's front page;
  * the heroes' pages and their QR codes follow (`.5` after the code); a phone opening that code gets
- * the hero at level 5, with the hit points and slots of the SRD tables, and can set it itself.
+ * the hero at level 5, with the hit points and slots of the SRD tables, and — when it hears no book
+ * of the DM's (offline Stage 1490: a book it hears leads the level) — can set it itself.
  */
 test('the DM levels the table up and the hero card follows', async ({ page }) => {
   await page.goto('/#dm-lighthouse');
@@ -21,7 +22,8 @@ test('the DM levels the table up and the hero card follows', async ({ page }) =>
 
   // A phone opening the code: the `#hero-` route takes the level from the code alone.
   const phone = await page.context().newPage();
-  const fragment = (link ?? '').slice((link ?? '').indexOf('#'));
+  // Without the table's room: a phone with no link to the DM's book.
+  const fragment = (link ?? '').slice((link ?? '').indexOf('#')).replace(/~.*$/, '');
   await phone.goto(`/${fragment}`);
   await expect(phone.locator('.player-level b')).toHaveText('5');
   // Finn: a fighter (d10) with Constitution 16 gains 9 hit points a level: 31 → 49.

@@ -28,6 +28,9 @@
   min-width: 0;
 }
 .person-casts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 4px;
 }
 .close {

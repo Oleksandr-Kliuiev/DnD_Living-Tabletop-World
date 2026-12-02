@@ -119,6 +119,8 @@ export interface Hero {
   readonly code?: string;
   /** The level the code's sheet is at, when the table plays the hero higher (offline Stage 1310). */
   readonly baseLevel?: number;
+  /** The book's own name for the hero when the table gave it another (offline Stage 1490). */
+  readonly bookName?: string;
 }
 
 export interface StatBlock {

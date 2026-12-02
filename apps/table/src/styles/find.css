@@ -163,6 +163,19 @@
   line-height: 1.45;
   resize: vertical;
 }
+/* A hero's name is typed on the same slip (offline Stage 1490). */
+.note-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 55%);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+}
+.note-field input:focus-visible,
 .note-field textarea:focus-visible {
   outline: 2px solid var(--accent-ink, var(--ink));
   outline-offset: 1px;

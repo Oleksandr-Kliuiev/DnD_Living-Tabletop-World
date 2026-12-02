@@ -351,6 +351,13 @@
   background: #ff8a73;
 }
 
+/* The level the DM's book leads (offline Stage 1490): no «−» and «+», a word instead. */
+.player-level .level-led {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  opacity: 0.8;
+}
 /* «Как играть» (offline Stage 1480): the chip beside «Вдохновение» and its sheet of words. */
 .player-level .how-to {
   opacity: 1;

@@ -16,7 +16,11 @@ export function fightHeard(campaign: Campaign, heardRoll: PublicRoll): boolean {
   const found = local(campaign, encounter);
   if (!found.started || found.ended) return false;
   const [name, kind] = heardRoll.who.split(' · ');
-  const hero = found.state.fighters.find((f) => f.kind === 'hero' && f.name === name);
+  // By the hero's key: a name the table gave since the fight started still finds its figure.
+  const key = campaign.heroes.find((x) => x.name === name)?.key;
+  const hero = found.state.fighters.find(
+    (f) => f.kind === 'hero' && (key ? (f.source ?? f.id) === key : f.name === name),
+  );
   if (!hero) return false;
   const { total, natural } = heardRoll.result;
   if (kind === 'атака') {

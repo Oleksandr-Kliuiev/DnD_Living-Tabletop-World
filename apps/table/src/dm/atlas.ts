@@ -9,6 +9,7 @@ import { castButton, personCard, readAloud } from './cards.ts';
 import { copyLine } from './hero-copies.ts';
 import type { SpreadView } from './leaves.ts';
 import { heroAddress, nativeApp } from '../native.ts';
+import { nameToLink } from '../hero-names.ts';
 import { relayAvailable } from '../remote/relay.ts';
 import { tableRoom, withRoom } from '../remote/room.ts';
 
@@ -60,7 +61,15 @@ export function peopleSpread(campaign: Campaign, index: number): SpreadView {
 export function heroLink(campaign: Campaign, hero: Hero): string {
   // The code carries the campaign's sheet; a table that has levelled up adds its level (`.5`).
   const at = level(hero.sheet);
-  const suffix = hero.code && at > (hero.baseLevel ?? at) ? `.${String(at)}` : '';
+  // A name the table gave rides after the level (`.3.<name>`, offline Stage 1490).
+  const named = hero.bookName !== undefined && hero.bookName !== hero.name;
+  const suffix = !hero.code
+    ? ''
+    : named
+      ? `.${String(at)}.${nameToLink(hero.name)}`
+      : at > (hero.baseLevel ?? at)
+        ? `.${String(at)}`
+        : '';
   const fragment = hero.code ? `hero-${hero.code}${suffix}` : `player-${campaign.id}-${hero.key}`;
   // The table's room rides along (ADR 0077): the card sends its rolls to this book's TV.
   return heroAddress(relayAvailable() ? withRoom(fragment, tableRoom(campaign.id)) : fragment);
@@ -95,7 +104,7 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
     <header class="person-head">
       ${hero.img ? h`<img class="person-face" src="${hero.img.thumb ?? hero.img.src}" alt="" />` : ''}
       <div><span class="eyebrow">${classes}</span><h3>${hero.name}</h3>
-      <div class="person-casts">${castButton({ kind: 'portrait', person: hero.key }, 'Представить на ТВ')}</div></div>
+      <div class="person-casts">${castButton({ kind: 'portrait', person: hero.key }, 'Представить на ТВ')}<button type="button" class="cast is-quiet name-edit" data-act="hero-rename" data-hero="${hero.key}" aria-label="Имя героя: изменить" title="Дать герою имя, которое выбрал игрок">${icon('pen')}<span>Имя</span></button></div></div>
     </header>
     <div class="hero-stats">
       <span><b>${s.armorClass}</b>КД</span><span><b>${s.hitPoints.max}</b>хиты</span>
