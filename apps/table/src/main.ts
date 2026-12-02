@@ -30,6 +30,7 @@ import './styles/keeping.css';
 import './styles/turn.css';
 import './styles/card-head.css';
 import './styles/hand.css';
+import './styles/groups.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
@@ -39,6 +40,7 @@ import { BookAway, bookIds, listBooks, openBook } from './packs/library.ts';
 import { keepOpened } from './packs/keep-books.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';
 import { decodeHeroCode, HeroCodeError, heroFromCode } from './player/hero-code.ts';
+import { bookOf, enterGroup, groupName, groupOpen, inGroup } from './groups.ts';
 import { atTable, chosenLevel } from './party.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
@@ -68,9 +70,11 @@ async function route(
   for (const screen of ['dm', 'tv', 'player', 'print']) {
     for (const id of ids) {
       const prefix = `${screen}-${id}`;
-      if (hash === prefix) return { screen, campaign: id, rest: '' };
-      if (hash.startsWith(`${prefix}-`))
-        return { screen, campaign: id, rest: hash.slice(prefix.length + 1) };
+      if (!hash.startsWith(prefix)) continue;
+      // `.<n>` after the book: one of its groups of players (offline Stage 1600, ADR 0098).
+      const after = /^(?:\.([1-9]\d?))?(?:-(.*))?$/s.exec(hash.slice(prefix.length));
+      if (after)
+        return { screen, campaign: inGroup(id, Number(after[1] ?? 0)), rest: after[2] ?? '' };
     }
   }
   return { screen: 'start', campaign: null, rest: '' };
@@ -81,10 +85,16 @@ async function openHeroCode(text: string, room: string | null): Promise<() => vo
   try {
     // `<code>.<level>` when the table has levelled up since the code was printed (offline Stage 1310).
     // After the level, the name the table gave the hero (offline Stage 1490).
-    const [sheetCode = '', levelText, nameText] = text.split('.');
+    // Last, the book's group of players this code was shown for (offline Stage 1600).
+    const [sheetCode = '', levelText, nameText, groupText] = text.split('.');
     const code = await decodeHeroCode(sheetCode);
     const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
-    const { campaign, hero } = heroFromCode(code, book);
+    const read = heroFromCode(code, book);
+    const { hero } = read;
+    const group = /^[1-9]\d?$/.test(groupText ?? '') ? Number(groupText) : 0;
+    const campaign = group
+      ? { ...read.campaign, id: inGroup(read.campaign.id, group) }
+      : read.campaign;
     if (room) joinRoom(campaign.id, room);
     const named = nameFromLink(nameText);
     if (named) giveName(campaign.id, hero.key, named, hero.name);
@@ -148,6 +158,8 @@ async function render(): Promise<void> {
     leave = await mountShelf(app);
     return;
   }
+  // The DM's book opened for a group of players: the shelf opens it next (offline Stage 1600).
+  if (screen === 'dm') enterGroup(id);
   app.innerHTML = '<div class="loading">Открываем книгу…</div>';
   let campaign;
   try {
@@ -156,12 +168,14 @@ async function render(): Promise<void> {
     bookFailed(error, screen);
     return;
   }
-  document.title = `${campaign.title} · ${screen === 'dm' ? 'книга мастера' : screen === 'tv' ? 'телевизор' : 'игрок'}`;
+  const group = screen === 'dm' ? groupOpen(id) : null;
+  document.title = `${campaign.title}${group ? ` (${groupName(group)})` : ''} · ${screen === 'dm' ? 'книга мастера' : screen === 'tv' ? 'телевизор' : 'игрок'}`;
   if (screen === 'dm') {
     leave = mountBook(app, atTable(campaign));
     // Opened with a network: kept for the evening without one.
-    const shipped = (await listBooks()).find((book) => book.id === id && book.source === 'app');
-    if (shipped) void keepOpened(id, shipped.version);
+    const pack = bookOf(id);
+    const shipped = (await listBooks()).find((book) => book.id === pack && book.source === 'app');
+    if (shipped) void keepOpened(pack, shipped.version);
   } else if (screen === 'print') {
     leave = mountPrint(app, atTable(campaign));
   } else if (screen === 'tv') {

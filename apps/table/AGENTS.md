@@ -201,3 +201,12 @@ Offline Stage 1590 (ADR 0097): handing the heroes out. A card's status says its 
 (`seatOf`), draws the Heroes page's line (`seatLine`) and tells two phones on one hero the word
 `twice`. `my-heroes.ts` keeps the heroes a device opened (`myheroes`) and draws «Мои герои» on the
 shelf; `main.ts` remembers a hero when its card opens. Journey `tests/table/seats.spec.ts`.
+
+Offline Stage 1600 (ADR 0098): a book's groups of players. A group is a campaign id — the book's
+own for the first, `<book>.<n>` for a later one — and `groups.ts` is the one place that reads it
+(`bookOf`, `groupOf`, `inGroup`); `openBook` opens the pack and hands back `campaign.id` as the
+group's name, so every key, the TV's state, the room and the envelopes differ by themselves. Write
+`campaign.id` wherever the table keeps or sends something and `bookOf(campaign.id)` only where the
+pack itself is meant. `shelf-groups.ts` draws the shelf's «Группы игроков» (a `<dialog>`); a hero's
+code address takes the group as its fourth part (`dm/atlas.ts` `heroLink`, `main.ts`). Journey
+`tests/table/groups.spec.ts`.

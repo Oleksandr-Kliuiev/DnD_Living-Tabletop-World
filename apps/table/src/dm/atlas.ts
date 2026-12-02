@@ -11,6 +11,7 @@ import { copyLine } from './hero-copies.ts';
 import { seatLine } from './phones.ts';
 import type { SpreadView } from './leaves.ts';
 import { heroAddress, nativeApp } from '../native.ts';
+import { groupOf } from '../groups.ts';
 import { nameToLink } from '../hero-names.ts';
 import { relayAvailable } from '../remote/relay.ts';
 import { tableRoom, withRoom } from '../remote/room.ts';
@@ -65,13 +66,15 @@ export function heroLink(campaign: Campaign, hero: Hero): string {
   const at = level(hero.sheet);
   // A name the table gave rides after the level (`.3.<name>`, offline Stage 1490).
   const named = hero.bookName !== undefined && hero.bookName !== hero.name;
-  const suffix = !hero.code
-    ? ''
-    : named
-      ? `.${String(at)}.${nameToLink(hero.name)}`
-      : at > (hero.baseLevel ?? at)
-        ? `.${String(at)}`
-        : '';
+  // Last, the book's group of players (`.3.<name>.2`, offline Stage 1600): an empty part is skipped.
+  const group = groupOf(campaign.id);
+  const parts = [
+    named || at > (hero.baseLevel ?? at) ? String(at) : '',
+    named ? nameToLink(hero.name) : '',
+    group ? String(group) : '',
+  ];
+  while (parts.length && !parts[parts.length - 1]) parts.pop();
+  const suffix = hero.code ? parts.map((part) => `.${part}`).join('') : '';
   const fragment = hero.code ? `hero-${hero.code}${suffix}` : `player-${campaign.id}-${hero.key}`;
   // The table's room rides along (ADR 0077): the card sends its rolls to this book's TV.
   return heroAddress(relayAvailable() ? withRoom(fragment, tableRoom(campaign.id)) : fragment);
