@@ -219,11 +219,11 @@ def audit(filter_: str | None = None, samples: int = 3):
                 deep(*finding)
         for finding in depth.pocket_findings(camp, d, by_name):
             deep(*finding)
-        pocket = depth.pocket_file(camp, d)
-        if camp.startswith('builtin/') and pocket.exists():
-            for path, field, s in strings(json.loads(pocket.read_text('utf-8'))):
+        pocket = depth.load_pocket(camp, d)
+        if camp.startswith('builtin/') and pocket is not None:
+            for path, field, s in strings(pocket):
                 if field in depth.NARRATIVE:
-                    narrative[camp].append((f'{pocket.name}{path}', s))
+                    narrative[camp].append((f'book.json.pocket{path}', s))
     for camp, where, detail in depth.cross_campaign_findings(narrative):
         hits[camp]['cross-campaign-12-words'] += 1
         if len(examples['cross-campaign-12-words']) < samples * 40:
@@ -238,7 +238,7 @@ def depth_summary(filter_: str | None = None) -> str:
         if filter_ and filter_ not in camp:
             continue
         camps += 1
-        pockets += depth.pocket_file(camp, d).exists()
+        pockets += depth.load_pocket(camp, d) is not None
         if camp.startswith('builtin/'):
             continue
         data = {p: json.loads(p.read_text('utf-8')) for p in d.glob('*.json')}

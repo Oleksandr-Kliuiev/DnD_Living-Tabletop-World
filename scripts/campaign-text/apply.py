@@ -1,13 +1,14 @@
 """Apply rewritten prose to one campaign's sources, with the text standard's checks.
 
-Usage: python3 -B scripts/campaign-text/apply.py <campaign> <patch.json> [--force]
+Usage: python3 -B scripts/campaign-text/apply.py <campaign> <patch.json> [--force] [--check]
 patch.json: {"sessions-1.json#[0].readAloud": "новый текст", ...} — addresses as dump.py prints.
 Existing string fields are replaced; one new field may be added: a scene's read-aloud
 (`sessions-1.json#[0].scenes[2].readAloud`), placed before its `play`. Errors (refused): rules
 shorthand (СЛ, DC, КБ, HP, NPC), internal keys, mechanics in player text, a scene read-aloud out of
 its bounds or echoing the evening's read-aloud (depth.py). Warnings: a name, «title» or number of
 the old text missing from the new one, and lengths below the standard. --force applies despite
-warnings.
+warnings; --check runs the checks and writes nothing. The table reads copies of these texts:
+use spread.py, which calls this tool and then carries the change into every copy.
 """
 
 from __future__ import annotations
@@ -70,8 +71,8 @@ def names_in(text: str, names: set[str]) -> set[str]:
 
 def main():
     args = sys.argv[1:]
-    force = '--force' in args
-    args = [a for a in args if a != '--force']
+    force, check = '--force' in args, '--check' in args
+    args = [a for a in args if a not in ('--force', '--check')]
     camp, patch_path = args
     src = ROOT / 'campaigns' / camp / 'source'
     patch = json.loads(Path(patch_path).read_text('utf-8'))
@@ -172,6 +173,9 @@ def main():
         print(f'not applied: {len(errors)} errors, {len(warnings)} warnings'
               + ('' if errors else ' (rerun with --force if each warning is intended)'))
         sys.exit(1)
+    if check:
+        print(f'checked {len(patch)} fields: nothing written')
+        return
     paths = []
     for fname in sorted(touched):
         p = src / fname

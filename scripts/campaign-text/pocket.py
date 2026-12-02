@@ -57,6 +57,8 @@ def main():
         print(f'not written: {len(problems)} problems')
         sys.exit(1)
     target = depth.pocket_file(camp, src)
+    if camp in depth.BUILT_IN_POCKETS and not check:
+        sys.exit(f'{camp}: its pocket is the `pocket` of {target.relative_to(ROOT)}; edit it there')
     if check:
         print(f'ok: {target.relative_to(ROOT)} would be written')
         return

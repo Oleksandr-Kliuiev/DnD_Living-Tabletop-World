@@ -2,7 +2,8 @@
 
 The standard is `docs/CAMPAIGN_TEXT_STANDARD.md` (owner request 2026-11-23). These tools read and
 write only prose string values of `campaigns/**/source/*.json`; reference fields (keys, ids,
-links) are never touched. Generated packages and HTML are rebuilt by each series' own builder.
+links) are never touched. The series' builders are gone; `spread.py` carries a text change into
+the copies the table and the kept studio outputs hold.
 
 - `audit.py [slug]` — read-only findings: rules shorthand, internal keys, latin words, rules words
   in player text, texts below the standard's minimum, scenes without NPC dialogue. Exits 1 while
@@ -10,4 +11,13 @@ links) are never touched. Generated packages and HTML are rebuilt by each series
   charts, picture-card captions, battle setups), each with its reason; add one only with a reason.
 - `fix_terms.py [--dry] [slug]` — deterministic rules-word and key fixes; run prettier after it.
 - `dump.py <series>/<slug> [--part …]` — a campaign's prose as addressed lines.
-- `apply.py <series>/<slug> <patch.json> [--force]` — replace addressed texts with checks.
+- `apply.py <series>/<slug> <patch.json> [--force] [--check]` — replace addressed texts in the
+  sources with checks; `--check` writes nothing.
+- `spread.py <series>/<slug> <patch.json> [--force] [--check]` — the way to change a text since the
+  studio's builders left (offline Stage 1270): runs `apply.py`, then puts each new text wherever
+  the old one stands — the DM book and packages under `fixtures/campaign-library/<id>/`, the
+  editions in `assets/table-editions/`, the studio's last `package.json`, `variants/` and HTML —
+  and refreshes the digests in `library.json` and `verification.json` that follow from a changed
+  file. A series' digest of its whole source (`sourceSha256`) records the studio's last build and
+  is left alone. The built-in adventures (`fixtures/ravenford-ru/`, `fixtures/hollowmere-ru/`)
+  have no `source/`: their `book.json` is edited in place.
