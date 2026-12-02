@@ -5,6 +5,7 @@ import { deflateRawSync } from 'node:zlib';
 import type { BookLike } from '../../apps/table/src/packs/shelf.ts';
 import { heroPayload } from '../../apps/table/src/player/hero-code.ts';
 import { sceneOfFight } from './fight-scene.ts';
+import { bearsArms, gearOf, sheetWith, type BuildChoice } from './hero-builds.ts';
 import { Pictures, type Picture } from './pictures.ts';
 import { firstPlace } from './places.ts';
 
@@ -43,11 +44,23 @@ const loadOr = async (path: string, fallback: J): Promise<J> => {
 /** Pictures for the heroes' weapons and spells: the product's GPT UI kit (decorative art only). */
 const WEAPON_ART: Readonly<Record<string, string>> = {
   longsword: 'items/arming-sword',
-  handaxe: 'items/guard-battleaxe',
+  handaxe: 'items/woodcutter-hatchet',
   rapier: 'items/duelist-rapier',
   shortbow: 'weapons/shortbow',
   quarterstaff: 'items/ash-staff',
+  // The builds' weapons (offline Stage 1631).
+  battleaxe: 'items/guard-battleaxe',
+  warhammer: 'items/smith-warhammer',
+  mace: 'items/flanged-mace',
+  shortsword: 'items/ranger-shortsword',
+  dagger: 'weapons/dagger',
+  longbow: 'weapons/longbow',
+  'light-crossbow': 'items/guard-crossbow',
 };
+/** A thing a hero already has that is the armour or the shield of the build. */
+const OWN_ARMOR =
+  /куртк|доспех|кольчуг|латы|кирас|жилет|фартук|пальто|шинел|мундир|камзол|накидк|одежд|плащ/i;
+const OWN_SHIELD = /(^|[^а-яё])щит/i;
 const SPELL_ART = new Set(['healing-word', 'detect-magic', 'misty-step']);
 const MATERIALS = [
   'cover',
@@ -212,15 +225,61 @@ export async function buildBook(
   }
 
   // Beside the editions: what the table knows of a hero that no edition says (offline Stage 1630).
-  const told: Record<string, J> = (
+  const told: Record<string, ({ gender?: string } & Partial<BuildChoice>) | undefined> = (
     await loadOr(join(base, 'assets/table-editions/heroes.json'), { heroes: {} })
   ).heroes;
+  /**
+   * A hero's things with the build's armour and shield among them (offline Stage 1631): said on
+   * the hero's own jacket or shield where the book gives one, added as a thing where it does not.
+   */
+  const withGear = async (own: J[], key: string, choice: BuildChoice | undefined): Promise<J[]> => {
+    const things = [...own];
+    const added: J[] = [];
+    const worn = gearOf(choice, true);
+    for (const thing of gearOf(choice, plain)) {
+      const mine = things.findIndex(
+        (item) =>
+          (thing.key === 'gear-shield' ? OWN_SHIELD : OWN_ARMOR).test(String(item.name)) &&
+          !String(item.description ?? '').includes('КД'),
+      );
+      const says = worn.find((w) => w.key === thing.key)?.description ?? thing.description;
+      if (mine >= 0) {
+        const item = things[mine];
+        things[mine] = {
+          ...item,
+          // Many a thing is described by its own name only.
+          description: [item.description === item.name ? '' : item.description, says]
+            .filter(Boolean)
+            .join(' '),
+        };
+      } else
+        added.push({
+          key: `${key}-${thing.key}`,
+          name: thing.name,
+          description: thing.description,
+          img: await add(
+            `kit-${thing.art.replace('/', '-')}`,
+            join(kit, `${thing.art}.webp`),
+            'item',
+          ),
+        });
+    }
+    return [...added, ...things];
+  };
   const heroes: J[] = [];
   const partyKeys = [
     ...new Set<string>([edition.party, ...editions.map((e) => e.edition.party)].flat()),
   ];
+  // A book whose heroes carry no arms wears its protection under a plain name (offline Stage 1631).
+  const plain = !bearsArms(partyKeys.map((key) => String(entities.get(key)?.description ?? '')));
   for (const key of partyKeys) {
     const e = entities.get(key);
+    // The hero's build laid over the edition's sheet: armour, weapons, abilities, skills.
+    const entry = told[key];
+    const choice: BuildChoice | undefined = entry?.build
+      ? { ...entry, build: entry.build }
+      : undefined;
+    const sheet = sheetWith(e.sheet, choice);
     // A hero's things as the first edition with that hero gives them.
     const home =
       editions.find((x) => (x.edition.party as string[]).includes(key))?.edition ?? edition;
@@ -228,7 +287,7 @@ export async function buildBook(
       .filter((p: J) => p.holder === key)
       .map((p: J) => p.item);
     const weapons: J[] = [];
-    for (const w of e.sheet.weapons as string[]) {
+    for (const w of sheet['weapons'] as string[]) {
       const art = WEAPON_ART[w];
       if (art)
         weapons.push({
@@ -251,17 +310,19 @@ export async function buildBook(
       key,
       name: e.name,
       description: e.description,
-      sheet: e.sheet,
-      ...(told[key]?.gender === 'm' || told[key]?.gender === 'f'
-        ? { gender: told[key].gender }
-        : {}),
+      sheet,
+      ...(entry?.gender === 'm' || entry?.gender === 'f' ? { gender: entry.gender } : {}),
       img: await portrait(key),
       mini:
         (await mini('heroes', key)) ??
         (await add(`mini-${key}`, runtime.get(`${key}--figure`), 'token')),
       weapons,
       spells,
-      items: held.filter((i) => i in items && !i.endsWith('travel-kit')).map((i) => items[i]),
+      items: await withGear(
+        held.filter((i) => i in items && !i.endsWith('travel-kit')).map((i) => items[i]),
+        key,
+        choice,
+      ),
     });
   }
 

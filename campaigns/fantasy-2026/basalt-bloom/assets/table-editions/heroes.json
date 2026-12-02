@@ -2,28 +2,66 @@
   "schemaVersion": 1,
   "heroes": {
     "taya-step": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-marksman",
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     },
     "ner-knot": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "vela-lamp": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-artificer",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "run-cup": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-pilgrim",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "eyra-paper": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "domar-pack": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender",
+      "shield": false,
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     },
     "shel-scale": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "zin-echo": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-guardian",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     }
   }
 }

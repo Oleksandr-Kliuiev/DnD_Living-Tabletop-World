@@ -2,25 +2,32 @@
   "schemaVersion": 1,
   "heroes": {
     "milena-bridge": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker"
     },
     "ilar-thread": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist"
     },
     "rina-candle": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-guardian"
     },
     "mirta-rain": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar"
     },
     "dan-lark": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender"
     },
     "zoya-reel": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout"
     },
     "berya-song": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-healer"
     }
   }
 }

@@ -2,25 +2,32 @@
   "schemaVersion": 1,
   "heroes": {
     "toma-ritm": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender"
     },
     "nil-loop": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist"
     },
     "vesna-pause": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-guardian"
     },
     "kira-lines": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar"
     },
     "rak-knot": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-striker"
     },
     "sona-glass": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-artificer"
     },
     "eli-step": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout"
     }
   }
 }

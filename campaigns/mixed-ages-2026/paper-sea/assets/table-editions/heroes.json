@@ -2,25 +2,32 @@
   "schemaVersion": 1,
   "heroes": {
     "taya-skat": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-duelist"
     },
     "miro-lin": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-striker"
     },
     "ena-ton": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-healer"
     },
     "lissa-yor": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar"
     },
     "ruen-pik": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender"
     },
     "orey-kley": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-scout"
     },
     "nimi-rey": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-pilgrim"
     }
   }
 }

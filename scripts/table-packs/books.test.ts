@@ -1,10 +1,13 @@
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
 import { pathsIn } from '../../apps/table/src/packs/paths.ts';
+import { WEAPONS } from '../../apps/table/src/words.ts';
 import { twoMenOneWoman } from '../../apps/table/src/who.ts';
 import { buildBook } from './book.ts';
+import { BUILDS } from './hero-builds.ts';
 import { libraryBooks } from './sources.ts';
 
 /**
@@ -74,6 +77,36 @@ describe('the library as table packs', () => {
       trade: hero.sheet.classes[0]?.classId ?? '',
     }));
     expect(listed.filter((hero) => hero.gender !== 'm' && hero.gender !== 'f')).toEqual([]);
+    // Every hero has a build of its own class (offline Stage 1631): armour worn, each weapon
+    // known to the card and pictured, and no two heroes of one class alike while builds remain.
+    const built = (
+      book as unknown as {
+        heroes: {
+          key: string;
+          sheet: { classes: { classId: string }[]; armorClass: number; abilities: unknown };
+          weapons: { id: string; art: unknown }[];
+        }[];
+      }
+    ).heroes;
+    const told = JSON.parse(
+      await readFile(`${root}${spec.dir}/assets/table-editions/heroes.json`, 'utf8'),
+    ) as { heroes: Record<string, { build?: string }> };
+    const seen = new Map<string, string[]>();
+    for (const hero of built) {
+      const trade = hero.sheet.classes[0]?.classId ?? '';
+      const build = told.heroes[hero.key]?.build ?? '';
+      expect(BUILDS[build]?.classId, `${hero.key}: ${build}`).toBe(trade);
+      expect(hero.weapons.length, hero.key).toBeGreaterThan(0);
+      for (const weapon of hero.weapons) {
+        expect(WEAPONS[weapon.id], `${hero.key}: ${weapon.id}`).toBeDefined();
+        expect(weapon.art, `${hero.key}: ${weapon.id}`).not.toBeNull();
+      }
+      if (trade === 'fighter') expect(hero.sheet.armorClass, hero.key).toBeGreaterThanOrEqual(15);
+      if (trade === 'cleric') expect(hero.sheet.armorClass, hero.key).toBeGreaterThanOrEqual(14);
+      seen.set(trade, [...(seen.get(trade) ?? []), build]);
+    }
+    for (const builds of seen.values())
+      expect(new Set(builds).size, builds.join(' ')).toBe(Math.min(3, builds.length));
     const three = b.parties.find((party) => party.size === 3);
     if (three) {
       const trio = twoMenOneWoman(listed, three.party);

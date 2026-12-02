@@ -2,28 +2,36 @@
   "schemaVersion": 1,
   "heroes": {
     "vera-shtal": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender"
     },
     "yan-otek": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist"
     },
     "mira-lenn": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-guardian"
     },
     "lev-sorin": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar"
     },
     "rada-ven": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker"
     },
     "daniil-kest": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-scout"
     },
     "sev-erda": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-healer"
     },
     "eva-tarn": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-artificer"
     }
   }
 }

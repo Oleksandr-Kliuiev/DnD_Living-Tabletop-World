@@ -2,28 +2,36 @@
   "schemaVersion": 1,
   "heroes": {
     "sevra-dan": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker"
     },
     "mir-avel": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist"
     },
     "nara-vel": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-healer"
     },
     "ilay-rosh": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-sage"
     },
     "bor-kamen": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender"
     },
     "tessa-lun": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-charmer"
     },
     "yuna-is": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-guardian"
     },
     "damir-oll": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar"
     }
   }
 }

@@ -2,25 +2,59 @@
   "schemaVersion": 1,
   "heroes": {
     "mira-list": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-duelist",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "tikhon-med": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender",
+      "shield": false,
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     },
     "rada-svet": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "osip-ruchei": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-guardian",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "nika-strela": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "boris-veresk": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-artificer",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "aya-zvon": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker",
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     }
   }
 }

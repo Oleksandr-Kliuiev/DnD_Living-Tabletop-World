@@ -2,28 +2,65 @@
   "schemaVersion": 1,
   "heroes": {
     "mira": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender",
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     },
     "yar": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "seva": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-guardian",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "lina": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "borin": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-striker",
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     },
     "tessa": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-charmer",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "odar": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-pilgrim",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "niva": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-artificer",
+      "weapons": [
+        "quarterstaff"
+      ]
     }
   }
 }

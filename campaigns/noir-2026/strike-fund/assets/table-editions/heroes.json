@@ -2,28 +2,63 @@
   "schemaVersion": 1,
   "heroes": {
     "nina-bazhenova": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-duelist",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "semen-orlov": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "olga-yarovaya": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-healer",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "alexey-metlin": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "zlata-tikhova": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "ruslan-elov": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-guardian",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "boris-drozd": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-striker",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "elena-krasina": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-artificer",
+      "weapons": [
+        "quarterstaff"
+      ]
     }
   }
 }

@@ -2,28 +2,36 @@
   "schemaVersion": 1,
   "heroes": {
     "nerin": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-striker"
     },
     "tasya": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout"
     },
     "omel": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-healer"
     },
     "elsha": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar"
     },
     "velt": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender"
     },
     "kora": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-duelist"
     },
     "rin": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-artificer"
     },
     "yana": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-pilgrim"
     }
   }
 }

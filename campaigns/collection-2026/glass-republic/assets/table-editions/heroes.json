@@ -2,28 +2,36 @@
   "schemaVersion": 1,
   "heroes": {
     "h-mara": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender"
     },
     "h-ilan": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist"
     },
     "h-sava": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-healer"
     },
     "h-tera": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar"
     },
     "h-nadir": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-striker"
     },
     "h-lis": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout"
     },
     "h-vey": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-guardian"
     },
     "h-ora": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-artificer"
     }
   }
 }

@@ -57,6 +57,14 @@ export const WEAPONS: Readonly<
   rapier: { name: 'Рапира', dice: '1к8', type: 'колющий', finesse: true },
   shortbow: { name: 'Короткий лук', dice: '1к6', type: 'колющий', ranged: true },
   quarterstaff: { name: 'Боевой посох', dice: '1к6', type: 'дробящий' },
+  // The builds' weapons (offline Stage 1631).
+  battleaxe: { name: 'Боевой топор', dice: '1к8', type: 'рубящий' },
+  warhammer: { name: 'Боевой молот', dice: '1к8', type: 'дробящий' },
+  mace: { name: 'Булава', dice: '1к6', type: 'дробящий' },
+  shortsword: { name: 'Короткий меч', dice: '1к6', type: 'колющий', finesse: true },
+  dagger: { name: 'Кинжал', dice: '1к4', type: 'колющий', finesse: true },
+  longbow: { name: 'Длинный лук', dice: '1к8', type: 'колющий', ranged: true },
+  'light-crossbow': { name: 'Лёгкий арбалет', dice: '1к8', type: 'колющий', ranged: true },
 };
 
 const DAMAGE: Readonly<Record<string, string>> = {
