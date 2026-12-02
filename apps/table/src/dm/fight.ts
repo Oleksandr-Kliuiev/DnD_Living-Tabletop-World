@@ -44,6 +44,7 @@ import {
   type Local,
 } from './fight-store.ts';
 import { focus, ui, type Attempt, type Keypad } from './fight-ui.ts';
+import { defeatFork } from './forks.ts';
 import { summary } from './fight-summary.ts';
 import { write as writeJournal } from './journal.ts';
 import type { SpreadView } from './leaves.ts';
@@ -84,6 +85,7 @@ export function fightSpread(campaign: Campaign, key: string): SpreadView {
       <h2 class="scene-title">${encounter.title}</h2>
       <div class="cast-row is-narrow-start"><button type="button" class="primary" data-act="start-fight" data-key="${key}">${icon('sword')}<span>Начать бой</span></button></div>
       <section class="how"><h3>Как вести бой</h3>${dmText(encounter.trigger)}</section>
+      ${defeatFork(campaign, key)}
       <section><h3>Противники</h3>${foeBlocks(encounter)}</section>`,
     right: h`<div class="fight-panel" data-encounter="${key}">
       <div class="fight-board-wrap">${fightBoard(campaign, found.state, true)}</div>

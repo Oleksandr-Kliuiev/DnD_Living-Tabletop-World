@@ -15,9 +15,9 @@ import {
 import { listenRoom } from '../remote/relay.ts';
 import { tableRoom } from '../remote/room.ts';
 import { mountTv, type TvHandle } from '../tv/screen.ts';
-import { ABILITY, SKILLS } from '../words.ts';
 import { heroesSpread, peopleSpread, worldSpread } from './atlas.ts';
 import { personCard } from './cards.ts';
+import { callTitle } from './evening-extras.ts';
 import { bindBoardDrag } from './fight-drag.ts';
 import { fightHeard, fightStatus } from './fight-heard.ts';
 import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from './fight.ts';
@@ -371,8 +371,9 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         break;
       }
       case 'level': {
-        // The table reached another level: the heroes' sheets and QR codes follow (offline Stage 1310).
-        chooseLevel(campaign, chosenLevel(campaign) + Number(target.dataset['delta'] ?? 0));
+        // Another level, by a step or named («Поднять уровень стола до N»): sheets and codes follow.
+        const to = Number(target.dataset['to'] ?? 0);
+        chooseLevel(campaign, to || chosenLevel(campaign) + Number(target.dataset['delta'] ?? 0));
         window.dispatchEvent(new HashChangeEvent('hashchange'));
         break;
       }
@@ -420,12 +421,12 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         );
         break;
       case 'call': {
-        const skill = SKILLS[target.dataset['skill'] ?? ''];
-        if (!skill) break;
+        const title = callTitle(target.dataset);
+        if (!title) break;
         const now = current();
         const view: TvView = now?.campaign === campaign.id ? now.view : { kind: 'cover' };
         show(campaign.id, view, {
-          title: `${ABILITY[skill.ability].name} (${skill.name})`,
+          title,
           detail: 'Бросают те, кого назовёт мастер',
         });
         preview(4500);

@@ -1,4 +1,6 @@
 import type { Campaign } from '../data.ts';
+import { extrasText } from './evening-extras.ts';
+import { forkTexts } from './forks.ts';
 import type { Leaf } from './leaves.ts';
 import { evening as eveningName } from '../words.ts';
 
@@ -106,7 +108,27 @@ export function buildIndex(campaign: Campaign, leaves: readonly Leaf[], notes: N
         text: join(chapter.ending, ...(chapter.consequences ?? []).map((c) => `${c.if} ${c.then}`)),
         leaf: at((l) => l.kind === 'ending' && l.chapter === chapter.number),
       });
+    // The evening's puzzle, gains and rest (offline Stage 1520): the puzzle stands on the opening.
+    if (extrasText(chapter))
+      entries.push({
+        kind: 'evening',
+        title: `${evening}: загадка, награда, отдых`,
+        where: evening,
+        text: extrasText(chapter),
+        leaf: at((l) => l.kind === 'chapter' && l.chapter === chapter.number),
+      });
   }
+  // The turns the book wrote beside its main road, each on its evening's opening or ending.
+  for (const turn of forkTexts(campaign))
+    entries.push({
+      kind: 'evening',
+      title: turn.title,
+      where: eveningName(turn.chapter),
+      text: turn.text,
+      leaf: at(
+        (l) => l.kind === (turn.ending ? 'ending' : 'chapter') && l.chapter === turn.chapter,
+      ),
+    });
   campaign.people.forEach((person, i) => {
     entries.push({
       kind: 'person',

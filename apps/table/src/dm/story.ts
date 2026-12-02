@@ -4,6 +4,8 @@ import type { Campaign, Chapter } from '../data.ts';
 import { h, icon, paragraphs, raw } from '../html.ts';
 import { evening, plural } from '../words.ts';
 import { castButton, chip, dmText, minutes, plate, readAloud } from './cards.ts';
+import { checkWays, eveningFacts, gainsAndRest, puzzleCard, waysOf } from './evening-extras.ts';
+import { decisionFork, defeatFork, discoveryFork, refusalFork } from './forks.ts';
 import type { Leaf, SpreadView } from './leaves.ts';
 import { marksOf, pathNow } from './path.ts';
 import { pathList, playedButton } from './path-ui.ts';
@@ -151,6 +153,7 @@ export function chapterSpread(campaign: Campaign, n: number, leaves: readonly Le
     left: h`<span class="eyebrow">${evening(n)}</span>
       <h1 class="chapter-title">${chapter.title}</h1>
       <div class="goal"><span class="goal-label">${icon('flag')}Цель вечера</span><p>${chapter.goal}</p></div>
+      ${eveningFacts(campaign, chapter)}
       ${readAloud(chapter.readAloud, 'Прочтите вслух в начале вечера')}
       ${chapter.spotlight?.length ? h`<section><h3>Кому дать сыграть</h3><ul class="spotlight">${chapter.spotlight.map((s) => h`<li>${s}</li>`)}</ul></section>` : ''}`,
     right: h`<div class="stack">
@@ -164,7 +167,9 @@ export function chapterSpread(campaign: Campaign, n: number, leaves: readonly Le
       ${fights.length ? h`<section><h3>Бой</h3>${fights.map((f) => h`<button type="button" class="line-button" data-act="go-fight" data-key="${f.key}">${icon('sword')}<span>${f.title}</span></button>`)}</section>` : ''}
       ${clues.length ? h`<section><h3>Улики</h3><div class="chips">${clues.map((c) => h`<button type="button" class="tag${found.includes(c.key) ? ' is-found' : ''}" data-act="clue" data-key="${c.key}">${found.includes(c.key) ? icon('check') : ''}${c.name}</button>`)}</div></section>` : ''}
       ${handouts.length ? h`<section><h3>Раздатки</h3>${handouts.map((x) => h`<div class="line-button is-static">${icon('scroll')}<span>${x.title}</span>${castButton({ kind: 'handout', handout: x.key }, '', 'is-small')}</div>`)}</section>` : ''}
+      ${puzzleCard(chapter)}
       <details class="dm-note"><summary>Что нужно знать мастеру</summary>${dmText(chapter.dmNote)}</details>
+      ${refusalFork(campaign, n)}
     </div>`,
   };
 }
@@ -175,8 +180,9 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
   if (!chapter || !page) return { head: '', left: raw(''), right: raw('') };
   const place = campaign.places[page.place];
   const present = (page.people ?? []).map((p) => campaign.people.find((x) => x.key === p.person));
-  const option = page.check?.options?.[0];
-  const skill = option?.check.skill;
+  // One way to make the check: its difficulty in the heading. Several: each row says its own.
+  const ways = waysOf(page.check);
+  const option = ways.length > 1 ? undefined : page.check?.options?.[0];
   const fights = campaign.encounters.filter((e) => page.encounters?.includes(e.key));
   const clues = campaign.clues.filter(
     (c) => chapter.clues.includes(c.key) && c.place === page.place,
@@ -200,8 +206,9 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
           ? h`<section class="check-card">
         <h3>${icon('dice')}Проверка${option?.dc ? h` · <b class="dc">Сл&nbsp;${option.dc}</b>` : ''}</h3>
         ${dmText(page.check.line)}
+        ${ways.length > 1 ? checkWays(page.check) : ''}
         <div class="cast-row">
-          ${skill ? h`<button type="button" class="cast is-wide" data-act="call" data-skill="${skill}">${icon('tv')}<span>Позвать к броску на ТВ</span></button>` : ''}
+          ${ways.length === 1 ? checkWays(page.check) : ''}
           <button type="button" class="cast is-wide is-quiet" data-act="roll" data-formula="1к20" data-label="${page.title}">${icon('lock')}<span>Бросить себе к20</span></button>
         </div>
         ${page.failForward ? h`<p class="fail"><b>Если провал.</b> ${page.failForward}</p>` : ''}
@@ -214,7 +221,8 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
           .map((foe) => foe.name)
           .join(', ')} · КД и хиты — на странице боя</p>
         <div class="cast-row"><button type="button" class="primary" data-act="start-fight" data-key="${f.key}">${icon('sword')}<span>Начать бой</span></button>
-        <button type="button" class="cast is-wide is-quiet" data-act="go-fight" data-key="${f.key}">${icon('book')}<span>Страница боя</span></button></div></section>`,
+        <button type="button" class="cast is-wide is-quiet" data-act="go-fight" data-key="${f.key}">${icon('book')}<span>Страница боя</span></button></div>
+        ${defeatFork(campaign, f.key)}</section>`,
       )}
       ${clues.length ? h`<section><h3>Улики здесь</h3><div class="chips">${clues.map((c) => h`<button type="button" class="tag${found.includes(c.key) ? ' is-found' : ''}" data-act="clue" data-key="${c.key}">${found.includes(c.key) ? icon('check') : ''}${c.name}</button>`)}</div></section>` : ''}
       ${handouts.length ? h`<section><h3>Раздатка</h3>${handouts.map((x) => h`<div class="line-button is-static">${icon('scroll')}<span>${x.title}</span>${castButton({ kind: 'handout', handout: x.key }, '', 'is-small')}</div>`)}</section>` : ''}
@@ -230,8 +238,11 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
     head: `${evening(n)} · ${chapter.title}`,
     left: h`<span class="eyebrow">Конец вечера</span><h2 class="scene-title">Финал: ${chapter.title}</h2>
       ${chapter.ending ? h`<section class="how">${dmText(chapter.ending)}</section>` : ''}
-      ${chapter.consequences?.length ? h`<section><h3>Что из этого следует</h3><dl class="ifthen">${chapter.consequences.map((c) => h`<div><dt>${c.if}</dt><dd>${c.then}</dd></div>`)}</dl></section>` : ''}`,
+      ${chapter.consequences?.length ? h`<section><h3>Что из этого следует</h3><dl class="ifthen">${chapter.consequences.map((c) => h`<div><dt>${c.if}</dt><dd>${c.then}</dd></div>`)}</dl></section>` : ''}
+      ${gainsAndRest(chapter)}`,
     right: h`<div class="stack">
+      ${discoveryFork(campaign, n)}
+      ${decisionFork(campaign, n)}
       ${chapter.guide?.length ? h`<section><h3>Если пошло иначе</h3>${chapter.guide.map((g) => h`<div class="guide"><b>${g.title}.</b> ${g.text}</div>`)}</section>` : ''}
       ${chapter.detour ? h`<section><h3>Мелочь на обратный путь</h3><p><b>${chapter.detour.choice}</b> ${chapter.detour.result}</p></section>` : ''}
       <section class="close-evening"><h3>Закрыть вечер</h3>

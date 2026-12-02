@@ -25,6 +25,7 @@ import './styles/room.css';
 import './styles/path.css';
 import './styles/print.css';
 import './styles/spells.css';
+import './styles/evening-extras.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
