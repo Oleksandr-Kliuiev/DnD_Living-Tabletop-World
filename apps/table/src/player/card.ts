@@ -31,6 +31,7 @@ import { bindKeep } from './card-keep.ts';
 import { spellsPanel } from './card-spells.ts';
 import { helpChip } from './card-help.ts';
 import { levelLed, tableHeard } from './card-table.ts';
+import { bindJumps, jumpsNav } from './card-jumps.ts';
 import { bindTell } from './card-tell.ts';
 import { givenName } from '../hero-names.ts';
 import { athleteEdge, critNote, keptD20, classLine, survivor } from './subclass.ts';
@@ -66,13 +67,13 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
   const classes = classLine(s);
   const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
   return h`<div class="player-scroll">
-    <header class="player-top">
+    <div class="player-head"><header class="player-top">
       <a class="dm-home" href="#player-${campaign.id}" aria-label="Другой герой">${icon('left')}</a>
       <span class="player-campaign">${campaign.title}</span>
       <span class="player-tools">${tvToggle(campaign)}${pauseButton(campaign)}<button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button></span>
-    </header>
+    </header>${jumpsNav()}
+    <p class="turn-line" role="status" aria-live="polite" hidden></p></div>
     <p class="tv-heard" role="status" aria-live="polite"></p>
-    <p class="turn-line" role="status" aria-live="polite" hidden></p>
     <div class="keep-note" role="status" hidden></div>
     <div class="sheet"><div class="sheet-side">
     <section class="hero-plate">
@@ -102,19 +103,8 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
     </section>
     ${conditionRow(kept)}
     <div class="death-slot">${kept.hp === 0 ? deathMarkup(kept.saves ?? NO_SAVES) : ''}</div>
-    <section class="abilities">${ABILITIES.map((a) => {
-      const m = abilityMod(s, a);
-      const save = saveBonus(s, a);
-      const art = skillArt(campaign.ui, a);
-      return h`<div class="ability">
-        <button type="button" class="ability-check" data-p="roll" data-formula="1к20${signed(m).replace('−', '-')}" data-label="Проверка: ${ABILITY[a].name}" data-d20="1" data-check="1">
-          ${art ? h`<img class="ability-icon" src="${art}" alt="" />` : ''}<span class="ability-name">${ABILITY[a].name}</span><b>${signed(m)}</b><small>${s.abilities[a]}</small></button>
-        <button type="button" class="ability-save ${s.savingThrows.includes(a) ? 'is-proficient' : ''}" data-p="roll" data-formula="1к20${signed(save).replace('−', '-')}" data-label="Спасбросок: ${ABILITY[a].name}" data-d20="1">спас ${signed(save)}</button>
-      </div>`;
-    })}</section>
-    <p class="player-note">Бонус мастерства ${signed(proficiency(s))} · Пассивная внимательность ${passivePerception(s)}</p>
     </div><div class="sheet-main">
-    <section class="panel"><h2>Атаки</h2>${(s.attacksPerAction ?? 1) > 1 ? h`<p class="muted attacks-note">Атак за одно действие «Атака»: ${s.attacksPerAction ?? 1}</p>` : ''}<div class="weapons">${hero.weapons.map(
+    <section class="panel attacks" data-part="attacks"><h2>Атаки</h2>${(s.attacksPerAction ?? 1) > 1 ? h`<p class="muted attacks-note">Атак за одно действие «Атака»: ${s.attacksPerAction ?? 1}</p>` : ''}<div class="weapons">${hero.weapons.map(
       (w) => {
         const r = weaponRoll(s, w.id);
         const weapon = WEAPONS[w.id];
@@ -126,20 +116,35 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
     )}</div></section>
     ${featuresPanel(s, kept)}
     ${spellsPanel(hero, kept)}
+    <section class="panel checks" aria-label="Характеристики и спасброски"><h2>Характеристики</h2><div class="abilities">${ABILITIES.map(
+      (a) => {
+        const m = abilityMod(s, a);
+        const save = saveBonus(s, a);
+        const art = skillArt(campaign.ui, a);
+        return h`<div class="ability">
+        <button type="button" class="ability-check" data-p="roll" data-formula="1к20${signed(m).replace('−', '-')}" data-label="Проверка: ${ABILITY[a].name}" data-d20="1" data-check="1">
+          ${art ? h`<img class="ability-icon" src="${art}" alt="" />` : ''}<span class="ability-name">${ABILITY[a].name}</span><b>${signed(m)}</b><small>${s.abilities[a]}</small></button>
+        <button type="button" class="ability-save ${s.savingThrows.includes(a) ? 'is-proficient' : ''}" data-p="roll" data-formula="1к20${signed(save).replace('−', '-')}" data-label="Спасбросок: ${ABILITY[a].name}" data-d20="1">спас ${signed(save)}</button>
+      </div>`;
+      },
+    )}</div>
+    <p class="player-note">Бонус мастерства ${signed(proficiency(s))} · Пассивная внимательность ${passivePerception(s)}</p></section>
+    <section class="panel skills-panel"><h2>Навыки</h2><ul class="skills">${skills.map(
+      ([id, skill]) => {
+        const bonus = skillBonus(s, id);
+        const mark = s.skills.expertise.includes(id)
+          ? 'is-expert'
+          : s.skills.proficient.includes(id)
+            ? 'is-proficient'
+            : '';
+        const art = skillArt(campaign.ui, id);
+        const status = mark === 'is-expert' ? 'экспертиза' : mark ? 'владение' : '';
+        return h`<li><button type="button" class="${mark}" data-p="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${skill.name}" data-d20="1" data-check="1" aria-label="${skill.name} ${signed(bonus)}${status ? `, ${status}` : ''}">
+        ${art ? h`<img src="${art}" alt="" />` : h`<i></i>`}<span class="skill-name">${skill.name}<small>${ABILITY[skill.ability].short}${status ? h`<span class="skill-status"> · ${status}</span>` : ''}</small></span><b>${signed(bonus)}</b></button></li>`;
+      },
+    )}</ul></section>
     ${restPanel(s, kept)}
     ${pursePanel(kept)}
-    <section class="panel"><h2>Навыки</h2><ul class="skills">${skills.map(([id, skill]) => {
-      const bonus = skillBonus(s, id);
-      const mark = s.skills.expertise.includes(id)
-        ? 'is-expert'
-        : s.skills.proficient.includes(id)
-          ? 'is-proficient'
-          : '';
-      const art = skillArt(campaign.ui, id);
-      const status = mark === 'is-expert' ? 'экспертиза' : mark ? 'владение' : '';
-      return h`<li><button type="button" class="${mark}" data-p="roll" data-formula="1к20${signed(bonus).replace('−', '-')}" data-label="${skill.name}" data-d20="1" data-check="1" aria-label="${skill.name} ${signed(bonus)}${status ? `, ${status}` : ''}">
-        ${art ? h`<img src="${art}" alt="" />` : h`<i></i>`}<span class="skill-name">${skill.name}<small>${ABILITY[skill.ability].short}${status ? h`<span class="skill-status"> · ${status}</span>` : ''}</small></span><b>${signed(bonus)}</b></button></li>`;
-    })}</ul></section>
     ${itemsPanel(hero.items, kept)}
     <section class="panel story"><h2>Кто ты</h2>${paragraphs(hero.description)}</section>
     <p class="keep-line" role="status"></p>
@@ -311,6 +316,7 @@ export function mountPlayer(
   // marks, drawn at once, the row flashes so the player sees it changed.
   const room = joinedRoom(campaign.id);
   const tell = bindTell(root, hero.key);
+  const stopJumps = bindJumps(root);
   const stopCards = room
     ? listenCards(
         room,
@@ -449,6 +455,7 @@ export function mountPlayer(
     keep.stop();
     stopCards();
     tell.stop();
+    stopJumps();
     letSleep();
     closeThrow();
   };

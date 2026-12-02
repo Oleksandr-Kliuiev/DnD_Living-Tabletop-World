@@ -175,3 +175,9 @@ and each kind has its own reader of the body. The first kind is the fight's turn
 from `fight-store.ts` `save`; `player/card-tell.ts` draws the line under the card's header («Ваш
 ход!», «Вы следующий», «Ходит …») and hums the phone. A new word for the cards is a new kind here,
 not a new route. Journey `tests/table/turn.spec.ts`.
+
+Offline Stage 1560: the card's head and order. `.player-head` (the header, the jumps of
+`player/card-jumps.ts`, the turn's line) stays in view; the long column goes attacks, features,
+spells, `.panel.checks` (the abilities and saving throws), skills, rest, belongings; on a phone the
+portrait is a banner. A new part of the card gets a class on its panel and, if a turn needs it, a
+jump in `card-jumps.ts`. Styles `card-head.css`; journey `tests/table/card-head.spec.ts`.

@@ -10,8 +10,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   shorter card (9), 1570 the DM hands a player things and asks a phone for a roll (10), 1580 a rest
   for all, damage to several, a hero's saving throw (11), 1590 handing the heroes out (12). Queues
   2 and 3 and finding 17 are not authorized. Merging and deploying stay the owner's.
-- Status: Stage 1550 done on `claude/offline-1550-your-turn` (ADR 0095,
-  `reports/OFFLINE_1550_COMPLETION.md`); not merged.
+- Status: Stages 1550 and 1560 done on `claude/offline-1550-your-turn` (ADR 0095) and
+  `claude/offline-1560-shorter-card` (`reports/OFFLINE_1550_COMPLETION.md`,
+  `reports/OFFLINE_1560_COMPLETION.md`); not merged.
 
 ## Request — the second readiness pass, 2026-12-02
 
