@@ -17,7 +17,8 @@ export type Leaf =
   | { readonly kind: 'heroes'; readonly index: number }
   | { readonly kind: 'fight'; readonly encounter: string }
   | { readonly kind: 'clues' }
-  | { readonly kind: 'reference' };
+  /** The reference: its own spread, then «Как вести игру» (`rules`, offline Stage 1480). */
+  | { readonly kind: 'reference'; readonly rules?: true };
 
 export interface SpreadView {
   /** The running head: where in the book this is. */
@@ -44,7 +45,7 @@ export function leavesOf(campaign: Campaign): Leaf[] {
     leaves.push({ kind: 'heroes', index });
   for (const encounter of campaign.encounters)
     leaves.push({ kind: 'fight', encounter: encounter.key });
-  leaves.push({ kind: 'clues' }, { kind: 'reference' });
+  leaves.push({ kind: 'clues' }, { kind: 'reference' }, { kind: 'reference', rules: true });
   return leaves;
 }
 

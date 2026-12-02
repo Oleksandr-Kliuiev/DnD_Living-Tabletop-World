@@ -1,3 +1,4 @@
+import { helpSheet } from './card-help.ts';
 import type { Sheet } from '../data.ts';
 import { h, icon, raw, type Html } from '../html.ts';
 import { mod, signed } from '../words.ts';
@@ -65,7 +66,8 @@ export function inspirationChip(kept: Kept): Html {
   return h`<button type="button" class="inspiration" data-p="inspired" aria-pressed="${String(kept.inspired === true)}" title="Героическое вдохновение: перебросить один к20">${icon('flag')}<span>Вдохновение</span></button>`;
 }
 
-export type SheetKind = 'hp' | 'short' | 'long' | 'coin' | 'found' | 'conditions' | 'pause';
+export type SheetKind =
+  'hp' | 'short' | 'long' | 'coin' | 'found' | 'conditions' | 'pause' | 'help';
 
 const shell = (title: string, body: Html): Html =>
   h`<div class="player-sheet-back" data-p="sheet-close"></div>
@@ -172,5 +174,7 @@ export function sheetMarkup(
       return shell('Состояния', conditionsSheet(kept));
     case 'pause':
       return shell('Попросить паузу', pauseSheet(at.note ?? ''));
+    case 'help':
+      return shell('Как играть', helpSheet());
   }
 }

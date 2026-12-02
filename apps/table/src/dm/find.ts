@@ -197,7 +197,7 @@ export function whereOf(campaign: Campaign, leaf: Leaf): string {
     case 'clues':
       return 'Улики и раздатки';
     case 'reference':
-      return 'Справочник';
+      return leaf.rules ? 'Как вести игру' : 'Справочник';
     case 'contents':
       return 'Оглавление';
     case 'title':
