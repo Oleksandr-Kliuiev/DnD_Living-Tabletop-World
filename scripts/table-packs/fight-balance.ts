@@ -133,6 +133,9 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
   }
   if (classId === 'rogue') return strike.hit * (strike.damage + Math.ceil(level / 2) * 3.5);
   if (classId === 'fighter') return strike.hit * strike.damage * (twice + 0.25);
+  // A Barbarian's rage adds to each blow; the reckless attack is counted with the Berserker's dice.
+  if (classId === 'barbarian')
+    return Math.min(0.95, strike.hit + 0.15) * (strike.damage + (level >= 9 ? 3 : 2)) * twice + 3.5;
   return strike.hit * strike.damage;
 }
 

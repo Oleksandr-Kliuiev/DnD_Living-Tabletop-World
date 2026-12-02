@@ -1,6 +1,7 @@
 import type { Sheet } from '../data.ts';
 import { abilityMod, proficiency, spellPower } from '../sheet.ts';
 import { signed } from '../words.ts';
+import { barbarian } from './classes/barbarian.ts';
 import { subclassFeatures } from './subclass.ts';
 
 /**
@@ -10,7 +11,9 @@ import { subclassFeatures } from './subclass.ts';
  * a sheet already counts (Extra Attack, Expertise), a choice the sheet does not record (Fighting
  * Style, Weapon Mastery, Divine Order) and Ability Score Improvements are left out. The subclass's
  * features follow the class's from the 3rd level (`subclass.ts`, offline Stage 1410).
- * The library's heroes are Fighters, Rogues, Clerics and Wizards; another class shows none.
+ * The library's first heroes were Fighters, Rogues, Clerics and Wizards; each class added since
+ * has its own file under `classes/` (offline Stage 1632 on). A class the card does not know shows
+ * none.
  */
 export type Recharge = 'short-one' | 'short-all' | 'long';
 
@@ -301,6 +304,8 @@ export function featuresAt(sheet: Sheet): Feature[] {
           return cleric(level, sheet);
         case 'wizard':
           return wizard(level);
+        case 'barbarian':
+          return barbarian(level, sheet);
         default:
           return [];
       }

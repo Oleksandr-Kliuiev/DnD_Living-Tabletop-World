@@ -139,6 +139,8 @@ export interface Sheet {
   readonly abilities: Readonly<Record<Ability, number>>;
   readonly hitPoints: { readonly max: number; readonly current: number };
   readonly armorClass: number;
+  /** A book without arms (offline Stage 1631): a class's features are named in the book's tone. */
+  readonly plain?: boolean;
   readonly speedFt: number;
   /** Attacks with one Attack action (a fighter's Extra Attack from level 5). */
   readonly attacksPerAction?: number;

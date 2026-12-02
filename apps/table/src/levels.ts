@@ -95,6 +95,11 @@ function slotsAt(classId: string, at: number): number[] | null {
 }
 
 const fighterAttacks = (at: number): number => (at >= 20 ? 4 : at >= 11 ? 3 : at >= 5 ? 2 : 1);
+/** The classes whose Extra Attack comes at the fifth level and stays at two. */
+const TWICE = new Set(['barbarian', 'monk', 'paladin', 'ranger']);
+/** Attacks an Attack action at a level: a fighter's grow, the other martial classes have two from the fifth. */
+export const attacksAt = (classId: string, at: number): number =>
+  classId === 'fighter' ? fighterAttacks(at) : TWICE.has(classId) && at >= 5 ? 2 : 1;
 
 /** The sheet at `target` level, from the campaign's sheet at its own level; lower targets keep it. */
 export function atLevel(sheet: Sheet, target: number): Sheet {
@@ -114,13 +119,17 @@ export function atLevel(sheet: Sheet, target: number): Sheet {
       current: sheet.hitPoints.current + gained,
     },
     spellSlots: { ...sheet.spellSlots, max: slots ?? sheet.spellSlots.max },
-    ...(first.classId === 'fighter'
+    ...(first.classId === 'fighter' || TWICE.has(first.classId)
       ? {
           attacksPerAction: Math.max(
             sheet.attacksPerAction ?? 1,
-            fighterAttacks(first.level + to - from),
+            attacksAt(first.classId, first.level + to - from),
           ),
         }
+      : {}),
+    // A Barbarian's Fast Movement from the fifth level (no heavy armour: the builds have none).
+    ...(first.classId === 'barbarian' && first.level < 5 && first.level + to - from >= 5
+      ? { speedFt: sheet.speedFt + 10 }
       : {}),
   };
 }

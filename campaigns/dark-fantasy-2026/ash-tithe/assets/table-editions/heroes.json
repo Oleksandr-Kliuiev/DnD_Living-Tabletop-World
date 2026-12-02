@@ -19,8 +19,7 @@
     },
     "zorna-steep": {
       "gender": "f",
-      "build": "fighter-striker",
-      "shield": true
+      "build": "barbarian-bulwark"
     },
     "ost-bast": {
       "gender": "m",

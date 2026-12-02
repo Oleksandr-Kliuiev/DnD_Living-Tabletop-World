@@ -20,8 +20,10 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `reports/OFFLINE_1650_COMPLETION.md`, PR 177). A fault of Stage 1630 found on the way — a fight
   seated the heroes the book wrote it with, not the ones at the table — is mended on
   `claude/offline-1630-seats` (PR 178). Stage 1640 done on `claude/offline-1640-fights`, stacked on
-  1650's with the mend merged in (ADR 0104, report `reports/OFFLINE_1640_COMPLETION.md`). The eight
-  classes not begun. Not deployed.
+  1650's with the mend merged in (ADR 0104, report `reports/OFFLINE_1640_COMPLETION.md`, PR 179).
+  PRs 176, 177 and 178 merged on the owner's «да». The classes: Stage 1632, the Barbarian, done on
+  `claude/offline-1632-barbarian`, stacked on 1640's (ADR 0105, report
+  `reports/OFFLINE_1632_COMPLETION.md`); the other seven not begun. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 

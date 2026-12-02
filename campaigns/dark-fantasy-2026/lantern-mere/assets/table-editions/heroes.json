@@ -19,8 +19,7 @@
     },
     "esta-niv": {
       "gender": "f",
-      "build": "fighter-striker",
-      "shield": true
+      "build": "barbarian-bulwark"
     },
     "rina-tess": {
       "gender": "f",
