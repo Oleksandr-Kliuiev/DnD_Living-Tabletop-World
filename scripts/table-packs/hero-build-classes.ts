@@ -152,3 +152,54 @@ export const RANGER: Readonly<Record<string, Build>> = {
     signs: ['лес', 'звер', 'трав', 'пастух', 'смотрител', 'сторож', 'егер', 'садовни', 'копь'],
   },
 };
+
+/**
+ * The Bard's (offline Stage 1636): light armour, Charisma for the spells and the inspiration. Six
+ * skills — the class's three and the College of Lore's three — and two of them by Expertise.
+ */
+export const BARD: Readonly<Record<string, Build>> = {
+  'bard-minstrel': {
+    classId: 'bard',
+    abilities: a(8, 14, 14, 10, 12, 16),
+    skills: ['performance', 'persuasion', 'insight', 'history', 'acrobatics', 'perception'],
+    expertise: ['performance', 'persuasion'],
+    armor: 'leather',
+    shield: false,
+    weapons: ['rapier', 'dagger'],
+    spells: ['vicious-mockery', 'healing-word'],
+    signs: ['певец', 'певиц', 'песн', 'музык', 'лютн', 'скрипк', 'флейт', 'струн', 'голос', 'поёт'],
+  },
+  'bard-storyteller': {
+    classId: 'bard',
+    abilities: a(8, 14, 13, 12, 12, 16),
+    skills: ['history', 'persuasion', 'insight', 'investigation', 'arcana', 'perception'],
+    expertise: ['history', 'insight'],
+    armor: 'leather',
+    shield: false,
+    weapons: ['dagger', 'light-crossbow'],
+    spells: ['vicious-mockery', 'dissonant-whispers'],
+    signs: [
+      'рассказ',
+      'сказител',
+      'летопис',
+      'истори',
+      'байк',
+      'слух',
+      'газет',
+      'репорт',
+      'актёр',
+      'актрис',
+    ],
+  },
+  'bard-envoy': {
+    classId: 'bard',
+    abilities: a(10, 14, 14, 10, 10, 16),
+    skills: ['persuasion', 'deception', 'insight', 'stealth', 'sleight-of-hand', 'perception'],
+    expertise: ['persuasion', 'deception'],
+    armor: 'studded-leather',
+    shield: false,
+    weapons: ['shortsword', 'shortbow'],
+    spells: ['healing-word', 'faerie-fire'],
+    signs: ['торгов', 'делец', 'переговор', 'улыбк', 'обаян', 'посредни', 'шутни', 'шут', 'язык'],
+  },
+};

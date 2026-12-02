@@ -2,6 +2,7 @@ import type { Sheet } from '../data.ts';
 import { abilityMod, proficiency, spellPower } from '../sheet.ts';
 import { signed } from '../words.ts';
 import { barbarian } from './classes/barbarian.ts';
+import { bard } from './classes/bard.ts';
 import { monk } from './classes/monk.ts';
 import { paladin } from './classes/paladin.ts';
 import { ranger } from './classes/ranger.ts';
@@ -315,6 +316,8 @@ export function featuresAt(sheet: Sheet): Feature[] {
           return paladin(level, sheet);
         case 'ranger':
           return ranger(level, sheet);
+        case 'bard':
+          return bard(level, sheet);
         default:
           return [];
       }

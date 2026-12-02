@@ -69,11 +69,19 @@
     Explorer's expertise is in the build's skills; the speed of Roving comes at the sixth level.
     Three spells the card lacked. Taken from a Rogue, sharing the books with the Monk and the Bard;
     each class draws its own lot, so two do not pass over the same books.
+11. **The Bard** (Stage 1636): the Bardic Inspiration — as many as the hero's Charisma, the die
+    of its level, any rest from the fifth level; Jack of All Trades, which the sheet's own sums
+    count (`sheet.ts`: a skill without proficiency, and the initiative); Countercharm, Magical
+    Secrets, Words of Creation; the College of Lore's Cutting Words, Magical Discoveries and
+    Peerless Skill. A full caster on Charisma: four spells the card lacked, and of the spells
+    Magical Discoveries lets a Bard choose the card takes «Огненный шар» and «Контрзаклинание».
+    Six skills in the builds — the class's three and the College's three — two by Expertise.
+    Taken from a Rogue: the spare Rogues the Monk and the Ranger left, with no share held back.
 
 ## Consequences
 
 - 40 books have a Barbarian, 31 a Paladin (25 with spells, six in books without magic), 20 a
-  Monk, 16 a Ranger. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
+  Monk, 16 a Ranger, nine a Bard (seven with spells). The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
   the Ranger is taken from a Rogue.
 - Thirteen books have no Barbarian: three have four heroes and the others one Fighter, or all of
   them in the smallest party.

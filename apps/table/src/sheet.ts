@@ -11,6 +11,12 @@ export const proficiency = (sheet: Sheet): number => 2 + Math.floor((level(sheet
 
 export const abilityMod = (sheet: Sheet, ability: Ability): number => mod(sheet.abilities[ability]);
 
+/** A Bard's Jack of All Trades (from the second level): half the proficiency where there is none. */
+export function jackOfAllTrades(sheet: Sheet): number {
+  const at = sheet.classes.find((c) => c.classId === 'bard')?.level ?? 0;
+  return at >= 2 ? Math.floor(proficiency(sheet) / 2) : 0;
+}
+
 export function skillBonus(sheet: Sheet, skill: string): number {
   const ability = SKILLS[skill]?.ability ?? 'int';
   const times = sheet.skills.expertise.includes(skill)
@@ -18,13 +24,16 @@ export function skillBonus(sheet: Sheet, skill: string): number {
     : sheet.skills.proficient.includes(skill)
       ? 1
       : 0;
-  return abilityMod(sheet, ability) + times * proficiency(sheet);
+  return (
+    abilityMod(sheet, ability) + (times === 0 ? jackOfAllTrades(sheet) : times * proficiency(sheet))
+  );
 }
 
 export const saveBonus = (sheet: Sheet, ability: Ability): number =>
   abilityMod(sheet, ability) + (sheet.savingThrows.includes(ability) ? proficiency(sheet) : 0);
 
-export const initiative = (sheet: Sheet): number => abilityMod(sheet, 'dex');
+export const initiative = (sheet: Sheet): number =>
+  abilityMod(sheet, 'dex') + jackOfAllTrades(sheet);
 
 export const passivePerception = (sheet: Sheet): number => 10 + skillBonus(sheet, 'perception');
 

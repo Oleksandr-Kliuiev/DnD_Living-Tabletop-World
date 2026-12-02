@@ -3,6 +3,7 @@ import type { RollResult } from '../roll.ts';
 import { CLASSES } from '../words.ts';
 import { abilityMod } from '../sheet.ts';
 import { berserker } from './classes/barbarian.ts';
+import { lore } from './classes/bard.ts';
 import { openHand } from './classes/monk.ts';
 import { devotion } from './classes/paladin.ts';
 import { hunter } from './classes/ranger.ts';
@@ -32,6 +33,7 @@ export const SUBCLASSES: Readonly<Record<string, Subclass>> = {
   monk: { id: 'open-hand', name: 'Воин открытой ладони' },
   paladin: { id: 'devotion', name: 'Клятва преданности' },
   ranger: { id: 'hunter', name: 'Охотник' },
+  bard: { id: 'lore', name: 'Коллегия знаний' },
 };
 
 /** The subclass of a class at a level, or null below the 3rd level or for another class. */
@@ -246,6 +248,8 @@ export function subclassFeatures(classId: string, at: number, sheet: Sheet): Fea
                 ? devotion(at, sheet)
                 : sub.id === 'hunter'
                   ? hunter(at)
-                  : evoker(at, sheet);
+                  : sub.id === 'lore'
+                    ? lore(at, sheet)
+                    : evoker(at, sheet);
   return list.map((f) => ({ ...f, from: sub.name }));
 }

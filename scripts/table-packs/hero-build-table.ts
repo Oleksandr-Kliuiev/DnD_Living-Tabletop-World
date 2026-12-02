@@ -66,7 +66,15 @@ export const SHIELD = { bonus: 2, name: 'Щит', art: 'items/stag-shield' } as 
 
 export interface Build {
   readonly classId:
-    'fighter' | 'rogue' | 'cleric' | 'wizard' | 'barbarian' | 'monk' | 'paladin' | 'ranger';
+    | 'fighter'
+    | 'rogue'
+    | 'cleric'
+    | 'wizard'
+    | 'barbarian'
+    | 'monk'
+    | 'paladin'
+    | 'ranger'
+    | 'bard';
   readonly abilities: Abilities;
   readonly skills: readonly string[];
   readonly expertise?: readonly string[];
@@ -238,6 +246,7 @@ export const CLASS: Readonly<
   barbarian: { die: 12, saves: ['str', 'con'], caster: false, shields: true },
   paladin: { die: 10, saves: ['wis', 'cha'], caster: true, casting: 'cha', shields: true },
   ranger: { die: 10, saves: ['str', 'dex'], caster: true, casting: 'wis', shields: true },
+  bard: { die: 8, saves: ['dex', 'cha'], caster: true, casting: 'cha', shields: false },
   monk: {
     die: 8,
     saves: ['str', 'dex'],
@@ -253,4 +262,5 @@ export const ORIGIN: Readonly<Partial<Record<Build['classId'], Build['classId']>
   monk: 'rogue',
   paladin: 'cleric',
   ranger: 'rogue',
+  bard: 'rogue',
 };
