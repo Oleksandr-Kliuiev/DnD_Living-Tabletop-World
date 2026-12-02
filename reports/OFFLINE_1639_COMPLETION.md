@@ -53,6 +53,20 @@ Authority: `reviews/OWNER_TABLE_QUEUE_3_2026-12-02.json`, work order
   (196 of them passed by then): the step had taken 11 to 13 minutes on the stages before, and
   this runner was slower. The limit is now 25 minutes (`.github/workflows`).
 
+## Merged and deployed
+
+- PRs 182–187 merged bottom-up on the owner's «Да, слить»: main `60159ec4`.
+- Deployed on his «Да»: the library built again from main (53 books), the static release
+  `/opt/ltw-table/releases/60159ec4` made current, and the relay's `hub.ts` and `server.ts`
+  replaced (the old source kept as `/opt/ltw-relay/src.bak-20261202-classes`). The release
+  before, `8d9c90eb`, stays on the server. This deploy carries queues 1, 2 and 3.
+- On the live site: 53 books on the shelf; the cards of a Paladin, a Bard, a Druid, a Sorcerer
+  and a Warlock open from the library with no console error; 23 journeys passed against it in
+  Chromium — the rest called for the table, the groups, «В прошлый раз», the party, the fight's
+  count, the three classes' cards, the spells and the Long Rest, and a player's roll reaching
+  the TV through the new relay.
+- A browser that opened the site before needs a second open to take the new build.
+
 ## Not checked
 
 - **No journey opens a Warlock's card**: the journeys build two books, and neither has a spare

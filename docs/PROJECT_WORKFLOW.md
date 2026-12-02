@@ -47,8 +47,17 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-1637-druid`, stacked on it (report `reports/OFFLINE_1637_COMPLETION.md`, PR
   185); Stage 1638, the Sorcerer, done on `claude/offline-1638-sorcerer`, stacked on it (report
   `reports/OFFLINE_1638_COMPLETION.md`, PR 186); Stage 1639, the Warlock, done on
-  `claude/offline-1639-warlock`, stacked on it (report `reports/OFFLINE_1639_COMPLETION.md`): all
-  eight classes are written. Not deployed.
+  `claude/offline-1639-warlock`, stacked on it (report `reports/OFFLINE_1639_COMPLETION.md`, PR
+  187): all eight classes are written. PRs 182–187 merged bottom-up on the owner's «Да, слить»
+  (main `60159ec4`, each with CI green; PR 187 after its journeys' limit on GitHub was raised from
+  15 to 25 minutes — its first run stopped at the limit with none failed). Deployed on his «Да»
+  in the night to 2026-12-03: the static release `/opt/ltw-table/releases/60159ec4` with the library built
+  again, and the relay's `hub.ts` and `server.ts` (the old source kept beside it as
+  `src.bak-20261202-classes`). This deploy carries everything merged since release `8d9c90eb`:
+  queue 1 (Stages 1550–1590), queue 2 (1600–1620) and queue 3 (1630–1650 with the eight
+  classes). Checked on the live site: 53 books on the shelf, the cards of a Paladin, a Bard, a
+  Druid, a Sorcerer and a Warlock open from the library with no console error, and 23 journeys
+  passed against it — a player's roll reaching the TV through the new relay among them.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 
@@ -58,7 +67,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   authorized. Merging and deploying stay the owner's.
 - Status: Stage 1620 done on `claude/offline-1620-older-screens`, stacked on
   `claude/offline-1610-evening-for-players` (ADR 0100, report
-  `reports/OFFLINE_1620_COMPLETION.md`). Not run on a real old engine. Not deployed.
+  `reports/OFFLINE_1620_COMPLETION.md`). Not run on a real old engine. Merged (PR 174) and
+  deployed with release `60159ec4`.
 
 ## Request — the players' start and end of an evening, 2026-12-02
 
@@ -68,8 +78,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   prints as a chronicle. Stage 1620, queue 3 and finding 17 are not authorized. Merging and
   deploying stay the owner's.
 - Status: Stage 1610 done on `claude/offline-1610-evening-for-players`, stacked on
-  `claude/offline-1600-groups` (ADR 0099, report `reports/OFFLINE_1610_COMPLETION.md`). Not
-  deployed.
+  `claude/offline-1600-groups` (ADR 0099, report `reports/OFFLINE_1610_COMPLETION.md`). Merged
+  (PR 173) and deployed with release `60159ec4`.
 
 ## Request — several groups for one book, 2026-12-02
 
@@ -79,7 +89,7 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   one book (finding 13), the first of queue 2. Stages 1610 and 1620, queue 3 and finding 17 are
   not authorized. Merging and deploying stay the owner's.
 - Status: Stage 1600 done on `claude/offline-1600-groups` from main fb2fdd63 (ADR 0098, report
-  `reports/OFFLINE_1600_COMPLETION.md`). Not merged, not deployed.
+  `reports/OFFLINE_1600_COMPLETION.md`). Merged (PR 172) and deployed with release `60159ec4`.
 
 ## Request — at the table (queue 1), 2026-12-02
 
@@ -96,8 +106,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `reports/OFFLINE_1550_COMPLETION.md` … `reports/OFFLINE_1590_COMPLETION.md` (the last holds the
   stack's validation and the layout audit). Merged 2026-12-02 on the owner's «Да, слить и
   выложить» as PRs 167–171 (main fb2fdd63); the deployment was called off by his next word, so the
-  VPS stays on release 8d9c90eb. A deploy needs the relay's `hub.ts` and `server.ts` with the
-  client (the route `tell`, a status's `device`).
+  VPS stayed on release 8d9c90eb. Deployed with release `60159ec4` and the relay's `hub.ts` and
+  `server.ts` (the route `tell`, a status's `device`) — see queue 3 above.
 
 ## Request — the second readiness pass, 2026-12-02
 
