@@ -16,6 +16,7 @@ import {
 } from './groups.ts';
 import { h, icon, store, type Html } from './html.ts';
 import { stateCopies, takeCopy } from './packs/state-copies.ts';
+import { plural } from './words.ts';
 
 /**
  * The shelf's «Группы игроков» (offline Stage 1600, ADR 0098): the groups one book is led for on
@@ -49,13 +50,6 @@ export function paintTile(tile: HTMLElement, book: Book): void {
 
 const day = (at: number): string =>
   new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-
-function plural(count: number, one: string, few: string, many: string): string {
-  const tens = count % 100;
-  const ones = count % 10;
-  if (tens > 10 && tens < 20) return many;
-  return ones === 1 ? one : ones > 1 && ones < 5 ? few : many;
-}
 
 /** What a group has played, from its journal. */
 export function played(lines: readonly JournalLine[]): string {
