@@ -237,3 +237,43 @@ export const DRUID: Readonly<Record<string, Build>> = {
     signs: ['погод', 'ветер', 'ветр', 'бур', 'гроз', 'дожд', 'мор', 'волн', 'рек', 'туман'],
   },
 };
+
+/**
+ * The Sorcerer's (offline Stage 1638): no armour — the Draconic Resilience stands Charisma beside
+ * Dexterity — and Charisma for the spells.
+ */
+export const SORCERER: Readonly<Record<string, Build>> = {
+  'sorcerer-flame': {
+    classId: 'sorcerer',
+    abilities: a(8, 14, 14, 10, 12, 16),
+    skills: ['arcana', 'intimidation', 'persuasion'],
+    armor: null,
+    unarmored: 'cha',
+    shield: false,
+    weapons: ['dagger'],
+    spells: ['fire-bolt', 'burning-hands'],
+    signs: ['плам', 'искр', 'уголь', 'костёр', 'факел', 'дракон', 'ожог', 'огнен'],
+  },
+  'sorcerer-storm': {
+    classId: 'sorcerer',
+    abilities: a(8, 14, 15, 10, 12, 16),
+    skills: ['arcana', 'insight', 'persuasion'],
+    armor: null,
+    unarmored: 'cha',
+    shield: false,
+    weapons: ['quarterstaff', 'dagger'],
+    spells: ['ray-of-frost', 'magic-missile'],
+    signs: ['гроз', 'молни', 'мороз', 'шторм', 'иней', 'снег', 'лёд', 'льд'],
+  },
+  'sorcerer-charmer': {
+    classId: 'sorcerer',
+    abilities: a(8, 13, 14, 12, 12, 16),
+    skills: ['deception', 'persuasion', 'insight'],
+    armor: null,
+    unarmored: 'cha',
+    shield: false,
+    weapons: ['dagger', 'light-crossbow'],
+    spells: ['fire-bolt', 'command'],
+    signs: ['обаян', 'врождён', 'наслед', 'с рождения', 'от рождения', 'в крови'],
+  },
+};

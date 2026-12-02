@@ -30,8 +30,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-1635-ranger`, stacked on it (report `reports/OFFLINE_1635_COMPLETION.md`, PR
   183); Stage 1636, the Bard, done on `claude/offline-1636-bard`, stacked on it (report
   `reports/OFFLINE_1636_COMPLETION.md`, PR 184); Stage 1637, the Druid, done on
-  `claude/offline-1637-druid`, stacked on it (report `reports/OFFLINE_1637_COMPLETION.md`); the
-  other two not begun. Not deployed.
+  `claude/offline-1637-druid`, stacked on it (report `reports/OFFLINE_1637_COMPLETION.md`, PR
+  185); Stage 1638, the Sorcerer, done on `claude/offline-1638-sorcerer`, stacked on it (report
+  `reports/OFFLINE_1638_COMPLETION.md`); the Warlock not begun. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 

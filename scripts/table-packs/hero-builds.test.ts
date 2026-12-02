@@ -51,6 +51,7 @@ describe('a hero’s build', () => {
       'ranger',
       'bard',
       'druid',
+      'sorcerer',
     ])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
@@ -60,6 +61,7 @@ describe('a hero’s build', () => {
           .map((b) => b.armor),
       );
     expect([...wears('wizard')]).toEqual([null]);
+    expect([...wears('sorcerer')]).toEqual([null]);
     expect([...wears('rogue')]).toEqual(['leather']);
     expect(
       Object.values(BUILDS)
@@ -121,6 +123,10 @@ describe('a hero’s build', () => {
     expect(ac('druid-keeper')).toBe(15);
     expect(ac('druid-shepherd')).toBe(13);
     expect(ac('druid-stormcaller')).toBe(14);
+    // A Draconic Sorcerer's scales: 10 + Dexterity + Charisma.
+    expect(ac('sorcerer-flame')).toBe(15);
+    expect(ac('sorcerer-storm')).toBe(15);
+    expect(ac('sorcerer-charmer')).toBe(14);
   });
 });
 
@@ -388,6 +394,25 @@ describe('the hero of a book who takes a new class', () => {
     });
     expect(CLASS.druid.magicOnly).toBe(true);
     expect(CLASS.paladin.magicOnly).toBeUndefined();
+  });
+
+  it('makes a Sorcerer of a wizard with the dragon’s hit points', () => {
+    const wizard = {
+      ...sheet('wizard'),
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0], expended: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'wizard', ability: 'int', spells: ['fire-bolt'] }],
+    };
+    expect(sheetWith(wizard, { build: 'sorcerer-flame' })).toMatchObject({
+      classes: [{ classId: 'sorcerer', level: 3 }],
+      savingThrows: ['con', 'cha'],
+      armorClass: 15,
+      // d6 at the first level, four a level after, Constitution +2 a level, and three of the dragon's.
+      hitPoints: { max: 23 },
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [
+        { source: 'sorcerer', ability: 'cha', spells: ['fire-bolt', 'burning-hands'] },
+      ],
+    });
   });
 
   it('keeps the weapons of a book without arms, and a shield where one is described', () => {

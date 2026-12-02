@@ -10,8 +10,8 @@
  * A book whose heroes carry no arms — editors, cooks, organisers — keeps its weapons and wears the
  * same protection under a plain name: the class is the rules', the look is the book's.
  */
-import { slotsAt } from '../../apps/table/src/levels.ts';
-import { BARBARIAN, BARD, DRUID, MONK, PALADIN, RANGER } from './hero-build-classes.ts';
+import { draconicHp, slotsAt } from '../../apps/table/src/levels.ts';
+import { BARBARIAN, BARD, DRUID, MONK, PALADIN, RANGER, SORCERER } from './hero-build-classes.ts';
 import { ARMOR, CLASS, FIRST_FOUR, ORIGIN, SHIELD, type Build } from './hero-build-table.ts';
 
 export { ARMOR, CLASS, ORIGIN, SHIELD, type Armor, type Build } from './hero-build-table.ts';
@@ -24,6 +24,7 @@ export const BUILDS: Readonly<Record<string, Build>> = {
   ...RANGER,
   ...BARD,
   ...DRUID,
+  ...SORCERER,
 };
 
 const mod = (score: number): number => Math.floor((score - 10) / 2);
@@ -69,7 +70,10 @@ export function sheetWith(
   if (!choice || !build || !first) return sheet;
   const rules = CLASS[build.classId];
   const max =
-    rules.die + (first.level - 1) * (rules.die / 2 + 1) + first.level * mod(build.abilities.con);
+    rules.die +
+    (first.level - 1) * (rules.die / 2 + 1) +
+    first.level * mod(build.abilities.con) +
+    draconicHp(build.classId, first.level);
   const changed = first.classId !== build.classId;
   const none = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const casts = rules.caster && magic && rules.casting && build.spells?.length;

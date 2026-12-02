@@ -58,7 +58,7 @@
     },
     "hero-teo": {
       "gender": "m",
-      "build": "wizard-scholar",
+      "build": "sorcerer-storm",
       "weapons": [
         "quarterstaff"
       ]

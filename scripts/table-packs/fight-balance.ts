@@ -1,4 +1,4 @@
-import { HIT_DIE } from '../../apps/table/src/levels.ts';
+import { draconicHp, HIT_DIE } from '../../apps/table/src/levels.ts';
 import { WEAPONS } from '../../apps/table/src/words.ts';
 
 /**
@@ -87,7 +87,12 @@ export function heroHp(hero: HeroLike, level: number): number {
   const first = hero.sheet.classes[0];
   const die = HIT_DIE[first?.classId ?? ''] ?? 8;
   const gained = Math.max(0, level - (first?.level ?? level));
-  return hero.sheet.hitPoints.max + gained * (die / 2 + 1 + mod(hero.sheet.abilities.con));
+  const id = first?.classId ?? '';
+  return (
+    hero.sheet.hitPoints.max +
+    gained * (die / 2 + 1 + mod(hero.sheet.abilities.con)) +
+    (gained > 0 ? draconicHp(id, level) - draconicHp(id, first?.level ?? level) : 0)
+  );
 }
 
 /**
@@ -117,8 +122,9 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
     damage: 2,
   };
   const twice = level >= 5 ? 2 : 1;
-  if (classId === 'wizard') {
-    const hit = hitChance(prof + mod(a.int), ac);
+  // A Sorcerer casts what a Wizard casts, with Charisma.
+  if (classId === 'wizard' || classId === 'sorcerer') {
+    const hit = hitChance(prof + mod(classId === 'wizard' ? a.int : a.cha), ac);
     const bolt = twice * 5.5 * hit;
     // Four rounds: the two best spells, then cantrips.
     const ray = 21 * hit;

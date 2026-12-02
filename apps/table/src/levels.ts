@@ -95,6 +95,10 @@ export function slotsAt(classId: string, at: number): number[] | null {
   return slots;
 }
 
+/** A Draconic Sorcerer's hit points beyond the die's: one a level, from the third level on. */
+export const draconicHp = (classId: string, at: number): number =>
+  classId === 'sorcerer' && at >= 3 ? at : 0;
+
 const fighterAttacks = (at: number): number => (at >= 20 ? 4 : at >= 11 ? 3 : at >= 5 ? 2 : 1);
 /** Feet of a Monk's Unarmored Movement at a level. */
 const monkStep = (at: number): number =>
@@ -112,7 +116,10 @@ export function atLevel(sheet: Sheet, target: number): Sheet {
   const first = sheet.classes[0];
   if (to === from || !first) return sheet;
   const die = HIT_DIE[first.classId] ?? 8;
-  const gained = (to - from) * (die / 2 + 1 + mod(sheet.abilities.con));
+  const gained =
+    (to - from) * (die / 2 + 1 + mod(sheet.abilities.con)) +
+    draconicHp(first.classId, first.level + to - from) -
+    draconicHp(first.classId, first.level);
   const hasSlots = sheet.spellSlots.max.some((n) => n > 0);
   const slots = hasSlots ? slotsAt(first.classId, first.level + to - from) : null;
   return {

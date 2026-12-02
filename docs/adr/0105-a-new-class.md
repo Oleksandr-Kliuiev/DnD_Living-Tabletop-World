@@ -86,11 +86,20 @@
 13. **A class that is its magic stays out of a world without it** (`CLASS.magicOnly`): no hero
     takes the Druid's class in a book whose heroes cast nothing. A Paladin and a Bard have what
     to do there without spells; a Druid has not.
+14. **The Sorcerer** (Stage 1638): the Innate Sorcery with what the seventh and the twentieth
+    levels add to it; the Font of Magic — as many Sorcery Points as levels, marked on the card,
+    with what a slot costs and the Sorcerous Restoration; the Metamagic — of its ten options the
+    card takes two at the second level, two at the tenth and two at the seventeenth; the Draconic
+    Sorcery's Resilience, spells, Elemental Affinity, Dragon Wings and Dragon Companion. The
+    Draconic Resilience is in the sheet: a hit point a level from the third (`draconicHp` in
+    `levels.ts`, for the build, the level and the count of a fight), and Charisma beside
+    Dexterity in the armour class (the build's `unarmored`). Five spells the card lacked. Taken
+    from a Wizard, in a share of the books: the rest are the Warlock's.
 
 ## Consequences
 
 - 40 books have a Barbarian, 31 a Paladin (25 with spells, six in books without magic), 20 a
-  Monk, 16 a Ranger, nine a Bard (seven with spells), six a Druid. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
+  Monk, 16 a Ranger, nine a Bard (seven with spells), six a Druid, 13 a Sorcerer. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
   the Ranger is taken from a Rogue.
 - Thirteen books have no Barbarian: three have four heroes and the others one Fighter, or all of
   them in the smallest party.
