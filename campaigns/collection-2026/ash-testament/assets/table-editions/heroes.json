@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "nika-roi": {
+      "gender": "f"
+    },
+    "stas-remen": {
+      "gender": "m"
+    },
+    "vera-klen": {
+      "gender": "f"
+    },
+    "mark-ostrov": {
+      "gender": "m"
+    },
+    "yara-som": {
+      "gender": "f"
+    },
+    "leon-klyuch": {
+      "gender": "m"
+    },
+    "ada-vyaz": {
+      "gender": "f"
+    },
+    "osip-len": {
+      "gender": "m"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "lada-roven": {
+      "gender": "f"
+    },
+    "yarin-tale": {
+      "gender": "m"
+    },
+    "meret-il": {
+      "gender": "f"
+    },
+    "oden-sol": {
+      "gender": "m"
+    },
+    "esta-niv": {
+      "gender": "f"
+    },
+    "rina-tess": {
+      "gender": "f"
+    },
+    "korvin-lugov": {
+      "gender": "m"
+    }
+  }
+}

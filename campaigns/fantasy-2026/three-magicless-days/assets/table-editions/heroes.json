@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "hero-marta": {
+      "gender": "f"
+    },
+    "hero-sava": {
+      "gender": "m"
+    },
+    "hero-olna": {
+      "gender": "f"
+    },
+    "hero-vet": {
+      "gender": "m"
+    },
+    "hero-rema": {
+      "gender": "f"
+    },
+    "hero-din": {
+      "gender": "m"
+    },
+    "hero-ilva": {
+      "gender": "f"
+    },
+    "hero-teo": {
+      "gender": "m"
+    }
+  }
+}

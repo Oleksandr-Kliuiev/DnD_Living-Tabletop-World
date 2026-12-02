@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "asya-spoon": {
+      "gender": "f"
+    },
+    "tim-seam": {
+      "gender": "m"
+    },
+    "mira-threshold": {
+      "gender": "f"
+    },
+    "nel-steam": {
+      "gender": "m"
+    },
+    "yar-tray": {
+      "gender": "m"
+    },
+    "ruta-ribbon": {
+      "gender": "f"
+    },
+    "sev-bench": {
+      "gender": "m"
+    },
+    "olsa-cup": {
+      "gender": "f"
+    }
+  }
+}

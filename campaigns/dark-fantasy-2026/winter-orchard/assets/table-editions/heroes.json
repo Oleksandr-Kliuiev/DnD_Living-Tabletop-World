@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "mira-bowl": {
+      "gender": "f"
+    },
+    "lev-measure": {
+      "gender": "m"
+    },
+    "taren-rope": {
+      "gender": "m"
+    },
+    "hava-shade": {
+      "gender": "f"
+    },
+    "demar-cart": {
+      "gender": "m"
+    },
+    "seya-thread": {
+      "gender": "f"
+    },
+    "var-snow": {
+      "gender": "m"
+    }
+  }
+}

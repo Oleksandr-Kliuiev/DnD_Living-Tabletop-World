@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "mira": {
+      "gender": "f"
+    },
+    "yar": {
+      "gender": "m"
+    },
+    "seva": {
+      "gender": "m"
+    },
+    "lina": {
+      "gender": "f"
+    },
+    "borin": {
+      "gender": "m"
+    },
+    "tessa": {
+      "gender": "f"
+    },
+    "odar": {
+      "gender": "m"
+    },
+    "niva": {
+      "gender": "f"
+    }
+  }
+}

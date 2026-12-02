@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "yara-corin": {
+      "gender": "f"
+    },
+    "lis-ovst": {
+      "gender": "m"
+    },
+    "neda-seam": {
+      "gender": "f"
+    },
+    "em-rast": {
+      "gender": "m"
+    },
+    "tavr-linden": {
+      "gender": "m"
+    },
+    "seya-fold": {
+      "gender": "f"
+    },
+    "ven-ash": {
+      "gender": "m"
+    },
+    "dorna-amber": {
+      "gender": "f"
+    }
+  }
+}

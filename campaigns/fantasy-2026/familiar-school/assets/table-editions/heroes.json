@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "nerin": {
+      "gender": "m"
+    },
+    "tasya": {
+      "gender": "f"
+    },
+    "omel": {
+      "gender": "m"
+    },
+    "elsha": {
+      "gender": "f"
+    },
+    "velt": {
+      "gender": "m"
+    },
+    "kora": {
+      "gender": "f"
+    },
+    "rin": {
+      "gender": "m"
+    },
+    "yana": {
+      "gender": "f"
+    }
+  }
+}

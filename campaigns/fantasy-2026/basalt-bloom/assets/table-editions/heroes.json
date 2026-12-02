@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "taya-step": {
+      "gender": "f"
+    },
+    "ner-knot": {
+      "gender": "m"
+    },
+    "vela-lamp": {
+      "gender": "f"
+    },
+    "run-cup": {
+      "gender": "m"
+    },
+    "eyra-paper": {
+      "gender": "f"
+    },
+    "domar-pack": {
+      "gender": "m"
+    },
+    "shel-scale": {
+      "gender": "f"
+    },
+    "zin-echo": {
+      "gender": "m"
+    }
+  }
+}

@@ -170,6 +170,8 @@ export interface Hero {
   readonly baseLevel?: number;
   /** The book's own name for the hero when the table gave it another (offline Stage 1490). */
   readonly bookName?: string;
+  /** Written beside the book's editions (offline Stage 1630): for the party a book offers first. */
+  readonly gender?: 'm' | 'f';
 }
 
 export interface StatBlock {
@@ -275,6 +277,8 @@ export interface Campaign {
     readonly encounters: readonly Encounter[];
   }[];
   readonly defaultSize?: number;
+  /** Every hero of the book, when `heroes` is the party at the table (`party.ts` `atTable`). */
+  readonly roster?: readonly Hero[];
   readonly chapters: readonly Chapter[];
   readonly routes?: Routes | null;
   readonly clues: readonly Clue[];

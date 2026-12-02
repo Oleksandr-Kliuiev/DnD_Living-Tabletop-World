@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "milena-bridge": {
+      "gender": "f"
+    },
+    "ilar-thread": {
+      "gender": "m"
+    },
+    "rina-candle": {
+      "gender": "f"
+    },
+    "mirta-rain": {
+      "gender": "f"
+    },
+    "dan-lark": {
+      "gender": "m"
+    },
+    "zoya-reel": {
+      "gender": "f"
+    },
+    "berya-song": {
+      "gender": "m"
+    }
+  }
+}

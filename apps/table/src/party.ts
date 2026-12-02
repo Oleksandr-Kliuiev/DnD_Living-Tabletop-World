@@ -3,6 +3,7 @@ import { givenName } from './hero-names.ts';
 import { store } from './html.ts';
 import { atLevel, MAX_LEVEL } from './levels.ts';
 import { level } from './sheet.ts';
+import { toggled, twoMenOneWoman } from './who.ts';
 
 /**
  * How many play at this table (offline Stage 1300). A pack carries every party size its campaign
@@ -27,7 +28,68 @@ export function chosenSize(campaign: Campaign): number {
 }
 
 export function chooseSize(campaign: Campaign, size: number): void {
-  if (partySizes(campaign).includes(size)) store.set(`party:${campaign.id}`, size);
+  if (!partySizes(campaign).includes(size)) return;
+  store.set(`party:${campaign.id}`, size);
+  // Another number: the book's own heroes for it, whoever was picked before.
+  store.set(`who:${campaign.id}`, null);
+}
+
+const listed = (campaign: Campaign) =>
+  campaign.heroes.map((hero) => ({
+    key: hero.key,
+    gender: hero.gender,
+    trade: hero.sheet.classes[0]?.classId ?? '',
+  }));
+
+/**
+ * The heroes a book offers a table of `size` (offline Stage 1630): the party it is written for,
+ * and for three — two men and a woman (`who.ts`).
+ */
+export function defaultParty(campaign: Campaign, size: number): string[] {
+  const authored =
+    campaign.parties?.find((p) => p.size === size)?.party ?? campaign.heroes.map((h) => h.key);
+  return size === 3 ? twoMenOneWoman(listed(campaign), authored) : [...authored];
+}
+
+/** Who plays at this table: the DM's pick while it fits the book, else the book's offer. */
+export function chosenParty(campaign: Campaign): string[] {
+  const size = chosenSize(campaign);
+  const kept = store.get<unknown>(`who:${campaign.id}`, null);
+  const keys = campaign.heroes.map((hero) => hero.key);
+  if (Array.isArray(kept) && kept.length === size && new Set(kept).size === size) {
+    const picked = keys.filter((key) => kept.includes(key));
+    if (picked.length === size) return picked;
+  }
+  return defaultParty(campaign, size);
+}
+
+/** Whether a press on this hero in «Кто играет» can be: the number must stay the book's. */
+export const canToggle = (campaign: Campaign, key: string): boolean =>
+  toggled(
+    (campaign.roster ?? campaign.heroes).map((h) => h.key),
+    campaign.heroes.map((h) => h.key),
+    key,
+    partySizes(campaign),
+  ) !== null;
+
+/**
+ * The title page's presses on the party (`data-size`: another number; `data-key`: a hero in or
+ * out). `campaign` is the book at the table (`atTable`), which knows its whole roster.
+ */
+export function pressParty(campaign: Campaign, data: DOMStringMap): void {
+  if (data['size']) {
+    chooseSize(campaign, Number(data['size']));
+    return;
+  }
+  const next = toggled(
+    (campaign.roster ?? campaign.heroes).map((h) => h.key),
+    campaign.heroes.map((h) => h.key),
+    data['key'] ?? '',
+    partySizes(campaign),
+  );
+  if (!next) return;
+  store.set(`party:${campaign.id}`, next.length);
+  store.set(`who:${campaign.id}`, next);
 }
 
 /** The level the campaign's heroes are written at (offline Stage 1310). */
@@ -51,24 +113,22 @@ export function chooseLevel(campaign: Campaign, value: number): void {
  */
 export function atTable(
   campaign: Campaign,
-  size = chosenSize(campaign),
+  who = chosenParty(campaign),
   at = chosenLevel(campaign),
 ): Campaign {
-  const party = campaign.parties?.find((p) => p.size === size);
-  const chosen = party
-    ? party.party
-        .map((key) => campaign.heroes.find((h) => h.key === key))
-        .filter((h) => h !== undefined)
-    : campaign.heroes;
-  const heroes = chosen.map((hero) => ({
+  const party = campaign.parties?.find((p) => p.size === who.length);
+  const playing = (hero: Campaign['heroes'][number]) => ({
     ...hero,
     // The name the table gave the hero (offline Stage 1490); the book's own is kept beside it.
     name: givenName(campaign.id, hero.key) ?? hero.name,
     bookName: hero.bookName ?? hero.name,
     sheet: atLevel(hero.sheet, at),
     baseLevel: level(hero.sheet),
-  }));
-  return { ...campaign, heroes, encounters: party?.encounters ?? campaign.encounters };
+  });
+  // Everyone the book has, for «Кто играет»; the party in the book's order.
+  const roster = campaign.heroes.map(playing);
+  const heroes = party ? roster.filter((hero) => who.includes(hero.key)) : roster;
+  return { ...campaign, heroes, roster, encounters: party?.encounters ?? campaign.encounters };
 }
 
 /** The name the book itself gives a hero, whatever the table calls it. */

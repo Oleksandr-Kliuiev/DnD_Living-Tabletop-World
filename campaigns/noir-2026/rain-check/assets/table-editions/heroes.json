@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "lada-osher": {
+      "gender": "f"
+    },
+    "gleb-shor": {
+      "gender": "m"
+    },
+    "roman-ivren": {
+      "gender": "m"
+    },
+    "marta-bess": {
+      "gender": "f"
+    },
+    "stasya-gran": {
+      "gender": "f"
+    },
+    "mark-sel": {
+      "gender": "m"
+    },
+    "yana-renk": {
+      "gender": "f"
+    },
+    "timon-kroy": {
+      "gender": "m"
+    }
+  }
+}

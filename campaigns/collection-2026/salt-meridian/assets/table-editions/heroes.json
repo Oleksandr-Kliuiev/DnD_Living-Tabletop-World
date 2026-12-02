@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "egor-fal": {
+      "gender": "m"
+    },
+    "sana-poloz": {
+      "gender": "f"
+    },
+    "lada-kelp": {
+      "gender": "f"
+    },
+    "miren-list": {
+      "gender": "m"
+    },
+    "rusya-vyaz": {
+      "gender": "f"
+    },
+    "nik-utok": {
+      "gender": "m"
+    },
+    "asya-kapel": {
+      "gender": "f"
+    },
+    "denis-vetr": {
+      "gender": "m"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "vera-buckles": {
+      "gender": "f"
+    },
+    "miro-fanfare": {
+      "gender": "m"
+    },
+    "yasna-thimble": {
+      "gender": "f"
+    },
+    "boris-fold": {
+      "gender": "m"
+    },
+    "polina-step": {
+      "gender": "f"
+    },
+    "tim-lace": {
+      "gender": "m"
+    },
+    "elda-bell": {
+      "gender": "f"
+    },
+    "gleb-pocket": {
+      "gender": "m"
+    }
+  }
+}

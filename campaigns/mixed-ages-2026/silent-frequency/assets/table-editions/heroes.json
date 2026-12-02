@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "vera-nemova": {
+      "gender": "f"
+    },
+    "danil-korin": {
+      "gender": "m"
+    },
+    "asya-mel": {
+      "gender": "f"
+    },
+    "timur-ray": {
+      "gender": "m"
+    },
+    "nina-lisk": {
+      "gender": "f"
+    },
+    "ilya-tesh": {
+      "gender": "m"
+    },
+    "maya-fen": {
+      "gender": "f"
+    }
+  }
+}

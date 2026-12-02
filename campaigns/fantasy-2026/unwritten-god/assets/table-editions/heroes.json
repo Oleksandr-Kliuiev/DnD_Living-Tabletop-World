@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "lada-kray": {
+      "gender": "f"
+    },
+    "tim-ren": {
+      "gender": "m"
+    },
+    "sana-sling": {
+      "gender": "f"
+    },
+    "ilia-ton": {
+      "gender": "m"
+    },
+    "bor-sail": {
+      "gender": "m"
+    },
+    "mira-ash": {
+      "gender": "f"
+    },
+    "ost-lumen": {
+      "gender": "m"
+    },
+    "vera-cup": {
+      "gender": "f"
+    }
+  }
+}

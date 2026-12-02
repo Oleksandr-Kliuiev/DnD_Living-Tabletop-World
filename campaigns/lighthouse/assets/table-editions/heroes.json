@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "finn": {
+      "gender": "m"
+    },
+    "tess": {
+      "gender": "f"
+    },
+    "asya": {
+      "gender": "f"
+    },
+    "mika": {
+      "gender": "m"
+    }
+  }
+}

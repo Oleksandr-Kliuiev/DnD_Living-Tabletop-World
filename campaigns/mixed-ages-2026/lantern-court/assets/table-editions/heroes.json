@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "tara": {
+      "gender": "f"
+    },
+    "miron": {
+      "gender": "m"
+    },
+    "solvi": {
+      "gender": "f"
+    },
+    "nika": {
+      "gender": "f"
+    },
+    "dem": {
+      "gender": "m"
+    },
+    "iva": {
+      "gender": "f"
+    },
+    "ari": {
+      "gender": "m"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "kirill-savin": {
+      "gender": "m"
+    },
+    "galina-trush": {
+      "gender": "f"
+    },
+    "matvey-osokin": {
+      "gender": "m"
+    },
+    "raya-belik": {
+      "gender": "f"
+    },
+    "nikita-orelin": {
+      "gender": "m"
+    },
+    "dina-shestak": {
+      "gender": "f"
+    },
+    "arsen-kholm": {
+      "gender": "m"
+    },
+    "polina-rud": {
+      "gender": "f"
+    }
+  }
+}

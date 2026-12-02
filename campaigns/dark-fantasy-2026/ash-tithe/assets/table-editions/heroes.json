@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "lada-mezen": {
+      "gender": "f"
+    },
+    "il-vyaz": {
+      "gender": "m"
+    },
+    "marta-quietleaf": {
+      "gender": "f"
+    },
+    "teren-wedge": {
+      "gender": "m"
+    },
+    "zorna-steep": {
+      "gender": "f"
+    },
+    "ost-bast": {
+      "gender": "m"
+    },
+    "danya-lion": {
+      "gender": "m"
+    }
+  }
+}

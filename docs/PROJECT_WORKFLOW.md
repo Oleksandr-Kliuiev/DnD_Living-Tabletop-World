@@ -2,6 +2,19 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — queue 3, the game inside the books, 2026-12-02
+
+- Owner: «приступаем к очереди 3» and four answers (`reviews/OWNER_TABLE_QUEUE_3_2026-12-02.json`):
+  new classes beyond the four; fights medium with a hard final; heroes start at level 3 and grow by
+  milestones; never a table of two — the least is three, two men and a woman. The one-evening
+  adventure is not authorized. Merging and deploying stay the owner's.
+- Order of work (the session's): 1630 who plays; 1631 the heroes' builds within the four classes;
+  1632–1639 one new class each (barbarian, monk, paladin, ranger, bard, druid, sorcerer, warlock);
+  1640 the fights; 1650 the levels.
+- Status: Stage 1630 done on `claude/offline-1630-hero-builds`, stacked on
+  `claude/offline-1620-older-screens` (ADR 0101, report `reports/OFFLINE_1630_COMPLETION.md`).
+  Stages 1631–1650 not begun. Not deployed.
+
 ## Request — older TVs and iOS 15, 2026-12-02
 
 - Owner: «следующий этап?» (`reviews/OWNER_TABLE_OLDER_SCREENS_2026-12-02.json`): offline Stage

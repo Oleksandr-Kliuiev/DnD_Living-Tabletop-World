@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "derva-klin": {
+      "gender": "f"
+    },
+    "taron-vekha": {
+      "gender": "m"
+    },
+    "selma-rov": {
+      "gender": "f"
+    },
+    "eyran-list": {
+      "gender": "m"
+    },
+    "nata-ugol": {
+      "gender": "f"
+    },
+    "vosk-rez": {
+      "gender": "m"
+    },
+    "riva-noch": {
+      "gender": "f"
+    }
+  }
+}

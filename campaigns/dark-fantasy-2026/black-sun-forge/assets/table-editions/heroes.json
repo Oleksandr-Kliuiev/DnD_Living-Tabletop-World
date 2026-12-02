@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "rada-tes": {
+      "gender": "f"
+    },
+    "leven-ker": {
+      "gender": "m"
+    },
+    "mara-il": {
+      "gender": "f"
+    },
+    "ennor-sai": {
+      "gender": "m"
+    },
+    "tava-orn": {
+      "gender": "f"
+    },
+    "darel-vey": {
+      "gender": "m"
+    },
+    "sera-nem": {
+      "gender": "f"
+    }
+  }
+}

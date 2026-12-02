@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "toma-ritm": {
+      "gender": "f"
+    },
+    "nil-loop": {
+      "gender": "m"
+    },
+    "vesna-pause": {
+      "gender": "f"
+    },
+    "kira-lines": {
+      "gender": "f"
+    },
+    "rak-knot": {
+      "gender": "m"
+    },
+    "sona-glass": {
+      "gender": "f"
+    },
+    "eli-step": {
+      "gender": "f"
+    }
+  }
+}

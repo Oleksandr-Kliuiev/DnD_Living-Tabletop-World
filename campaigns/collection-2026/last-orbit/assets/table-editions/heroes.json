@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "sevra-dan": {
+      "gender": "f"
+    },
+    "mir-avel": {
+      "gender": "m"
+    },
+    "nara-vel": {
+      "gender": "f"
+    },
+    "ilay-rosh": {
+      "gender": "m"
+    },
+    "bor-kamen": {
+      "gender": "m"
+    },
+    "tessa-lun": {
+      "gender": "f"
+    },
+    "yuna-is": {
+      "gender": "f"
+    },
+    "damir-oll": {
+      "gender": "m"
+    }
+  }
+}

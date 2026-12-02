@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "radan-seam": {
+      "gender": "m"
+    },
+    "keya-larch": {
+      "gender": "f"
+    },
+    "olma-pack": {
+      "gender": "f"
+    },
+    "sevar-pole": {
+      "gender": "m"
+    },
+    "tirna-hearth": {
+      "gender": "f"
+    },
+    "levrin-slope": {
+      "gender": "m"
+    },
+    "eyra-beam": {
+      "gender": "f"
+    },
+    "yust-edge": {
+      "gender": "m"
+    }
+  }
+}

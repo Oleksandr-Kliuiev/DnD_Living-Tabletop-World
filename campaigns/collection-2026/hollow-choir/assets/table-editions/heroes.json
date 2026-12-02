@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": {
+    "vera-reed": {
+      "gender": "f"
+    },
+    "anton-grey": {
+      "gender": "m"
+    },
+    "mara-elm": {
+      "gender": "f"
+    },
+    "ilya-fenn": {
+      "gender": "m"
+    },
+    "roza-flint": {
+      "gender": "f"
+    },
+    "nina-slate": {
+      "gender": "f"
+    },
+    "david-ash": {
+      "gender": "m"
+    },
+    "sofia-mere": {
+      "gender": "f"
+    }
+  }
+}

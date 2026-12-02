@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { pathsIn } from '../../apps/table/src/packs/paths.ts';
+import { twoMenOneWoman } from '../../apps/table/src/who.ts';
 import { buildBook } from './book.ts';
 import { libraryBooks } from './sources.ts';
 
@@ -60,6 +61,24 @@ describe('the library as table packs', () => {
       ).toBe(true);
       expect(party.encounters).toHaveLength(b.encounters.length);
       expect(party.encounters.every((fight) => Object.keys(fight.foes).length > 0)).toBe(true);
+    }
+    // Every hero's gender is written beside the editions, and the three a book offers first are
+    // two men and a woman (offline Stage 1630).
+    const listed = (
+      book as unknown as {
+        heroes: { key: string; gender?: 'm' | 'f'; sheet: { classes: { classId: string }[] } }[];
+      }
+    ).heroes.map((hero) => ({
+      key: hero.key,
+      gender: hero.gender,
+      trade: hero.sheet.classes[0]?.classId ?? '',
+    }));
+    expect(listed.filter((hero) => hero.gender !== 'm' && hero.gender !== 'f')).toEqual([]);
+    const three = b.parties.find((party) => party.size === 3);
+    if (three) {
+      const trio = twoMenOneWoman(listed, three.party);
+      const genders = trio.map((key) => listed.find((hero) => hero.key === key)?.gender).sort();
+      expect(genders).toEqual(['f', 'm', 'm']);
     }
     // Each fight of an evening stands on one of its scenes (offline Stage 1510).
     const scenes = book as unknown as {
