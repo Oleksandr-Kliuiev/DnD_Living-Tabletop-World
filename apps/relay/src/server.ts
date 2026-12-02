@@ -10,6 +10,7 @@ import {
   readScreen,
   readStatus,
   readTable,
+  readTell,
   ROOM,
   tvOf,
   type RelayEvent,
@@ -52,7 +53,7 @@ export interface RelayOptions {
 }
 
 const PATH =
-  /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore|table|tv|screen)$/;
+  /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore|table|tv|screen|tell)$/;
 
 function answer(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
@@ -161,14 +162,17 @@ export function createRelay(options: RelayOptions): Server {
                 ? readTable(text)
                 : kind === 'screen'
                   ? readScreen(text)
-                  : readConditions(text);
+                  : kind === 'tell'
+                    ? readTell(text)
+                    : readConditions(text);
     if (!data) {
       answer(res, 400, { error: 'shape' });
       return;
     }
     // What the book sends (the heroes' conditions, its copy of a hero) goes to the cards' side of
     // the room, everything else to the book's.
-    const toCards = kind === 'conditions' || kind === 'restore' || kind === 'table';
+    const toCards =
+      kind === 'conditions' || kind === 'restore' || kind === 'table' || kind === 'tell';
     const side = kind === 'screen' ? tvOf(room) : toCards ? cardsOf(room) : room;
     const sent = hub.post(side, addressOf(req), data, kind);
     if (!sent.ok) {
@@ -207,7 +211,10 @@ export function createRelay(options: RelayOptions): Server {
     } else if (match[2] === 'conditions' && req.method === 'POST') {
       void post(req, res, room, 'conditions');
     } else if (
-      (match[2] === 'kept' || match[2] === 'restore' || match[2] === 'table') &&
+      (match[2] === 'kept' ||
+        match[2] === 'restore' ||
+        match[2] === 'table' ||
+        match[2] === 'tell') &&
       req.method === 'POST'
     ) {
       void post(req, res, room, match[2]);

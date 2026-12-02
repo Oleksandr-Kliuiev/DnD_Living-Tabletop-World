@@ -31,6 +31,7 @@ import { bindKeep } from './card-keep.ts';
 import { spellsPanel } from './card-spells.ts';
 import { helpChip } from './card-help.ts';
 import { levelLed, tableHeard } from './card-table.ts';
+import { bindTell } from './card-tell.ts';
 import { givenName } from '../hero-names.ts';
 import { athleteEdge, critNote, keptD20, classLine, survivor } from './subclass.ts';
 
@@ -71,6 +72,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       <span class="player-tools">${tvToggle(campaign)}${pauseButton(campaign)}<button type="button" class="tool icon-only" data-p="sound" aria-label="Звук кубиков" aria-pressed="${String(soundOn())}">${icon(soundOn() ? 'sound' : 'mute')}</button></span>
     </header>
     <p class="tv-heard" role="status" aria-live="polite"></p>
+    <p class="turn-line" role="status" aria-live="polite" hidden></p>
     <div class="keep-note" role="status" hidden></div>
     <div class="sheet"><div class="sheet-side">
     <section class="hero-plate">
@@ -308,6 +310,7 @@ export function mountPlayer(
   // The conditions the DM's fight puts on this hero (offline Stage 1400): kept beside the player's
   // marks, drawn at once, the row flashes so the player sees it changed.
   const room = joinedRoom(campaign.id);
+  const tell = bindTell(root, hero.key);
   const stopCards = room
     ? listenCards(
         room,
@@ -337,6 +340,7 @@ export function mountPlayer(
             heard,
           );
         },
+        tell.heard,
       )
     : () => undefined;
   const paintHp = () => {
@@ -444,6 +448,7 @@ export function mountPlayer(
     comfort.close();
     keep.stop();
     stopCards();
+    tell.stop();
     letSleep();
     closeThrow();
   };

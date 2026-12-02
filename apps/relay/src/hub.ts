@@ -185,7 +185,7 @@ export function readStatus(text: string): string | null {
  * and the book's copy back to the cards (ADR 0088).
  */
 export type RelayEvent =
-  'roll' | 'status' | 'pause' | 'conditions' | 'kept' | 'restore' | 'table' | 'screen';
+  'roll' | 'status' | 'pause' | 'conditions' | 'kept' | 'restore' | 'table' | 'screen' | 'tell';
 
 /**
  * A hero's kept state (offline Stage 1440, ADR 0088): from a card to the book (`kept`; `state` is
@@ -353,4 +353,30 @@ export function readScreen(text: string): string | null {
   if (campaign.length > 80 || (type !== 'state' && type !== 'roll')) return null;
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
   return JSON.stringify({ v: 1, campaign, type, body });
+}
+
+/**
+ * The book's word to the cards (offline Stage 1550, ADR 0095): whose turn it is in the fight, and
+ * later what the DM hands a player or asks of one. One route for these small messages: the relay
+ * checks the envelope — the book, a kind's short name, the hero it is for or nobody for all — and
+ * passes the body as it is under the ordinary body's limit; a card takes only the kinds it knows
+ * and reads every field of a body anew.
+ */
+export function readTell(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const { campaign, kind, body } = v;
+  const to = v['to'] ?? null;
+  if (v['v'] !== 1 || typeof campaign !== 'string' || campaign.length === 0) return null;
+  if (campaign.length > 80 || typeof kind !== 'string' || !/^[a-z][a-z-]{1,19}$/.test(kind))
+    return null;
+  if (to !== null && (typeof to !== 'string' || to.length === 0 || to.length > 80)) return null;
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
+  return JSON.stringify({ v: 1, campaign, kind, to, body });
 }

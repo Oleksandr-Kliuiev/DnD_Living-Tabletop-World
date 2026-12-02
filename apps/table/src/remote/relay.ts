@@ -6,6 +6,7 @@ import { readRemoteConditions, type RemoteConditions } from './conditions.ts';
 import type { Condition } from '../fight/conditions.ts';
 import { readRemoteKept, type RemoteKept } from './kept.ts';
 import { readRemoteTable, type RemoteTable } from './table.ts';
+import { readTell, type Tell } from './tell.ts';
 import { readScreenRoll, readScreenState, type RemoteScreen } from './screen.ts';
 import type { TvState } from '../link.ts';
 
@@ -115,6 +116,11 @@ export function listenCards(
   restore?: (heard: RemoteKept) => void,
   /** The table's level and this hero's name as the DM's book has them (ADR 0091). */
   table?: (heard: { readonly level: number; readonly name: string | null }) => void,
+  /** The book's word of a named kind, for this hero or for all (ADR 0095). */
+  tell?: (heard: {
+    readonly kind: string;
+    readonly body: Readonly<Record<string, unknown>>;
+  }) => void,
 ): () => void {
   const at = base();
   if (!at || typeof EventSource === 'undefined') return () => undefined;
@@ -145,6 +151,15 @@ export function listenCards(
         // Not the table's word: ignored.
       }
     });
+  if (tell)
+    source.addEventListener('tell', (event: MessageEvent<string>) => {
+      try {
+        const heard = readTell(JSON.parse(event.data), campaign, hero);
+        if (heard) tell(heard);
+      } catch {
+        // Not the book's word: ignored.
+      }
+    });
   return () => {
     source.close();
   };
@@ -153,6 +168,11 @@ export function listenCards(
 /** The heroes' conditions from the book to the cards (ADR 0084): how many cards heard them. */
 export function sendConditions(room: string, message: RemoteConditions): Promise<number | null> {
   return post(room, 'conditions', message);
+}
+
+/** The book's word to the cards (ADR 0095): how many cards heard it. */
+export function sendTell(room: string, message: Tell): Promise<number | null> {
+  return post(room, 'tell', message);
 }
 
 /** A card's kept state to the book, or its asking for the book's copy (ADR 0088). */

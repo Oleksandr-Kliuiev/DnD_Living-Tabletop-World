@@ -1,5 +1,6 @@
 import { write } from './journal.ts';
 import { tellCards } from './tell-cards.ts';
+import { tellTurn } from './tell-turn.ts';
 import { stepBack, whatWas } from './fight-mend.ts';
 import type { Campaign, Encounter } from '../data.ts';
 import { store } from '../html.ts';
@@ -102,6 +103,8 @@ export function save(campaign: Campaign, next: Local, cast: boolean): void {
     show(campaign.id, { kind: 'fight', fight: forTv(next.state) });
   // The heroes' conditions to their players' phones (offline Stage 1400).
   tellCards(campaign, next.state, next.started && !next.ended);
+  // …and whose turn it is (offline Stage 1550).
+  tellTurn(campaign, next.state, next.started && !next.ended);
   if (next.started) rememberByDm(campaign, next.state);
 }
 

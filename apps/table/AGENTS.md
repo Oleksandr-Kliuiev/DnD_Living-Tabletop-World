@@ -167,3 +167,11 @@ spread's key (`pagekey:<book>`, `ribbonkey:<book>`) beside the number; `offline.
 and the shelf when a newer version took the page's place (`onUpdated`). The book's pages
 (`.page-body`) take the keyboard's focus so that a long page scrolls by keys. Journey
 `tests/table/keeping.spec.ts`.
+
+Offline Stage 1550 (ADR 0095): the book's word to the cards. One relay route (`tell`) carries small
+messages of a named kind, for one hero or for all: `remote/tell.ts` reads the envelope on a card,
+and each kind has its own reader of the body. The first kind is the fight's turn — `remote/turn.ts`
+(`turnOf` on the book's side, `readTurn` and `wordFor` on the card's), sent by `dm/tell-turn.ts`
+from `fight-store.ts` `save`; `player/card-tell.ts` draws the line under the card's header («Ваш
+ход!», «Вы следующий», «Ходит …») and hums the phone. A new word for the cards is a new kind here,
+not a new route. Journey `tests/table/turn.spec.ts`.

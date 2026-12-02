@@ -12,6 +12,10 @@ no parameter properties: type stripping only).
 | `src/main.ts`   | Starts it: `RELAY_ORIGINS` (who may post), `PORT`, `HOST`                                                                                                                                                                                                                                     |
 | `deploy/`       | `compose.yaml` for the VPS                                                                                                                                                                                                                                                                    |
 
+Since offline Stage 1550 (ADR 0095) the book's small words to the cards share one route, `POST
+…/tell`: `readTell` checks the envelope (`v`, `campaign`, `kind`, `to`, `body`) and passes the body
+as it is under the ordinary limit. A new word of the book's is a new `kind`, not a new route.
+
 The client side is `apps/table/src/remote/`. The DM's book checks every roll again and counts its
 total itself: the relay is not trusted.
 
