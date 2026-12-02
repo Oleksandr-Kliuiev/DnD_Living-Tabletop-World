@@ -59,3 +59,7 @@ the card and what they do to its rolls (`player/ailments.ts`), their markup and 
 (`player/card-belongings.ts`, `card-belongings-press.ts`), the call for a pause (`sendPause` in
 `remote/relay.ts`, the notice in `dm/phones.ts`) and awake screens (`awake.ts`). Styles
 `belongings.css`. Journeys `tests/table/belongings.spec.ts`.
+
+Offline Stage 1370 (ADR 0081): search in the DM's book (`dm/find.ts` the index and ranking,
+`dm/find-ui.ts` the slip) and notes in the margins (`dm/margin.ts`); styles `find.css`; journeys
+`tests/table/find.spec.ts`.

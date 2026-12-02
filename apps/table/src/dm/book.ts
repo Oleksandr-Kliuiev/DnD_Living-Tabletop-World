@@ -24,6 +24,9 @@ import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from '.
 import { BOOKMARKS, chapterOfLeaf, leavesOf, type Leaf, type SpreadView } from './leaves.ts';
 import { bindMonitor, monitorMarkup } from './monitor.ts';
 import { bindPhones } from './phones.ts';
+import { openFind } from './find-ui.ts';
+import { marginMarkup, openNoteEditor } from './margin.ts';
+import { showBigCode } from './big-code.ts';
 import { keepAwake } from '../awake.ts';
 import { cluesSpread, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
@@ -51,7 +54,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
           <section class="page left">
             <header class="running"><a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}<span>Полка</span></a><span class="dm-campaign">${campaign.title}</span><span class="dm-running is-narrow"></span></header>
             <div class="page-body"></div>
-            <footer class="folio"><button type="button" class="turn" data-act="prev" aria-label="Назад">${icon('left')}</button>${faceSwitch}<span class="folio-n"></span></footer>
+            <footer class="folio"><button type="button" class="turn" data-act="prev" aria-label="Назад">${icon('left')}</button>${faceSwitch}<button type="button" class="folio-note" data-act="note" title="Заметка на полях этой страницы">${icon('pen')}<span>Заметка</span></button><span class="folio-n"></span></footer>
           </section>
           <section class="page right">
             <header class="running"><span class="dm-running"></span></header>
@@ -65,6 +68,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         </div>
         <nav class="bookmarks" aria-label="Закладки">
           <button type="button" class="bookmark is-contents" data-act="contents" title="Оглавление" aria-label="Оглавление">${icon('list')}<span>Оглавление</span></button>
+          <button type="button" class="bookmark is-contents is-search" data-act="search" title="Поиск по книге (клавиша /)" aria-label="Поиск по книге">${icon('search')}<span>Поиск</span></button>
           ${BOOKMARKS.map(
             (
               b,
@@ -211,7 +215,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     store.set(`page:${campaign.id}`, index);
     const leaf = leafAt(index);
     const view = spreadOf(leaf);
-    leftBody.innerHTML = view.left.text;
+    // The DM's note on this spread, at the top of the left page (offline Stage 1370).
+    leftBody.innerHTML = marginMarkup(campaign, leaf) + view.left.text;
     rightBody.innerHTML = view.right.text;
     // A started fight is one sheet across the book (ADR 0078 §1).
     sheetLayer.innerHTML = view.sheet?.text ?? '';
@@ -297,6 +302,28 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       case 'contents':
         go(1);
         break;
+      case 'search':
+        openFind(
+          dm,
+          campaign,
+          leaves,
+          (n) => {
+            go(n);
+          },
+          target,
+        );
+        break;
+      case 'note':
+        openNoteEditor(
+          dm,
+          campaign,
+          leafAt(index),
+          () => {
+            go(index);
+          },
+          target,
+        );
+        break;
       case 'part': {
         const part = BOOKMARKS.find((b) => b.id === target.dataset['part']);
         if (!part) break;
@@ -331,38 +358,9 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       case 'cast':
         cast(JSON.parse(target.dataset['view'] ?? '{"kind":"cover"}') as TvView, target);
         break;
-      case 'qr-big': {
-        // The DM turns the tablet to the player: the hero's code across the whole screen.
-        const svg = target.querySelector('svg.qr');
-        if (!svg) break;
-        const layer = document.createElement('div');
-        layer.className = 'qr-overlay';
-        layer.setAttribute('role', 'dialog');
-        layer.setAttribute('aria-modal', 'true');
-        layer.setAttribute('aria-label', `Код героя ${target.dataset['name'] ?? ''}`);
-        const big = svg.cloneNode(true) as SVGElement;
-        big.setAttribute('class', 'qr is-big');
-        const name = document.createElement('p');
-        name.textContent = target.dataset['name'] ?? '';
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.className = 'plate-button';
-        close.textContent = 'Закрыть';
-        layer.append(big, name, close);
-        const shut = () => {
-          layer.remove();
-          window.removeEventListener('keydown', onEsc);
-          target.focus();
-        };
-        const onEsc = (e: KeyboardEvent) => {
-          if (e.key === 'Escape') shut();
-        };
-        layer.addEventListener('click', shut);
-        window.addEventListener('keydown', onEsc);
-        dm.append(layer);
-        close.focus();
+      case 'qr-big':
+        showBigCode(dm, target);
         break;
-      }
       case 'person': {
         const person = campaign.people.find((p) => p.key === target.dataset['key']);
         if (!person) break;
@@ -439,6 +437,19 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   };
   const onKey = (event: KeyboardEvent) => {
     if (here || (event.target as Element).closest('input, textarea, select')) return;
+    if (event.key === '/' && !dm.querySelector('.book-overlay')) {
+      event.preventDefault();
+      openFind(
+        dm,
+        campaign,
+        leaves,
+        (n) => {
+          go(n);
+        },
+        null,
+      );
+      return;
+    }
     if (event.key === 'ArrowRight' || event.key === 'PageDown') go(index + 1, 'forward');
     if (event.key === 'ArrowLeft' || event.key === 'PageUp') go(index - 1, 'back');
   };
