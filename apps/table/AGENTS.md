@@ -188,3 +188,10 @@ kinds `gift` and `ask` of the book's word. `remote/hand.ts` holds their shapes a
 scene's check), reached through `copyAction`; `player/card-hand.ts` takes a gift once by its id
 (the purse's own functions, «От мастера» in `fromdm:<book>:<hero>`) and turns an ask into a press
 of the card's own roll button. No rule's number goes this way. Journey `tests/table/hand.spec.ts`.
+
+Offline Stage 1580: `dm/fight-area.ts` is the fight's «По области» — the mode `area`, its slip,
+its presses (`areaPress`, called first in `fight.ts` `fightAction`) and the pure `burst`, which
+applies the fight's own `damage` to each marked figure, a saved one by half. «Объявить отдых»
+(`dm/hand-ui.ts` `restSlip`) sends the word `rest` to every card and makes whole the heroes the DM
+keeps by hand (`fight-store.ts` `restByDm`); it works without the relay too. Journey
+`tests/table/area-rest.spec.ts`.

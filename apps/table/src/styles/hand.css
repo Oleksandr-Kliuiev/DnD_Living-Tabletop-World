@@ -164,3 +164,50 @@
   color: var(--ink);
   cursor: pointer;
 }
+
+/* The fight's «По области» (offline Stage 1580): who is caught, whole or by half. */
+.area-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.area-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 30%);
+  color: inherit;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+}
+.area-pick b {
+  flex: none;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.area-pick.is-full {
+  border-color: var(--danger, #a3402a);
+  background: color-mix(in srgb, var(--danger, #a3402a) 14%, transparent);
+}
+.area-pick.is-half {
+  border-color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent-ink) 12%, transparent);
+}
+.area-pick.is-full b,
+.area-pick.is-half b {
+  color: var(--ink);
+}
+.area-ask {
+  width: 100%;
+  margin-bottom: 10px;
+}

@@ -61,6 +61,20 @@ function rememberByDm(campaign: Campaign, state: FightState): void {
   if (JSON.stringify(kept) !== JSON.stringify(was)) store.set(byDmKey(campaign), kept);
 }
 
+/**
+ * A long rest for the heroes whose hit points the DM keeps by hand (offline Stage 1580): whole
+ * again, temporary ones gone. Answers how many heroes it was.
+ */
+export function restByDm(campaign: Campaign): number {
+  const kept = Object.entries(byDmOf(campaign));
+  if (!kept.length) return 0;
+  store.set(
+    byDmKey(campaign),
+    Object.fromEntries(kept.map(([hero, was]) => [hero, { ...was, hp: was.max, temp: 0 }])),
+  );
+  return kept.length;
+}
+
 export function encounterOf(campaign: Campaign, key: string | null | undefined): Encounter | null {
   return campaign.encounters.find((e) => e.key === key) ?? null;
 }

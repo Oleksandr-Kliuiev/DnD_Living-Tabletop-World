@@ -31,6 +31,7 @@ import {
 } from './fight-state.ts';
 import { fightSheet, foeBlocks } from './fight-sheet.ts';
 import { foeOf } from './fight-slip.ts';
+import { areaPress, toggled } from './fight-area.ts';
 import { hurt, typed } from './fight-keys.ts';
 import { heroJoins } from './fight-mend.ts';
 import {
@@ -238,6 +239,13 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
     remember(campaign, found);
     save(campaign, { ...found, state: next }, false);
   };
+  // Damage to several at once (offline Stage 1580): its slip's presses, and the burst itself.
+  const area = areaPress(act, target, state, ui);
+  if (area === 'ui') return 'redraw';
+  if (area) {
+    commit(area);
+    return 'redraw';
+  }
   switch (act) {
     case 'fight-close':
       reset(campaign, encounter);
@@ -443,6 +451,10 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
 export function pick(campaign: Campaign, found: Local, id: string): boolean {
   const mode = ui.mode;
   if (!fighter(found.state, id)) return false;
+  if (mode.kind === 'area') {
+    ui.mode = toggled(mode, id);
+    return true;
+  }
   if (mode.kind === 'target' && id !== mode.attacker) {
     let state: FightState;
     if (mode.damage !== undefined) {

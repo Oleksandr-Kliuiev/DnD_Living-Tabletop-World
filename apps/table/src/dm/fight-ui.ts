@@ -56,6 +56,12 @@ export type Mode =
       readonly attempt?: Attempt;
     }
   | { readonly kind: 'conditions'; readonly target: string; readonly rounds: number | null }
+  /** Damage to several figures at once (offline Stage 1580): who is caught, whole or by half. */
+  | {
+      readonly kind: 'area';
+      readonly value: string;
+      readonly hit: Readonly<Record<string, 'full' | 'half'>>;
+    }
   | { readonly kind: 'join' }
   | { readonly kind: 'log' }
   | { readonly kind: 'notes' }

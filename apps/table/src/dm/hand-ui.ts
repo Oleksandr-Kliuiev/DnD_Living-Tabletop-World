@@ -13,6 +13,7 @@ import {
 import { relayAvailable, sendTell } from '../remote/relay.ts';
 import { tableRoom } from '../remote/room.ts';
 import { optionName } from './evening-extras.ts';
+import { restByDm } from './fight-store.ts';
 import { write as writeJournal } from './journal.ts';
 
 /**
@@ -230,8 +231,47 @@ function askSlip(campaign: Campaign, target: HTMLElement): void {
   );
 }
 
-/** The two presses; false always: the page behind the slip stays as it is. */
+function restSlip(campaign: Campaign, target: HTMLElement): void {
+  const far = relayAvailable();
+  const body = h`<div class="hand-form">
+    <div class="hand-group"><span>Какой отдых</span><span class="hand-picks" role="group" aria-label="Какой отдых">
+      <button type="button" data-pick="rest" data-value="short" aria-pressed="true">Короткий (час)</button>
+      <button type="button" data-pick="rest" data-value="long" aria-pressed="false">Долгий (ночь)</button>
+    </span></div>
+    <p class="note-hint">${far ? 'На телефонах появится «Мастер объявил отдых» с кнопкой: каждый игрок отдыхает на своей карточке — кости хитов, умения, ячейки.' : 'Скажите игрокам вслух: каждый отдыхает на своей карточке.'} Героев, чьи хиты вы ведёте в бою сами, долгий отдых восстановит здесь.</p>
+  </div>`;
+  openSlip(target, 'rest-slip', 'Объявить отдых', 'Всему столу', body, 'Объявить', (slip) => {
+    const rest = picked(slip.layer, 'rest') === 'long' ? 'long' : 'short';
+    const mine = rest === 'long' ? restByDm(campaign) : 0;
+    const here = mine ? ` Героев, которых ведёте вы, восстановлено: ${String(mine)}.` : '';
+    writeJournal(
+      campaign,
+      'note',
+      rest === 'long' ? 'Объявлен долгий отдых' : 'Объявлен короткий отдых',
+    );
+    if (!far) {
+      slip.say(`Объявите вслух.${here}`);
+      return;
+    }
+    slip.say('Объявляем…');
+    void sendTell(tableRoom(campaign.id), {
+      v: 1,
+      campaign: campaign.id,
+      kind: 'rest',
+      to: null,
+      body: { id: newId(), rest },
+    }).then((count) => {
+      slip.say(`${heardWords(count)}${here}`);
+    });
+  });
+}
+
+/**
+ * The presses; false always: the page behind a slip stays as it is. A rest is called with or
+ * without the relay; handing and asking need it.
+ */
 export function handAction(campaign: Campaign, act: string, target: HTMLElement): boolean {
+  if (act === 'rest-all') restSlip(campaign, target);
   if (!relayAvailable()) return false;
   if (act === 'hero-hand') handSlip(campaign, target);
   else if (act === 'ask-roll') askSlip(campaign, target);
@@ -240,3 +280,7 @@ export function handAction(campaign: Campaign, act: string, target: HTMLElement)
 
 /** Whether the book can reach the phones at all (the web version with its relay). */
 export const canHand = (): boolean => relayAvailable();
+
+/** «Объявить отдых», for the pages that speak of rest. */
+export const restButton = (): Html =>
+  h`<button type="button" class="cast is-wide is-quiet rest-all" data-act="rest-all">${icon('moon')}<span>Объявить отдых</span></button>`;

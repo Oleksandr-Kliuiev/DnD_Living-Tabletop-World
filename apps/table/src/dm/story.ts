@@ -7,7 +7,7 @@ import { evening, plural } from '../words.ts';
 import { castButton, chip, dmText, minutes, plate, readAloud } from './cards.ts';
 import { checkWays, eveningFacts, gainsAndRest, puzzleCard, waysOf } from './evening-extras.ts';
 import { decisionFork, defeatFork, discoveryFork, refusalFork } from './forks.ts';
-import { canHand } from './hand-ui.ts';
+import { canHand, restButton } from './hand-ui.ts';
 import type { Leaf, SpreadView } from './leaves.ts';
 import { marksOf, pathNow } from './path.ts';
 import { pathList, playedButton } from './path-ui.ts';
@@ -267,6 +267,7 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
         <p>Выведите заставку, спросите у стола, что запомнилось, и заложите ленту — в следующий раз книга откроется здесь. «Закончить вечер» останавливает журнал и часы: дальше книгу можно читать заранее.</p>
         <div class="cast-row">${castButton({ kind: 'cover' }, 'Заставка на ТВ', 'is-wide')}
         <button type="button" class="cast is-wide is-quiet" data-act="ribbon">${icon('ribbon')}<span>Заложить ленту</span></button>${playedButton(campaign, n)}
+        ${restButton()}
         <button type="button" class="cast is-wide is-quiet" data-act="evening-end">${icon('check')}<span>Закончить вечер</span></button></div>
         ${next >= 0 ? h`<button type="button" class="primary" data-act="go" data-to="${next}">${icon('book')}<span>${evening(n + 1)}</span></button>` : ''}
       </section>

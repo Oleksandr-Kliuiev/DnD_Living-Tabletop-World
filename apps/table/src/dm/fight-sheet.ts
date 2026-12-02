@@ -5,6 +5,7 @@ import type { FightState, Fighter } from '../link.ts';
 import { fightBoard, type BoardMarks } from '../tv/views.ts';
 import { damageType, signed } from '../words.ts';
 import { castButton, dmText } from './cards.ts';
+import { areaSlip } from './fight-area.ts';
 import { isDown, isOut } from './fight-state.ts';
 import type { Local } from './fight-store.ts';
 import { canUndo, forTv } from './fight-store.ts';
@@ -21,6 +22,7 @@ import {
 } from './fight-slip.ts';
 import { summary } from './fight-summary.ts';
 import type { Ui } from './fight-ui.ts';
+import { canHand } from './hand-ui.ts';
 
 /**
  * The started fight as one sheet across the book (ADR 0078 §1): its head with the round, the faces
@@ -118,6 +120,8 @@ function slipOf(campaign: Campaign, encounter: Encounter, state: FightState, ui:
       return keypadSlip(state, mode.target, mode.purpose, mode.value);
     case 'conditions':
       return conditionsSlip(state, mode.target, mode.rounds);
+    case 'area':
+      return areaSlip(state, mode, canHand());
     case 'join':
       return joinSlip(campaign, state);
     case 'log':
@@ -182,6 +186,7 @@ export function fightSheet(campaign: Campaign, encounter: Encounter, found: Loca
       <nav class="fsheet-tools" aria-label="Бой">
         <button type="button" class="tool-tag" data-act="fight-notes" title="Как вести бой">${icon('book')}<span>Как вести</span></button>
         <button type="button" class="tool-tag" data-act="fight-join-open" title="Добавить в бой">${icon('plus')}<span>Добавить</span></button>
+        <button type="button" class="tool-tag" data-act="fight-area" title="Урон сразу по нескольким фигурам">${icon('dice')}<span>По области</span></button>
         <button type="button" class="tool-tag" data-act="fight-log" title="Журнал боя">${icon('scroll')}<span>Журнал</span></button>
         ${castButton({ kind: 'fight', fight: forTv(state) }, 'На ТВ', 'tool-tag')}
       </nav>

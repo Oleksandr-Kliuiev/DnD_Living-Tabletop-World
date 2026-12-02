@@ -82,6 +82,18 @@ export function readAsk(body: Readonly<Record<string, unknown>>): Ask | null {
     : null;
 }
 
+/** A rest the DM calls for the whole table (offline Stage 1580). */
+export interface Rest {
+  readonly id: string;
+  readonly rest: 'short' | 'long';
+}
+
+export function readRest(body: Readonly<Record<string, unknown>>): Rest | null {
+  const id = idOf(body['id']);
+  const rest = body['rest'];
+  return id && (rest === 'short' || rest === 'long') ? { id, rest } : null;
+}
+
 /** The label of the card's own button for the asked roll (`data-label`), and its words. */
 export function askLabel(ask: Ask): string {
   if (ask.kind === 'skill') return SKILLS[ask.skill ?? '']?.name ?? '';

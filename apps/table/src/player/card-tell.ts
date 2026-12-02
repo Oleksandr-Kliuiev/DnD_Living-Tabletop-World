@@ -1,5 +1,5 @@
 import { soundOn } from '../sound.ts';
-import { readAsk, readGift } from '../remote/hand.ts';
+import { readAsk, readGift, readRest } from '../remote/hand.ts';
 import { readTurn, wordFor, type RemoteTurn, type TurnWord } from '../remote/turn.ts';
 import { bindHand, type HandHost } from './card-hand.ts';
 
@@ -73,6 +73,9 @@ export function bindTell(host: HandHost): {
       } else if (word.kind === 'ask') {
         const ask = readAsk(word.body);
         if (ask) hand.ask(ask);
+      } else if (word.kind === 'rest') {
+        const rest = readRest(word.body);
+        if (rest) hand.rest(rest);
       }
     },
     stop: () => {
