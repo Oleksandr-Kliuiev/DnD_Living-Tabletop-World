@@ -3,7 +3,7 @@ import { givenName } from './hero-names.ts';
 import { store } from './html.ts';
 import { atLevel, MAX_LEVEL } from './levels.ts';
 import { level } from './sheet.ts';
-import { toggled, twoMenOneWoman } from './who.ts';
+import { seated, toggled, twoMenOneWoman } from './who.ts';
 
 /**
  * How many play at this table (offline Stage 1300). A pack carries every party size its campaign
@@ -128,7 +128,13 @@ export function atTable(
   // Everyone the book has, for «Кто играет»; the party in the book's order.
   const roster = campaign.heroes.map(playing);
   const heroes = party ? roster.filter((hero) => who.includes(hero.key)) : roster;
-  return { ...campaign, heroes, roster, encounters: party?.encounters ?? campaign.encounters };
+  // A fight's seats go to the heroes at the table, whoever the book wrote it with.
+  const keys = heroes.map((hero) => hero.key);
+  const encounters = (party?.encounters ?? campaign.encounters).map((fight) => ({
+    ...fight,
+    combatants: seated(fight.combatants, keys),
+  }));
+  return { ...campaign, heroes, roster, encounters };
 }
 
 /** The name the book itself gives a hero, whatever the table calls it. */

@@ -74,3 +74,20 @@ test('the DM picks who plays from every hero the book has', async ({ page }) => 
   await expect(hero('Ася Вереск')).toHaveAttribute('aria-pressed', 'false');
   await expect(hero('Мика Переплёт')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('a fight seats the heroes who play, not the ones the book wrote it with', async ({ page }) => {
+  await page.goto('/#dm-lighthouse');
+  await page
+    .getByRole('group', { name: 'Сколько игроков за столом' })
+    .getByRole('button', { name: '3' })
+    .click();
+  await page.locator('.bookmark[data-part="fights"]').click();
+  await page.getByRole('button', { name: 'Начать бой' }).click();
+  await expect(page.locator('.spread.is-sheet .fsheet')).toBeVisible();
+  const party = page.locator('.faces li.side-party .face');
+  await expect(party).toHaveCount(3);
+  // Three: Финн, Тэс and Мика (two men and a woman) — each a hero with a face, none a bare key.
+  for (const name of ['Финн Меднолист', 'Тэс Быстрый Стежок', 'Мика Переплёт'])
+    await expect(page.locator(`.faces .face[aria-label^="${name},"]`)).toHaveCount(1);
+  await expect(page.locator('.faces .face[aria-label^="asya"]')).toHaveCount(0);
+});

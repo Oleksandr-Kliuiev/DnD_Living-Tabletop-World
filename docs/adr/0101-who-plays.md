@@ -29,7 +29,8 @@
    its button brings the book's own heroes for it. The pick is kept with the book's state
    (`who:<book>`), a group of players its own (ADR 0098).
 4. **The fights follow the number, not the names**: an edition's fights are balanced for how many
-   play. Nothing in a book's text names the heroes of a party (a chapter's spotlight speaks of
+   play, and a fight's seats go to the heroes at the table (`who.ts` `seated`): a hero the book
+   wrote the fight with keeps the seat while at the table, the others take the seats left empty. Nothing in a book's text names the heroes of a party (a chapter's spotlight speaks of
    kinds of players), so any heroes of the book can sit at the table.
 5. **No table of two.** The least a book is written for stays three.
 
