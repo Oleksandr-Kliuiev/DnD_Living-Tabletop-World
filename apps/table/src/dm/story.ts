@@ -5,7 +5,14 @@ import { h, icon, paragraphs, raw, store } from '../html.ts';
 import { unsaved } from '../keep.ts';
 import { evening, plural } from '../words.ts';
 import { castButton, chip, dmText, minutes, plate, readAloud } from './cards.ts';
-import { checkWays, eveningFacts, gainsAndRest, puzzleCard, waysOf } from './evening-extras.ts';
+import {
+  checkWays,
+  eveningFacts,
+  gainsAndRest,
+  levelUp,
+  puzzleCard,
+  waysOf,
+} from './evening-extras.ts';
 import { decisionFork, defeatFork, discoveryFork, refusalFork } from './forks.ts';
 import { eveningOn, evenings, journalOf } from './journal.ts';
 import { canHand, restButton } from './hand-ui.ts';
@@ -267,7 +274,8 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
     left: h`<span class="eyebrow">Конец вечера</span><h2 class="scene-title">Финал: ${chapter.title}</h2>
       ${chapter.ending ? h`<section class="how">${dmText(chapter.ending)}</section>` : ''}
       ${chapter.consequences?.length ? h`<section><h3>Что из этого следует</h3><dl class="ifthen">${chapter.consequences.map((c) => h`<div><dt>${c.if}</dt><dd>${c.then}</dd></div>`)}</dl></section>` : ''}
-      ${gainsAndRest(chapter)}`,
+      ${gainsAndRest(chapter)}
+      ${levelUp(campaign, chapter)}`,
     right: h`<div class="stack">
       ${discoveryFork(campaign, n)}
       ${decisionFork(campaign, n)}

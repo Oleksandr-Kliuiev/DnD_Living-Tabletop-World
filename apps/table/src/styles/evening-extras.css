@@ -78,3 +78,26 @@
   font-weight: 700;
   color: var(--ink-soft);
 }
+
+/* Offline Stage 1650: an evening's ending says when the heroes rise a level. */
+.level-up {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--accent-ink);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.level-up h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.level-up p {
+  margin: 0;
+}
+.level-up .cast {
+  justify-self: start;
+  min-height: 44px;
+}

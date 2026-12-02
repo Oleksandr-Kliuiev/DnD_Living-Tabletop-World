@@ -14,8 +14,10 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 - Status: Stages 1600–1620 merged (main, PRs 172–174). Stage 1630 done on
   `claude/offline-1630-hero-builds` (PR 175, ADR 0101, report
   `reports/OFFLINE_1630_COMPLETION.md`). Stage 1631 done on `claude/offline-1631-builds`, stacked on
-  it (ADR 0102, report `reports/OFFLINE_1631_COMPLETION.md`). Stages 1632–1650 not begun; before
-  1632 the owner is asked which books get the new classes. Not deployed.
+  it (PR 176, ADR 0102, report `reports/OFFLINE_1631_COMPLETION.md`). The owner then answered:
+  the new classes go into all 53 books, all eight of them, and the levels and the fights come
+  first. Stage 1650 done on `claude/offline-1650-levels`, stacked on 1631's (ADR 0103, report
+  `reports/OFFLINE_1650_COMPLETION.md`). Stage 1640 and the classes not begun. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 

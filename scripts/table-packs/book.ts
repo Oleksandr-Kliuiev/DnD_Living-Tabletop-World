@@ -7,6 +7,7 @@ import { heroPayload } from '../../apps/table/src/player/hero-code.ts';
 import { sceneOfFight } from './fight-scene.ts';
 import { bearsArms, gearOf, sheetWith, type BuildChoice } from './hero-builds.ts';
 import { Pictures, type Picture } from './pictures.ts';
+import { withLevels } from './level-plan.ts';
 import { firstPlace } from './places.ts';
 
 /**
@@ -403,6 +404,11 @@ export async function buildBook(
     }
     return { ...chapter, pages };
   });
+  // The level each evening is played at (offline Stage 1650): the book's own plan, or one made.
+  const leveled = withLevels(
+    chapters as { level?: number }[],
+    Number(heroes[0]?.sheet?.classes?.[0]?.level ?? 3),
+  );
 
   // Each hero's sheet as the text of a QR code: JSON, raw deflate, base64url.
   const meta = {
@@ -444,7 +450,7 @@ export async function buildBook(
       encounters,
       parties,
       defaultSize,
-      chapters,
+      chapters: leveled,
       clues: book.clues,
       handouts: book.handouts,
       routes: book.routes ?? null,

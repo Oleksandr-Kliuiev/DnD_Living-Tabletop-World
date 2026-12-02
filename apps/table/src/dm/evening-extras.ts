@@ -101,6 +101,25 @@ export function gainsAndRest(chapter: Chapter): Html {
     ${chapter.rest ? h`<section class="evening-rest"><h3>Отдых</h3>${dmText(chapter.rest)}</section>` : ''}`;
 }
 
+/**
+ * On an evening's ending (offline Stage 1650): the next evening is played a level higher. Said
+ * with the press that raises the table, which the players' cards follow.
+ */
+export function levelUp(campaign: Campaign, chapter: Chapter): Html {
+  const next = campaign.chapters.find((c) => c.number === chapter.number + 1);
+  if (!next?.level || !chapter.level || next.level <= chapter.level) return raw('');
+  const table = chosenLevel(campaign);
+  return h`<section class="level-up"><h3>${icon('plus')}Новый уровень</h3>
+    <p>После этого вечера герои поднимаются на ${next.level}-й уровень: больше хитов, новые умения, у заклинателей — новые ячейки. Скажите об этом столу — это награда за пройденное.</p>
+    ${
+      next.level > table
+        ? h`<button type="button" class="cast is-wide" data-act="level" data-to="${next.level}">${icon('plus')}<span>Поднять уровень стола до ${next.level}</span></button>
+        <p class="muted">Карточки на телефонах, которые на связи с книгой, поднимутся сами; остальным игрокам — «+» у уровня на карточке.</p>`
+        : h`<p class="muted">Стол уже на ${table}-м уровне.</p>`
+    }
+  </section>`;
+}
+
 /** The same texts for the book's search. */
 export const extrasText = (chapter: Chapter): string =>
   [

@@ -77,6 +77,16 @@ describe('the library as table packs', () => {
       trade: hero.sheet.classes[0]?.classId ?? '',
     }));
     expect(listed.filter((hero) => hero.gender !== 'm' && hero.gender !== 'f')).toEqual([]);
+    // Every evening has its level (offline Stage 1650): from the book's own, never falling, a
+    // level at most at a time, the final above the first.
+    const levels = (book as unknown as { chapters: { level?: number }[] }).chapters.map(
+      (chapter) => chapter.level ?? 0,
+    );
+    expect(levels[0]).toBe(3);
+    expect(
+      levels.every((level, i) => i === 0 || [0, 1].includes(level - (levels[i - 1] ?? 0))),
+    ).toBe(true);
+    expect(levels[levels.length - 1]).toBeGreaterThanOrEqual(5);
     // Every hero has a build of its own class (offline Stage 1631): armour worn, each weapon
     // known to the card and pictured, and no two heroes of one class alike while builds remain.
     const built = (
