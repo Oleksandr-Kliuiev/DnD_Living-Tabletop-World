@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toggled, twoMenOneWoman, type Listed } from './who.ts';
+import { seated, toggled, twoMenOneWoman, type Listed } from './who.ts';
 
 const hero = (key: string, gender: 'm' | 'f' | undefined, trade: string): Listed => ({
   key,
@@ -62,5 +62,39 @@ describe('a press on a hero in «Кто играет»', () => {
     expect(toggled(roster, ['finn', 'tess', 'mika'], 'finn', [3, 4])).toBeNull();
     expect(toggled(roster, roster, 'nobody', [3, 4])).toBeNull();
     expect(toggled(['a', 'b', 'c', 'd', 'e'], ['a', 'b', 'c', 'd'], 'e', [3, 4])).toBeNull();
+  });
+});
+
+describe('a fight’s seats', () => {
+  const seat = (entity: string, side: 'party' | 'hostile', x: number) => ({ entity, side, x });
+  const fight = [
+    seat('finn', 'party', 1),
+    seat('keeper', 'hostile', 9),
+    seat('tess', 'party', 2),
+    seat('asya', 'party', 3),
+  ];
+
+  it('stay with the heroes the book wrote the fight with', () => {
+    expect(seated(fight, ['finn', 'tess', 'asya'])).toEqual(fight);
+  });
+
+  it('go to the heroes at the table when the DM picked others', () => {
+    // Mika takes the seat Asya left; the foe is where it was.
+    expect(seated(fight, ['finn', 'tess', 'mika'])).toEqual([
+      seat('finn', 'party', 1),
+      seat('keeper', 'hostile', 9),
+      seat('tess', 'party', 2),
+      seat('mika', 'party', 3),
+    ]);
+    expect(seated(fight, ['mika', 'asya', 'rena']).map((c) => c.entity)).toEqual([
+      'mika',
+      'keeper',
+      'rena',
+      'asya',
+    ]);
+  });
+
+  it('draw no seat nobody takes', () => {
+    expect(seated(fight, ['tess']).map((c) => c.entity)).toEqual(['keeper', 'tess']);
   });
 });

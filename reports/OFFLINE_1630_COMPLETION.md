@@ -50,3 +50,12 @@ Authority: `reviews/OWNER_TABLE_QUEUE_3_2026-12-02.json`, work order
 - With four or more players the book offers the party it was written with, whatever its genders.
 - No hero's sheet or class changes here: that is Stages 1631–1639.
 - Not merged, not deployed.
+
+## Mended after the merge
+
+A fight seated the heroes the book wrote it with, by name: with another pick — and so with the
+trio of two men and a woman in the 36 books that offered another — the hero who stepped aside
+still stood in the fight as a bare key and the one who came did not. `who.ts` `seated` now gives a
+fight's party seats to the heroes at the table (`party.ts` `atTable`); unit tests for the seats
+and a journey that begins a fight with three players. Found on 2026-12-02 while reading the fight
+for Stage 1640, before any deployment.
