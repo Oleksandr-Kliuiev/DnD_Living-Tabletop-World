@@ -54,19 +54,21 @@ test('the card’s first screen holds the hit points; the jumps stay and lead to
     ['Атаки', '.panel.attacks'],
   ] as const) {
     await page.locator('.card-jumps button', { hasText: word }).click();
+    // The scroll is smooth: wait until the part has come to rest right under the head (a look
+    // while it still moves would find it behind the head or far below).
     await expect
       .poll(
         async () => {
           const head = await box('.player-head');
-          const top = (await box(part)).y;
-          return Math.abs(top - (head.y + head.height));
+          const first = (await box(part)).y - (head.y + head.height);
+          await page.waitForTimeout(150);
+          const then = (await box(part)).y - (head.y + head.height);
+          return first === then && then >= -1 && then < 24;
         },
-        { timeout: 6000 },
+        { timeout: 10_000 },
       )
-      .toBeLessThan(24);
-    const head = await box('.player-head');
-    expect(head.y).toBeLessThanOrEqual(1);
-    expect((await box(part)).y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+      .toBe(true);
+    expect((await box('.player-head')).y).toBeLessThanOrEqual(1);
   }
 });
 
