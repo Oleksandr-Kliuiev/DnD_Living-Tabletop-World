@@ -62,10 +62,18 @@
    book's own heroes casts a spell: a world without magic stays without it, and a Paladin there
    has the hands and the auras but no slots.
 
+10. **The Ranger** (Stage 1635): the Favored Enemy — «Метка охотника» always prepared and cast
+    without a slot by the table, with its die and what the later levels add to it; Roving,
+    Tireless, Nature's Veil, Feral Senses; the Hunter's Lore, Prey (the Colossus Slayer),
+    Defensive Tactics and Superior Defense — the first of each of the Hunter's choices. Deft
+    Explorer's expertise is in the build's skills; the speed of Roving comes at the sixth level.
+    Three spells the card lacked. Taken from a Rogue, sharing the books with the Monk and the Bard;
+    each class draws its own lot, so two do not pass over the same books.
+
 ## Consequences
 
 - 40 books have a Barbarian, 31 a Paladin (25 with spells, six in books without magic), 20 a
-  Monk. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
+  Monk, 16 a Ranger. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
   the Ranger is taken from a Rogue.
 - Thirteen books have no Barbarian: three have four heroes and the others one Fighter, or all of
   them in the smallest party.

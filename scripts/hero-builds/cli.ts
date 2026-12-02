@@ -76,7 +76,8 @@ for (const spec of await libraryBooks(root)) {
         .toLowerCase()
         .includes(sign),
     );
-    if (!called && !only && share > 1 && lot(spec.id) % share !== 0) continue;
+    // The lot is each class's own: two classes taken from one class do not skip the same books.
+    if (!called && !only && share > 1 && lot(`${spec.id}:${taking}`) % share !== 0) continue;
     const gender = told.heroes[change.key]?.gender;
     told.heroes[change.key] = {
       ...(gender ? { gender } : {}),

@@ -135,6 +135,10 @@ export function atLevel(sheet: Sheet, target: number): Sheet {
     ...(first.classId === 'barbarian' && first.level < 5 && first.level + to - from >= 5
       ? { speedFt: sheet.speedFt + 10 }
       : {}),
+    // A Ranger's Roving from the sixth level (the builds wear no heavy armour).
+    ...(first.classId === 'ranger' && first.level < 6 && first.level + to - from >= 6
+      ? { speedFt: sheet.speedFt + 10 }
+      : {}),
     // A Monk's Unarmored Movement grows by five feet at the sixth, tenth, fourteenth and
     // eighteenth levels (ten from the second are in the build's speed).
     ...(first.classId === 'monk'

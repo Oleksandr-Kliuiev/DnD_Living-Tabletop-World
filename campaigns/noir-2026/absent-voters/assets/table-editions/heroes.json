@@ -33,7 +33,7 @@
     },
     "avren-nell": {
       "gender": "m",
-      "build": "rogue-scout",
+      "build": "ranger-archer",
       "weapons": [
         "quarterstaff"
       ]
