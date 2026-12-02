@@ -204,7 +204,7 @@ export function resultSlip(
   const hits = a.outcome !== 'miss';
   return h`${back}<header class="slip-head">${face(attacker)}<div><span class="eyebrow">${attacker.name} → ${target.name}</span><h3>${a.label}</h3></div></header>
     <div class="verdict is-${a.outcome}" role="status"><b>${OUTCOME[a.outcome]}</b>
-      <span>${a.total} против КД ${a.ac}${a.cover ? ` (укрытие +${String(a.cover)})` : ''}${a.natural === 'twenty' ? ' · натуральная 20' : a.natural === 'one' ? ' · натуральная 1' : ''}</span></div>
+      <span>${a.total} против КД ${a.ac}${a.cover ? ` (укрытие +${String(a.cover)})` : ''}${a.natural === 'twenty' ? ' · натуральная 20' : a.natural === 'one' ? ' · натуральная 1' : ''}${a.champion ? ` · ${String(a.champion)} на к20, Чемпион` : ''}</span></div>
     ${a.reasons.length ? h`<ul class="reasons">${a.mode ? h`<li><b>${a.mode === 'advantage' ? 'С преимуществом' : 'С помехой'}</b></li>` : ''}${a.reasons.map((r) => h`<li>${r}</li>`)}</ul>` : ''}
     ${
       hits

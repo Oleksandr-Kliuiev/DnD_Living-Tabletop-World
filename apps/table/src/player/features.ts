@@ -1,13 +1,15 @@
 import type { Sheet } from '../data.ts';
 import { abilityMod, proficiency, spellPower } from '../sheet.ts';
 import { signed } from '../words.ts';
+import { subclassFeatures } from './subclass.ts';
 
 /**
  * The class features a player uses at the table (offline Stage 1350), from the SRD 5.2.1 class
  * tables, at the hero's level: the feature's Russian name, what it does in a line with the hero's
  * own numbers, its uses and the rest that gives them back, and a roll where it has one. Features
  * a sheet already counts (Extra Attack, Expertise), a choice the sheet does not record (Fighting
- * Style, Weapon Mastery, Divine Order, the subclass) and Ability Score Improvements are left out.
+ * Style, Weapon Mastery, Divine Order) and Ability Score Improvements are left out. The subclass's
+ * features follow the class's from the 3rd level (`subclass.ts`, offline Stage 1410).
  * The library's heroes are Fighters, Rogues, Clerics and Wizards; another class shows none.
  */
 export type Recharge = 'short-one' | 'short-all' | 'long';
@@ -17,6 +19,8 @@ export interface Feature {
   readonly name: string;
   readonly text: string;
   readonly uses?: { readonly max: number; readonly recharge: Recharge };
+  /** The subclass a feature comes from (offline Stage 1410); none for the class's own. */
+  readonly from?: string;
   /** A roll from the feature: `heals` puts its total on the hit points, `spends` uses a feature. */
   readonly action?: {
     readonly label: string;
@@ -287,18 +291,21 @@ function wizard(at: number): Feature[] {
 /** The features of the sheet's classes at their levels, in the class table's order. */
 export function featuresAt(sheet: Sheet): Feature[] {
   return sheet.classes.flatMap(({ classId, level }) => {
-    switch (classId) {
-      case 'fighter':
-        return fighter(level);
-      case 'rogue':
-        return rogue(level, sheet);
-      case 'cleric':
-        return cleric(level, sheet);
-      case 'wizard':
-        return wizard(level);
-      default:
-        return [];
-    }
+    const own = (() => {
+      switch (classId) {
+        case 'fighter':
+          return fighter(level);
+        case 'rogue':
+          return rogue(level, sheet);
+        case 'cleric':
+          return cleric(level, sheet);
+        case 'wizard':
+          return wizard(level);
+        default:
+          return [];
+      }
+    })();
+    return [...own, ...subclassFeatures(classId, level, sheet)];
   });
 }
 

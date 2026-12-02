@@ -63,7 +63,7 @@ export const SPELLS: Readonly<Record<string, { name: string; level: number; line
   'healing-word': {
     name: 'Лечащее слово',
     level: 1,
-    line: 'Бонусное действие, 60 футов: существо восстанавливает 1к4 + модификатор хитов.',
+    line: 'Бонусное действие, 60 футов: существо восстанавливает 2к4 + модификатор хитов.',
   },
   'detect-magic': {
     name: 'Обнаружение магии',

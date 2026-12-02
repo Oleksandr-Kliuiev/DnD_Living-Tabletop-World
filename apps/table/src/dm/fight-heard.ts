@@ -3,6 +3,7 @@ import type { PublicRoll } from '../link.ts';
 import type { HeroStatus } from './fight-state.ts';
 import { encounterOf, local, takeStatus } from './fight-store.ts';
 import { ui } from './fight-ui.ts';
+import { keptD20 } from '../player/subclass.ts';
 
 /**
  * A player's roll heard over the relay while a fight is on the sheet (ADR 0078 §2): a hero's attack
@@ -20,7 +21,12 @@ export function fightHeard(campaign: Campaign, heardRoll: PublicRoll): boolean {
   const { total, natural } = heardRoll.result;
   if (kind === 'атака') {
     ui.picked = hero.id;
-    ui.mode = { kind: 'target', attacker: hero.id, attack: null, heard: { total, natural } };
+    ui.mode = {
+      kind: 'target',
+      attacker: hero.id,
+      attack: null,
+      heard: { total, natural, face: keptD20(heardRoll.result) },
+    };
     return true;
   }
   if (kind === 'урон') {
