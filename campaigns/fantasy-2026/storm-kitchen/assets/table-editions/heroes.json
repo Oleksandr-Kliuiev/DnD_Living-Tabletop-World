@@ -35,7 +35,7 @@
     },
     "yar-tray": {
       "gender": "m",
-      "build": "fighter-marksman",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -43,15 +43,15 @@
     },
     "ruta-ribbon": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "monk-open-hand",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "sev-bench": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"

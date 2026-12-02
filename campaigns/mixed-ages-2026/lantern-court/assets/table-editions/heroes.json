@@ -19,15 +19,15 @@
     },
     "dem": {
       "gender": "m",
-      "build": "fighter-striker"
+      "build": "barbarian-berserker"
     },
     "iva": {
       "gender": "f",
-      "build": "rogue-scout"
+      "build": "ranger-archer"
     },
     "ari": {
       "gender": "m",
-      "build": "wizard-artificer"
+      "build": "sorcerer-storm"
     }
   }
 }

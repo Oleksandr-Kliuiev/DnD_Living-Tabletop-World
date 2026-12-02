@@ -19,19 +19,20 @@
     },
     "velt": {
       "gender": "m",
-      "build": "fighter-defender"
+      "build": "barbarian-berserker",
+      "shield": true
     },
     "kora": {
       "gender": "f",
-      "build": "rogue-duelist"
+      "build": "monk-wanderer"
     },
     "rin": {
       "gender": "m",
-      "build": "wizard-artificer"
+      "build": "sorcerer-storm"
     },
     "yana": {
       "gender": "f",
-      "build": "cleric-pilgrim"
+      "build": "paladin-herald"
     }
   }
 }

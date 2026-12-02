@@ -35,7 +35,7 @@
     },
     "bora-grip": {
       "gender": "f",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -43,7 +43,7 @@
     },
     "tavi-countstep": {
       "gender": "m",
-      "build": "rogue-scout",
+      "build": "bard-minstrel",
       "weapons": [
         "rapier",
         "shortbow"
@@ -51,15 +51,14 @@
     },
     "senna-repair": {
       "gender": "f",
-      "build": "cleric-healer",
-      "shield": false,
+      "build": "druid-shepherd",
       "weapons": [
         "quarterstaff"
       ]
     },
     "yaro-caption": {
       "gender": "m",
-      "build": "wizard-scholar",
+      "build": "sorcerer-flame",
       "weapons": [
         "quarterstaff"
       ]

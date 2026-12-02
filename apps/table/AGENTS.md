@@ -244,3 +244,11 @@ heroes and level (`fight-balance.ts`), which gives the foes their armour class, 
 points, dice and the leader's moves, and the fight its `gauge`. The client only shows them
 (`dm/fight-gauge.ts`, `dm/evening-extras.ts` `levelUp`): no number of a hero or a foe is made in
 `apps/table`. A journey that needs a foe's hit points reads them from the page.
+
+Offline Stage 1632 (ADR 0105): a class beyond the four. Each has its file under
+`player/classes/` — the class's features and its subclass's for levels 1 to 20, with names for a
+book without arms (`sheet.plain`) where the rules' own are not the book's tone — and is wired into
+`features.ts` `featuresAt`, `subclass.ts` `SUBCLASSES` and, for a second attack, `levels.ts`
+`attacksAt`. Its builds, hit die and saving throws are the pack builder's
+(`scripts/table-packs/hero-builds.ts`). The Barbarian is the first; the order of the others is in
+ADR 0105.

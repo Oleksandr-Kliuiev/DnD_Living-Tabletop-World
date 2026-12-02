@@ -33,7 +33,7 @@
     },
     "zlata-tikhova": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "bard-minstrel",
       "weapons": [
         "quarterstaff"
       ]
@@ -48,7 +48,7 @@
     },
     "boris-drozd": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "quarterstaff"
       ]

@@ -2,6 +2,13 @@ import type { Sheet } from '../data.ts';
 import type { RollResult } from '../roll.ts';
 import { CLASSES } from '../words.ts';
 import { abilityMod } from '../sheet.ts';
+import { berserker } from './classes/barbarian.ts';
+import { lore } from './classes/bard.ts';
+import { land } from './classes/druid.ts';
+import { openHand } from './classes/monk.ts';
+import { devotion } from './classes/paladin.ts';
+import { hunter } from './classes/ranger.ts';
+import { draconic } from './classes/sorcerer.ts';
 import type { Feature } from './features.ts';
 
 /**
@@ -24,6 +31,13 @@ export const SUBCLASSES: Readonly<Record<string, Subclass>> = {
   rogue: { id: 'thief', name: 'Вор' },
   cleric: { id: 'life', name: 'Домен Жизни' },
   wizard: { id: 'evoker', name: 'Воплотитель' },
+  barbarian: { id: 'berserker', name: 'Путь берсерка' },
+  monk: { id: 'open-hand', name: 'Воин открытой ладони' },
+  paladin: { id: 'devotion', name: 'Клятва преданности' },
+  ranger: { id: 'hunter', name: 'Охотник' },
+  bard: { id: 'lore', name: 'Коллегия знаний' },
+  druid: { id: 'land', name: 'Круг земли' },
+  sorcerer: { id: 'draconic', name: 'Драконье чародейство' },
 };
 
 /** The subclass of a class at a level, or null below the 3rd level or for another class. */
@@ -230,6 +244,20 @@ export function subclassFeatures(classId: string, at: number, sheet: Sheet): Fea
         ? thief(at)
         : sub.id === 'life'
           ? life(at)
-          : evoker(at, sheet);
+          : sub.id === 'berserker'
+            ? berserker(at, sheet)
+            : sub.id === 'open-hand'
+              ? openHand(at, sheet)
+              : sub.id === 'devotion'
+                ? devotion(at, sheet)
+                : sub.id === 'hunter'
+                  ? hunter(at)
+                  : sub.id === 'lore'
+                    ? lore(at, sheet)
+                    : sub.id === 'land'
+                      ? land(at, sheet)
+                      : sub.id === 'draconic'
+                        ? draconic(at, sheet)
+                        : evoker(at, sheet);
   return list.map((f) => ({ ...f, from: sub.name }));
 }

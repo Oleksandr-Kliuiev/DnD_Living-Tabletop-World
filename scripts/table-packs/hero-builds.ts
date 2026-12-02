@@ -10,203 +10,23 @@
  * A book whose heroes carry no arms — editors, cooks, organisers — keeps its weapons and wears the
  * same protection under a plain name: the class is the rules', the look is the book's.
  */
-type Ability = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
-type Abilities = Readonly<Record<Ability, number>>;
+import { draconicHp, slotsAt } from '../../apps/table/src/levels.ts';
+import { BARBARIAN, BARD, DRUID, MONK, PALADIN, RANGER, SORCERER } from './hero-build-classes.ts';
+import { ARMOR, CLASS, FIRST_FOUR, ORIGIN, SHIELD, type Build } from './hero-build-table.ts';
 
-export interface Armor {
-  /** What it adds to: `base + Dexterity (at most `dex`, or all of it when null)`. */
-  readonly base: number;
-  readonly dex: number | null;
-  readonly name: string;
-  /** Its name in a book without arms, and what it is like. */
-  readonly plain: string;
-  readonly like: string;
-  /** The picture in the product's kit (`campaigns/interface/kit`). */
-  readonly art: string;
-}
+export { ARMOR, CLASS, ORIGIN, SHIELD, type Armor, type Build } from './hero-build-table.ts';
 
-export const ARMOR: Readonly<Record<string, Armor>> = {
-  leather: {
-    base: 11,
-    dex: null,
-    name: 'Кожаный доспех',
-    plain: 'Плотная дорожная одежда',
-    like: 'лёгкий доспех',
-    art: 'items/traveller-jerkin',
-  },
-  'studded-leather': {
-    base: 12,
-    dex: null,
-    name: 'Проклёпанный кожаный доспех',
-    plain: 'Одежда с жёсткими вставками',
-    like: 'лёгкий доспех',
-    art: 'items/ravenford-brigandine',
-  },
-  'chain-shirt': {
-    base: 13,
-    dex: 2,
-    name: 'Кольчужная рубаха',
-    plain: 'Стёганая рабочая куртка',
-    like: 'средний доспех',
-    art: 'items/quilted-gambeson',
-  },
-  'scale-mail': {
-    base: 14,
-    dex: 2,
-    name: 'Чешуйчатый доспех',
-    plain: 'Усиленная рабочая куртка',
-    like: 'средний доспех',
-    art: 'items/ravenford-brigandine',
-  },
-  'chain-mail': {
-    base: 16,
-    dex: 0,
-    name: 'Кольчуга',
-    plain: 'Тяжёлая защитная одежда',
-    like: 'тяжёлый доспех',
-    art: 'items/watchman-mail',
-  },
-};
-
-export const SHIELD = { bonus: 2, name: 'Щит', art: 'items/stag-shield' } as const;
-
-export interface Build {
-  readonly classId: 'fighter' | 'rogue' | 'cleric' | 'wizard';
-  readonly abilities: Abilities;
-  readonly skills: readonly string[];
-  readonly expertise?: readonly string[];
-  readonly armor: string | null;
-  readonly shield: boolean;
-  readonly weapons: readonly string[];
-  /** Words of a hero's description that call for this build (lower case, stems). */
-  readonly signs: readonly string[];
-}
-
-const a = (str: number, dex: number, con: number, int: number, wis: number, cha: number) => ({
-  str,
-  dex,
-  con,
-  int,
-  wis,
-  cha,
-});
-
-/** Three builds a class, the first the one its heroes had before. */
 export const BUILDS: Readonly<Record<string, Build>> = {
-  'fighter-defender': {
-    classId: 'fighter',
-    abilities: a(16, 12, 16, 10, 12, 10),
-    skills: ['athletics', 'perception', 'survival'],
-    armor: 'chain-mail',
-    shield: true,
-    weapons: ['longsword', 'handaxe'],
-    signs: ['щит', 'защитни', 'страж'],
-  },
-  'fighter-striker': {
-    classId: 'fighter',
-    abilities: a(16, 13, 15, 10, 10, 12),
-    skills: ['athletics', 'intimidation', 'insight'],
-    armor: 'chain-mail',
-    shield: false,
-    weapons: ['warhammer', 'handaxe'],
-    signs: ['молот', 'топор', 'секир', 'кузн', 'силач', 'широкоплеч'],
-  },
-  'fighter-marksman': {
-    classId: 'fighter',
-    abilities: a(12, 16, 15, 10, 13, 10),
-    skills: ['acrobatics', 'perception', 'survival'],
-    armor: 'studded-leather',
-    shield: false,
-    weapons: ['longbow', 'shortsword'],
-    signs: ['лук', 'арбалет', 'стрел', 'охотни', 'следопыт', 'разведчи', 'гарпун'],
-  },
-  'rogue-duelist': {
-    classId: 'rogue',
-    abilities: a(10, 16, 14, 14, 12, 12),
-    skills: ['investigation', 'stealth', 'sleight-of-hand', 'acrobatics'],
-    expertise: ['investigation', 'stealth'],
-    armor: 'leather',
-    shield: false,
-    weapons: ['rapier', 'shortbow'],
-    signs: ['рапир', 'шпаг', 'акробат', 'ловк'],
-  },
-  'rogue-scout': {
-    classId: 'rogue',
-    abilities: a(10, 16, 14, 12, 14, 10),
-    skills: ['perception', 'stealth', 'survival', 'acrobatics'],
-    expertise: ['perception', 'stealth'],
-    armor: 'leather',
-    shield: false,
-    weapons: ['shortsword', 'shortbow'],
-    signs: ['следопыт', 'разведчи', 'проводни', 'охотни', 'искател', 'путни'],
-  },
-  'rogue-charmer': {
-    classId: 'rogue',
-    abilities: a(8, 16, 14, 12, 12, 14),
-    skills: ['deception', 'persuasion', 'insight', 'stealth'],
-    expertise: ['deception', 'persuasion'],
-    armor: 'leather',
-    shield: false,
-    weapons: ['dagger', 'light-crossbow'],
-    signs: ['торгов', 'делец', 'актёр', 'актрис', 'переговор', 'рассказ', 'улыбк'],
-  },
-  'cleric-healer': {
-    classId: 'cleric',
-    abilities: a(12, 12, 14, 10, 16, 14),
-    skills: ['insight', 'medicine', 'persuasion', 'nature'],
-    armor: 'chain-shirt',
-    shield: true,
-    weapons: ['mace'],
-    signs: ['целител', 'лекар', 'медик', 'знахар', 'травни'],
-  },
-  'cleric-guardian': {
-    classId: 'cleric',
-    abilities: a(14, 10, 15, 10, 16, 12),
-    skills: ['athletics', 'insight', 'religion', 'medicine'],
-    armor: 'scale-mail',
-    shield: true,
-    weapons: ['warhammer'],
-    signs: ['щит', 'кольчуг', 'страж', 'хранител', 'защитни'],
-  },
-  'cleric-pilgrim': {
-    classId: 'cleric',
-    abilities: a(10, 14, 14, 12, 16, 10),
-    skills: ['history', 'insight', 'medicine', 'survival'],
-    armor: 'chain-shirt',
-    shield: false,
-    weapons: ['quarterstaff'],
-    signs: ['посох', 'странни', 'паломни', 'путни', 'дорожн'],
-  },
-  'wizard-scholar': {
-    classId: 'wizard',
-    abilities: a(8, 14, 14, 16, 12, 12),
-    skills: ['arcana', 'investigation', 'history'],
-    armor: null,
-    shield: false,
-    weapons: ['quarterstaff'],
-    signs: ['книг', 'учён', 'тетрад', 'библиот', 'архив'],
-  },
-  'wizard-artificer': {
-    classId: 'wizard',
-    abilities: a(8, 15, 15, 16, 12, 10),
-    skills: ['arcana', 'investigation', 'sleight-of-hand'],
-    armor: null,
-    shield: false,
-    weapons: ['dagger', 'light-crossbow'],
-    signs: ['линз', 'прибор', 'механ', 'мастерск', 'шестер', 'инструмент', 'оптич'],
-  },
-  'wizard-sage': {
-    classId: 'wizard',
-    abilities: a(8, 13, 14, 16, 14, 11),
-    skills: ['arcana', 'nature', 'insight'],
-    armor: null,
-    shield: false,
-    weapons: ['quarterstaff'],
-    signs: ['звёзд', 'трав', 'погод', 'ветер', 'сад', 'лес', 'наблюдат'],
-  },
+  ...FIRST_FOUR,
+  ...BARBARIAN,
+  ...MONK,
+  ...PALADIN,
+  ...RANGER,
+  ...BARD,
+  ...DRUID,
+  ...SORCERER,
 };
 
-const HIT_DIE: Readonly<Record<string, number>> = { fighter: 10, rogue: 8, cleric: 8, wizard: 6 };
 const mod = (score: number): number => Math.floor((score - 10) / 2);
 
 /** What a hero's entry beside the editions says of the build. */
@@ -221,9 +41,8 @@ export interface BuildChoice {
 export function armorClass(build: Build, shield: boolean): number {
   const armor = build.armor ? ARMOR[build.armor] : undefined;
   const dex = mod(build.abilities.dex);
-  const body = armor
-    ? armor.base + (armor.dex === null ? dex : Math.min(dex, armor.dex))
-    : 10 + dex;
+  const bare = 10 + dex + (build.unarmored ? mod(build.abilities[build.unarmored]) : 0);
+  const body = armor ? armor.base + (armor.dex === null ? dex : Math.min(dex, armor.dex)) : bare;
   return body + (shield ? SHIELD.bonus : 0);
 }
 
@@ -233,20 +52,53 @@ type Sheet = Record<string, unknown> & {
   skills: { proficient: string[]; expertise: string[] };
 };
 
-/** The edition's sheet with the build laid over it. A choice the rules do not know leaves it be. */
-export function sheetWith(sheet: Sheet, choice: BuildChoice | undefined): Sheet {
+/**
+ * The edition's sheet with the build laid over it; `plain` marks a book without arms. A build of
+ * another class makes the hero that class (offline Stage 1632): its hit die and saving throws,
+ * no spells where the class has none, and where it casts — the class's slots at the hero's level
+ * and the build's spells, unless the book's own casters have none (`magic`): a world without
+ * magic stays without it. A choice the rules do not know leaves the sheet be.
+ */
+export function sheetWith(
+  sheet: Sheet,
+  choice: BuildChoice | undefined,
+  plain = false,
+  magic = true,
+): Sheet {
   const build = choice ? BUILDS[choice.build] : undefined;
   const first = sheet.classes[0];
-  if (!choice || !build || first?.classId !== build.classId) return sheet;
-  const die = HIT_DIE[build.classId] ?? 8;
-  const max = die + (first.level - 1) * (die / 2 + 1) + first.level * mod(build.abilities.con);
+  if (!choice || !build || !first) return sheet;
+  const rules = CLASS[build.classId];
+  const max =
+    rules.die +
+    (first.level - 1) * (rules.die / 2 + 1) +
+    first.level * mod(build.abilities.con) +
+    draconicHp(build.classId, first.level);
+  const changed = first.classId !== build.classId;
+  const none = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const casts = rules.caster && magic && rules.casting && build.spells?.length;
   return {
     ...sheet,
+    ...(changed
+      ? {
+          classes: [{ ...first, classId: build.classId }, ...sheet.classes.slice(1)],
+          savingThrows: [...rules.saves],
+          ...(rules.speed ? { speedFt: Number(sheet['speedFt'] ?? 30) + rules.speed } : {}),
+          spellSlots: {
+            max: casts ? (slotsAt(build.classId, first.level) ?? none) : none,
+            expended: none,
+          },
+          spellcasting: casts
+            ? [{ source: build.classId, ability: rules.casting, spells: [...(build.spells ?? [])] }]
+            : [],
+        }
+      : {}),
     abilities: build.abilities,
     hitPoints: { max, current: max },
     armorClass: armorClass(build, choice.shield ?? build.shield),
     skills: { proficient: [...build.skills], expertise: [...(build.expertise ?? [])] },
     weapons: [...(choice.weapons ?? build.weapons)],
+    ...(plain ? { plain: true } : {}),
   };
 }
 
@@ -333,7 +185,7 @@ export function chooseBuilds(
     chosen.set(hero.key, {
       build,
       // Arms follow the picture: a shield where one is described; in a book without arms only there.
-      ...(shown && !has && hero.classId !== 'wizard' && hero.classId !== 'rogue'
+      ...(shown && !has && CLASS[hero.classId as Build['classId']].shields
         ? { shield: true }
         : !arms && has && !shown
           ? { shield: false }
@@ -348,4 +200,50 @@ export function chooseBuilds(
       return choice ? [[hero.key, choice] as const] : [];
     }),
   );
+}
+
+/**
+ * The hero of a book who takes a new class (offline Stage 1632 on): one of the class it is taken
+ * from, when the book has two at least and one stays; not a hero of the book's smallest party
+ * (`core`), whose four trades a table of three or four keeps; the one whose description calls
+ * for the class most, the later in the book's order among equals. Null when the book has none
+ * to give.
+ */
+export function convert(
+  heroes: readonly {
+    readonly key: string;
+    readonly classId: string;
+    readonly description: string;
+    readonly weapons: readonly string[];
+  }[],
+  classId: Build['classId'],
+  core: readonly string[],
+): { key: string; choice: BuildChoice } | null {
+  const origin = ORIGIN[classId];
+  const from = heroes.filter((hero) => hero.classId === origin);
+  if (!origin || from.length < 2) return null;
+  const ids = Object.keys(BUILDS).filter((id) => BUILDS[id]?.classId === classId);
+  const score = (hero: { description: string }, id: string) =>
+    (BUILDS[id]?.signs ?? []).filter((s) => hero.description.toLowerCase().includes(s)).length;
+  const best = (hero: { description: string }) => Math.max(0, ...ids.map((id) => score(hero, id)));
+  const able = from.filter((hero) => !core.includes(hero.key));
+  const hero = [...able].reverse().sort((x, y) => best(y) - best(x))[0];
+  if (!hero) return null;
+  const build = [...ids].sort((x, y) => score(hero, y) - score(hero, x))[0];
+  if (!build) return null;
+  const arms = bearsArms(heroes.map((h) => h.description));
+  const shown = /щит/i.test(hero.description);
+  const has = BUILDS[build]?.shield ?? false;
+  return {
+    key: hero.key,
+    choice: {
+      build,
+      ...(shown && !has && CLASS[classId].shields
+        ? { shield: true }
+        : !arms && has && !shown
+          ? { shield: false }
+          : {}),
+      ...(arms ? {} : { weapons: [...(CLASS[classId].weapons ?? hero.weapons)] }),
+    },
+  };
 }

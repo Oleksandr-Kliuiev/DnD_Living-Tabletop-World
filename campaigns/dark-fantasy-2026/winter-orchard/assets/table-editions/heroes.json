@@ -19,15 +19,15 @@
     },
     "demar-cart": {
       "gender": "m",
-      "build": "fighter-striker"
+      "build": "barbarian-berserker"
     },
     "seya-thread": {
       "gender": "f",
-      "build": "cleric-pilgrim"
+      "build": "paladin-guardian"
     },
     "var-snow": {
       "gender": "m",
-      "build": "rogue-scout"
+      "build": "ranger-archer"
     }
   }
 }

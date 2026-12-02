@@ -19,15 +19,15 @@
     },
     "ruen-pik": {
       "gender": "m",
-      "build": "fighter-defender"
+      "build": "barbarian-bulwark"
     },
     "orey-kley": {
       "gender": "m",
-      "build": "rogue-scout"
+      "build": "monk-open-hand"
     },
     "nimi-rey": {
       "gender": "f",
-      "build": "cleric-pilgrim"
+      "build": "paladin-avenger"
     }
   }
 }

@@ -1,4 +1,4 @@
-import { HIT_DIE } from '../../apps/table/src/levels.ts';
+import { draconicHp, HIT_DIE } from '../../apps/table/src/levels.ts';
 import { WEAPONS } from '../../apps/table/src/words.ts';
 
 /**
@@ -87,7 +87,12 @@ export function heroHp(hero: HeroLike, level: number): number {
   const first = hero.sheet.classes[0];
   const die = HIT_DIE[first?.classId ?? ''] ?? 8;
   const gained = Math.max(0, level - (first?.level ?? level));
-  return hero.sheet.hitPoints.max + gained * (die / 2 + 1 + mod(hero.sheet.abilities.con));
+  const id = first?.classId ?? '';
+  return (
+    hero.sheet.hitPoints.max +
+    gained * (die / 2 + 1 + mod(hero.sheet.abilities.con)) +
+    (gained > 0 ? draconicHp(id, level) - draconicHp(id, first?.level ?? level) : 0)
+  );
 }
 
 /**
@@ -117,8 +122,9 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
     damage: 2,
   };
   const twice = level >= 5 ? 2 : 1;
-  if (classId === 'wizard') {
-    const hit = hitChance(prof + mod(a.int), ac);
+  // A Sorcerer casts what a Wizard casts, with Charisma.
+  if (classId === 'wizard' || classId === 'sorcerer') {
+    const hit = hitChance(prof + mod(classId === 'wizard' ? a.int : a.cha), ac);
     const bolt = twice * 5.5 * hit;
     // Four rounds: the two best spells, then cantrips.
     const ray = 21 * hit;
@@ -133,6 +139,34 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
   }
   if (classId === 'rogue') return strike.hit * (strike.damage + Math.ceil(level / 2) * 3.5);
   if (classId === 'fighter') return strike.hit * strike.damage * (twice + 0.25);
+  // A Paladin strikes as a fighter does, and smites with about every other slot of a fight.
+  if (classId === 'paladin') return strike.hit * (strike.damage * twice + 9 * 0.4);
+  // A Ranger's mark adds a die to each blow, the Hunter's prey a die a round.
+  if (classId === 'ranger') return strike.hit * ((strike.damage + 3.5) * twice + 4.5 * 0.8);
+  // A Druid's wisp each round, and from the third level a moonbeam that burns a foe three rounds
+  // of four (half on a save).
+  if (classId === 'druid') {
+    const hit = hitChance(prof + mod(a.wis), ac);
+    const fails = Math.min(0.95, Math.max(0.05, (7 + prof + mod(a.wis)) / 20));
+    const wisp = (twice * 4.5 + (level >= 7 ? Math.max(0, mod(a.wis)) : 0)) * hit;
+    return wisp * 0.75 + (level >= 3 ? 11 : 9) * (0.5 + fails / 2) * 0.75;
+  }
+  // A Bard mocks with a cantrip, and every other round spends a slot on whispers (half on a
+  // save). What the inspiration die saves the party the count leaves to the table.
+  if (classId === 'bard') {
+    const fails = Math.min(0.95, Math.max(0.05, (7 + prof + mod(a.cha)) / 20));
+    return (twice * 3.5 * fails + 10.5 * (0.5 + fails / 2)) / 2;
+  }
+  // A Monk strikes with the class's die on Dexterity: once (twice from the fifth level), a bonus
+  // strike, and a flurry every other round.
+  if (classId === 'monk') {
+    const hit = hitChance(prof + Math.max(mod(a.str), mod(a.dex)), ac);
+    const die = level >= 17 ? 6.5 : level >= 11 ? 5.5 : level >= 5 ? 4.5 : 3.5;
+    return hit * (die + Math.max(mod(a.str), mod(a.dex))) * (twice + 1.5);
+  }
+  // A Barbarian's rage adds to each blow; the reckless attack is counted with the Berserker's dice.
+  if (classId === 'barbarian')
+    return Math.min(0.95, strike.hit + 0.15) * (strike.damage + (level >= 9 ? 3 : 2)) * twice + 3.5;
   return strike.hit * strike.damage;
 }
 
@@ -142,7 +176,11 @@ const perHit = (attack: Attack): number =>
 /** The party and the foes as the count sees them. */
 function numbers(heroes: readonly HeroLike[], level: number, foes: readonly Stats[]) {
   const hp = heroes.reduce((sum, hero) => sum + heroHp(hero, level), 0);
-  const healers = heroes.filter((hero) => hero.sheet.classes[0]?.classId === 'cleric').length;
+  // A Druid heals as well, but has the beam to keep up: half a healer.
+  const healers = heroes.reduce((sum, hero) => {
+    const classId = hero.sheet.classes[0]?.classId;
+    return sum + (classId === 'cleric' ? 1 : classId === 'druid' ? 0.5 : 0);
+  }, 0);
   const ac =
     heroes.reduce((sum, hero) => sum + hero.sheet.armorClass, 0) / Math.max(1, heroes.length);
   const pool = foes.reduce((sum, foe) => sum + foe.hitPoints.max, 0);

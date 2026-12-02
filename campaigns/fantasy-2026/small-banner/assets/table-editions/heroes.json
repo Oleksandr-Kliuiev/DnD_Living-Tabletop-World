@@ -19,19 +19,19 @@
     },
     "tavr-linden": {
       "gender": "m",
-      "build": "fighter-striker"
+      "build": "barbarian-berserker"
     },
     "seya-fold": {
       "gender": "f",
-      "build": "rogue-duelist"
+      "build": "monk-open-hand"
     },
     "ven-ash": {
       "gender": "m",
-      "build": "cleric-healer"
+      "build": "paladin-guardian"
     },
     "dorna-amber": {
       "gender": "f",
-      "build": "wizard-artificer"
+      "build": "sorcerer-storm"
     }
   }
 }

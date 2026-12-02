@@ -33,16 +33,15 @@
     },
     "eyra-paper": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "monk-open-hand",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "domar-pack": {
       "gender": "m",
-      "build": "fighter-defender",
-      "shield": false,
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -50,14 +49,14 @@
     },
     "shel-scale": {
       "gender": "f",
-      "build": "wizard-scholar",
+      "build": "sorcerer-flame",
       "weapons": [
         "quarterstaff"
       ]
     },
     "zin-echo": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"

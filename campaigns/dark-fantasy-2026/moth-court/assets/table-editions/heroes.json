@@ -34,7 +34,7 @@
     },
     "fadey-kel": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -42,7 +42,7 @@
     },
     "mirra-stok": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "ranger-archer",
       "weapons": [
         "rapier",
         "shortbow"
@@ -50,7 +50,7 @@
     },
     "yust-vern": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"

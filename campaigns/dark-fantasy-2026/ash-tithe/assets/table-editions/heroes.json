@@ -19,16 +19,15 @@
     },
     "zorna-steep": {
       "gender": "f",
-      "build": "fighter-striker",
-      "shield": true
+      "build": "barbarian-bulwark"
     },
     "ost-bast": {
       "gender": "m",
-      "build": "rogue-scout"
+      "build": "ranger-archer"
     },
     "danya-lion": {
       "gender": "m",
-      "build": "cleric-pilgrim"
+      "build": "paladin-guardian"
     }
   }
 }

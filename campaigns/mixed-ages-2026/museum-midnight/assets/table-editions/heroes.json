@@ -35,22 +35,22 @@
     },
     "nika-strela": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "monk-open-hand",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "boris-veresk": {
       "gender": "m",
-      "build": "wizard-artificer",
+      "build": "sorcerer-flame",
       "weapons": [
         "quarterstaff"
       ]
     },
     "aya-zvon": {
       "gender": "f",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"

@@ -35,7 +35,7 @@
     },
     "vets-om": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -43,7 +43,7 @@
     },
     "ora-tal": {
       "gender": "f",
-      "build": "rogue-duelist",
+      "build": "bard-minstrel",
       "weapons": [
         "rapier",
         "shortbow"
@@ -51,7 +51,7 @@
     },
     "gero-is": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "druid-keeper",
       "shield": false,
       "weapons": [
         "quarterstaff"

@@ -33,14 +33,14 @@
     },
     "avren-nell": {
       "gender": "m",
-      "build": "rogue-scout",
+      "build": "ranger-archer",
       "weapons": [
         "quarterstaff"
       ]
     },
     "mirta-keld": {
       "gender": "f",
-      "build": "cleric-guardian",
+      "build": "paladin-herald",
       "shield": false,
       "weapons": [
         "quarterstaff"
@@ -48,7 +48,7 @@
     },
     "teor-brin": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "quarterstaff"
       ]

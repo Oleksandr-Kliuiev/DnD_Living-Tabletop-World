@@ -35,7 +35,7 @@
     },
     "yar-osok": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -43,15 +43,16 @@
     },
     "sana-mel": {
       "gender": "f",
-      "build": "rogue-duelist",
+      "build": "monk-open-hand",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "oles-kray": {
       "gender": "m",
-      "build": "cleric-pilgrim",
+      "build": "paladin-guardian",
+      "shield": false,
       "weapons": [
         "quarterstaff"
       ]

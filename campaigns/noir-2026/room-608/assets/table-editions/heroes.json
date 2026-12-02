@@ -40,7 +40,7 @@
     },
     "dina-shestak": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "bard-minstrel",
       "weapons": [
         "quarterstaff"
       ]
@@ -55,7 +55,7 @@
     },
     "polina-rud": {
       "gender": "f",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "quarterstaff"
       ]

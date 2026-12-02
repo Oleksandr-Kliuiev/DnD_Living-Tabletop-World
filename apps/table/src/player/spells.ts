@@ -1,5 +1,7 @@
 import type { Ability, Sheet } from '../data.ts';
 import { abilityMod, level, spellPower } from '../sheet.ts';
+import { potentSpellcasting } from './classes/druid.ts';
+import { MORE_SETS, MORE_SPELLS } from './spells-more.ts';
 import { discipleBonus } from './subclass.ts';
 
 /**
@@ -37,7 +39,7 @@ export interface Spell {
   readonly up?: string;
 }
 
-export const SPELLS: Readonly<Record<string, Spell>> = {
+const FIRST_SPELLS: Readonly<Record<string, Spell>> = {
   // Cantrips
   'fire-bolt': {
     name: 'Огненный снаряд',
@@ -343,12 +345,15 @@ export const SPELLS: Readonly<Record<string, Spell>> = {
   },
 };
 
+/** Every spell the card knows: the first four classes' here, the others' in `spells-more.ts`. */
+export const SPELLS: Readonly<Record<string, Spell>> = { ...FIRST_SPELLS, ...MORE_SPELLS };
+
 /**
  * The standard set of a class by its level: what a hero of the book has prepared beside the spells
  * its book names. The numbers follow the class tables loosely (three cantrips; six spells of the
  * circles at the 3rd level, nine at the 5th) so a card stays short enough to read at the table.
  */
-const SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
+const FIRST_SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
   cleric: [
     [1, 'sacred-flame'],
     [1, 'guidance'],
@@ -392,6 +397,11 @@ const SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
     [11, 'hold-person'],
     [12, 'thunderwave'],
   ],
+};
+
+const SETS: Readonly<Record<string, readonly (readonly [number, string])[]>> = {
+  ...FIRST_SETS,
+  ...MORE_SETS,
 };
 
 /** The highest circle the sheet has slots for. */
@@ -441,7 +451,9 @@ export function spellDice(sheet: Sheet, id: string): string | null {
   const count = spell.level === 0 ? d.count * cantripDice(level(sheet)) : d.count;
   // A Life cleric's healing with a slot gives more (Disciple of Life).
   const life = d.kind === 'heal' && spell.level > 0 ? discipleBonus(sheet, spell.level) : 0;
-  const plus = (d.plus ?? 0) + (d.mod ? abilityMod(sheet, power.ability) : 0) + life;
+  // A Druid's Potent Spellcasting adds to a cantrip's damage.
+  const potent = d.kind === 'damage' && spell.level === 0 ? potentSpellcasting(sheet) : 0;
+  const plus = (d.plus ?? 0) + (d.mod ? abilityMod(sheet, power.ability) : 0) + life + potent;
   const tail = plus === 0 ? '' : plus > 0 ? `+${String(plus)}` : `−${String(-plus)}`;
   return `${String(count)}к${String(d.sides)}${tail}`;
 }

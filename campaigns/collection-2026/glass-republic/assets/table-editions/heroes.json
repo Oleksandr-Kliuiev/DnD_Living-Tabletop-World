@@ -27,11 +27,11 @@
     },
     "h-vey": {
       "gender": "m",
-      "build": "cleric-guardian"
+      "build": "paladin-guardian"
     },
     "h-ora": {
       "gender": "f",
-      "build": "wizard-artificer"
+      "build": "sorcerer-flame"
     }
   }
 }

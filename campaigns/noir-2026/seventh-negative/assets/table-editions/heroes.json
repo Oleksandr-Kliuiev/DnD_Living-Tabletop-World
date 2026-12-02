@@ -25,14 +25,15 @@
     },
     "yana-bruk": {
       "gender": "f",
-      "build": "cleric-pilgrim",
+      "build": "paladin-herald",
+      "shield": false,
       "weapons": [
         "quarterstaff"
       ]
     },
     "arkady-res": {
       "gender": "m",
-      "build": "rogue-charmer",
+      "build": "ranger-archer",
       "weapons": [
         "quarterstaff"
       ]
@@ -54,7 +55,7 @@
     },
     "ester-fon": {
       "gender": "f",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "quarterstaff"
       ]

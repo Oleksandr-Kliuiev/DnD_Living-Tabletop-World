@@ -19,15 +19,15 @@
     },
     "dan-lark": {
       "gender": "m",
-      "build": "fighter-defender"
+      "build": "barbarian-bulwark"
     },
     "zoya-reel": {
       "gender": "f",
-      "build": "rogue-scout"
+      "build": "ranger-archer"
     },
     "berya-song": {
       "gender": "m",
-      "build": "cleric-healer"
+      "build": "druid-keeper"
     }
   }
 }

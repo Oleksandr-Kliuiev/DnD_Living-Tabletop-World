@@ -35,7 +35,7 @@
     },
     "oleg-iskren": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -43,7 +43,7 @@
     },
     "zoya-trell": {
       "gender": "f",
-      "build": "rogue-duelist",
+      "build": "bard-envoy",
       "weapons": [
         "rapier",
         "shortbow"
@@ -51,7 +51,7 @@
     },
     "lev-norin": {
       "gender": "m",
-      "build": "wizard-artificer",
+      "build": "sorcerer-flame",
       "weapons": [
         "quarterstaff"
       ]

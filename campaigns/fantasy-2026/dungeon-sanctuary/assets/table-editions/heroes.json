@@ -19,12 +19,12 @@
     },
     "hero-orren": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "shield": true
     },
     "hero-tiva": {
       "gender": "f",
-      "build": "rogue-scout"
+      "build": "ranger-archer"
     },
     "hero-ren": {
       "gender": "m",
@@ -32,7 +32,7 @@
     },
     "hero-fenna": {
       "gender": "f",
-      "build": "cleric-healer"
+      "build": "druid-keeper"
     }
   }
 }

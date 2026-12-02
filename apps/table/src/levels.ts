@@ -85,7 +85,8 @@ function pactSlots(at: number): number[] {
   return slots;
 }
 
-function slotsAt(classId: string, at: number): number[] | null {
+/** A class's spell slots at a level, first to ninth circle; null for a class without any. */
+export function slotsAt(classId: string, at: number): number[] | null {
   const row = FULL.has(classId) ? FULL_SLOTS : HALF.has(classId) ? HALF_SLOTS : null;
   if (classId === 'warlock') return pactSlots(at);
   if (!row) return null;
@@ -94,7 +95,19 @@ function slotsAt(classId: string, at: number): number[] | null {
   return slots;
 }
 
+/** A Draconic Sorcerer's hit points beyond the die's: one a level, from the third level on. */
+export const draconicHp = (classId: string, at: number): number =>
+  classId === 'sorcerer' && at >= 3 ? at : 0;
+
 const fighterAttacks = (at: number): number => (at >= 20 ? 4 : at >= 11 ? 3 : at >= 5 ? 2 : 1);
+/** Feet of a Monk's Unarmored Movement at a level. */
+const monkStep = (at: number): number =>
+  at >= 18 ? 30 : at >= 14 ? 25 : at >= 10 ? 20 : at >= 6 ? 15 : at >= 2 ? 10 : 0;
+/** The classes whose Extra Attack comes at the fifth level and stays at two. */
+const TWICE = new Set(['barbarian', 'monk', 'paladin', 'ranger']);
+/** Attacks an Attack action at a level: a fighter's grow, the other martial classes have two from the fifth. */
+export const attacksAt = (classId: string, at: number): number =>
+  classId === 'fighter' ? fighterAttacks(at) : TWICE.has(classId) && at >= 5 ? 2 : 1;
 
 /** The sheet at `target` level, from the campaign's sheet at its own level; lower targets keep it. */
 export function atLevel(sheet: Sheet, target: number): Sheet {
@@ -103,7 +116,10 @@ export function atLevel(sheet: Sheet, target: number): Sheet {
   const first = sheet.classes[0];
   if (to === from || !first) return sheet;
   const die = HIT_DIE[first.classId] ?? 8;
-  const gained = (to - from) * (die / 2 + 1 + mod(sheet.abilities.con));
+  const gained =
+    (to - from) * (die / 2 + 1 + mod(sheet.abilities.con)) +
+    draconicHp(first.classId, first.level + to - from) -
+    draconicHp(first.classId, first.level);
   const hasSlots = sheet.spellSlots.max.some((n) => n > 0);
   const slots = hasSlots ? slotsAt(first.classId, first.level + to - from) : null;
   return {
@@ -114,13 +130,26 @@ export function atLevel(sheet: Sheet, target: number): Sheet {
       current: sheet.hitPoints.current + gained,
     },
     spellSlots: { ...sheet.spellSlots, max: slots ?? sheet.spellSlots.max },
-    ...(first.classId === 'fighter'
+    ...(first.classId === 'fighter' || TWICE.has(first.classId)
       ? {
           attacksPerAction: Math.max(
             sheet.attacksPerAction ?? 1,
-            fighterAttacks(first.level + to - from),
+            attacksAt(first.classId, first.level + to - from),
           ),
         }
+      : {}),
+    // A Barbarian's Fast Movement from the fifth level (no heavy armour: the builds have none).
+    ...(first.classId === 'barbarian' && first.level < 5 && first.level + to - from >= 5
+      ? { speedFt: sheet.speedFt + 10 }
+      : {}),
+    // A Ranger's Roving from the sixth level (the builds wear no heavy armour).
+    ...(first.classId === 'ranger' && first.level < 6 && first.level + to - from >= 6
+      ? { speedFt: sheet.speedFt + 10 }
+      : {}),
+    // A Monk's Unarmored Movement grows by five feet at the sixth, tenth, fourteenth and
+    // eighteenth levels (ten from the second are in the build's speed).
+    ...(first.classId === 'monk'
+      ? { speedFt: sheet.speedFt + monkStep(first.level + to - from) - monkStep(first.level) }
       : {}),
   };
 }

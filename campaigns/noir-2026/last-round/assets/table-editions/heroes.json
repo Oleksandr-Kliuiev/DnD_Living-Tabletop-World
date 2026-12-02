@@ -33,21 +33,22 @@
     },
     "elina-gran": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "monk-open-hand",
       "weapons": [
+        "unarmed",
         "quarterstaff"
       ]
     },
     "gleb-ostrin": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "quarterstaff"
       ]
     },
     "dina-rat": {
       "gender": "f",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"

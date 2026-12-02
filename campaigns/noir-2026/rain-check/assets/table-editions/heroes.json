@@ -33,7 +33,7 @@
     },
     "stasya-gran": {
       "gender": "f",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "quarterstaff"
       ]
@@ -47,14 +47,15 @@
     },
     "yana-renk": {
       "gender": "f",
-      "build": "rogue-duelist",
+      "build": "monk-wanderer",
       "weapons": [
+        "unarmed",
         "quarterstaff"
       ]
     },
     "timon-kroy": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "paladin-herald",
       "shield": false,
       "weapons": [
         "quarterstaff"

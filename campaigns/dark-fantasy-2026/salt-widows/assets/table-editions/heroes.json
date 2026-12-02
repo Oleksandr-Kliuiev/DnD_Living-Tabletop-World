@@ -20,15 +20,15 @@
     },
     "nata-ugol": {
       "gender": "f",
-      "build": "fighter-defender"
+      "build": "barbarian-bulwark"
     },
     "vosk-rez": {
       "gender": "m",
-      "build": "rogue-charmer"
+      "build": "ranger-warden"
     },
     "riva-noch": {
       "gender": "f",
-      "build": "cleric-guardian"
+      "build": "paladin-guardian"
     }
   }
 }

@@ -34,7 +34,7 @@
     },
     "ryu": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"
@@ -42,7 +42,7 @@
     },
     "nala": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "ranger-archer",
       "weapons": [
         "rapier",
         "shortbow"
@@ -50,7 +50,7 @@
     },
     "eido": {
       "gender": "m",
-      "build": "cleric-healer",
+      "build": "paladin-herald",
       "shield": false,
       "weapons": [
         "quarterstaff"

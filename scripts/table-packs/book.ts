@@ -58,6 +58,8 @@ const WEAPON_ART: Readonly<Record<string, string>> = {
   dagger: 'weapons/dagger',
   longbow: 'weapons/longbow',
   'light-crossbow': 'items/guard-crossbow',
+  spear: 'items/boar-spear',
+  unarmed: 'kinds/class-monk',
 };
 /** A thing a hero already has that is the armour or the shield of the build. */
 const OWN_ARMOR =
@@ -274,6 +276,11 @@ export async function buildBook(
   ];
   // A book whose heroes carry no arms wears its protection under a plain name (offline Stage 1631).
   const plain = !bearsArms(partyKeys.map((key) => String(entities.get(key)?.description ?? '')));
+  // A book none of whose heroes casts a spell is a world without magic: a class that casts gets
+  // no spells there (offline Stage 1634).
+  const magic = partyKeys.some((key) =>
+    ((entities.get(key)?.sheet?.spellcasting ?? []) as J[]).some((block) => block.spells?.length),
+  );
   for (const key of partyKeys) {
     const e = entities.get(key);
     // The hero's build laid over the edition's sheet: armour, weapons, abilities, skills.
@@ -281,7 +288,7 @@ export async function buildBook(
     const choice: BuildChoice | undefined = entry?.build
       ? { ...entry, build: entry.build }
       : undefined;
-    const sheet = sheetWith(e.sheet, choice);
+    const sheet = sheetWith(e.sheet, choice, plain, magic);
     // A hero's things as the first edition with that hero gives them.
     const home =
       editions.find((x) => (x.edition.party as string[]).includes(key))?.edition ?? edition;
@@ -298,7 +305,7 @@ export async function buildBook(
         });
     }
     const spells: J[] = [];
-    for (const block of e.sheet.spellcasting) {
+    for (const block of sheet['spellcasting'] as J[]) {
       for (const s of block.spells as string[]) {
         spells.push({
           id: s,

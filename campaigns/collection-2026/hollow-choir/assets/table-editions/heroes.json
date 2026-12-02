@@ -23,15 +23,15 @@
     },
     "nina-slate": {
       "gender": "f",
-      "build": "rogue-scout"
+      "build": "monk-wanderer"
     },
     "david-ash": {
       "gender": "m",
-      "build": "cleric-pilgrim"
+      "build": "paladin-guardian"
     },
     "sofia-mere": {
       "gender": "f",
-      "build": "wizard-scholar"
+      "build": "sorcerer-flame"
     }
   }
 }

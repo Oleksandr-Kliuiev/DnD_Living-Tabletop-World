@@ -20,15 +20,15 @@
     },
     "tava-orn": {
       "gender": "f",
-      "build": "fighter-striker"
+      "build": "barbarian-berserker"
     },
     "darel-vey": {
       "gender": "m",
-      "build": "rogue-charmer"
+      "build": "monk-open-hand"
     },
     "sera-nem": {
       "gender": "f",
-      "build": "cleric-guardian"
+      "build": "paladin-guardian"
     }
   }
 }

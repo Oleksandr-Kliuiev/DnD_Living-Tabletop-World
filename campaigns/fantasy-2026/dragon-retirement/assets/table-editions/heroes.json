@@ -19,15 +19,15 @@
     },
     "tam-secondstep": {
       "gender": "m",
-      "build": "fighter-defender"
+      "build": "barbarian-bulwark"
     },
     "mira-ownvoice": {
       "gender": "f",
-      "build": "rogue-charmer"
+      "build": "monk-open-hand"
     },
     "sava-evening": {
       "gender": "m",
-      "build": "cleric-guardian"
+      "build": "paladin-guardian"
     },
     "es-clearline": {
       "gender": "m",

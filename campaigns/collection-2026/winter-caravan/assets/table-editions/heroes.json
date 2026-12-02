@@ -51,14 +51,15 @@
     },
     "eyra-beam": {
       "gender": "f",
-      "build": "cleric-pilgrim",
+      "build": "druid-keeper",
+      "shield": false,
       "weapons": [
         "quarterstaff"
       ]
     },
     "yust-edge": {
       "gender": "m",
-      "build": "wizard-sage",
+      "build": "sorcerer-flame",
       "weapons": [
         "quarterstaff"
       ]

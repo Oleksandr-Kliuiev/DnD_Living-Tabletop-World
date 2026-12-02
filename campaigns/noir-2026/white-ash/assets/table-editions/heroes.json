@@ -33,21 +33,22 @@
     },
     "adina-gorina": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "monk-open-hand",
       "weapons": [
+        "unarmed",
         "quarterstaff"
       ]
     },
     "roman-sedov": {
       "gender": "m",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "quarterstaff"
       ]
     },
     "zoya-krestova": {
       "gender": "f",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"
