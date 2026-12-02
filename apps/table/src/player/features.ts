@@ -4,6 +4,7 @@ import { signed } from '../words.ts';
 import { barbarian } from './classes/barbarian.ts';
 import { monk } from './classes/monk.ts';
 import { paladin } from './classes/paladin.ts';
+import { ranger } from './classes/ranger.ts';
 import { subclassFeatures } from './subclass.ts';
 
 /**
@@ -312,6 +313,8 @@ export function featuresAt(sheet: Sheet): Feature[] {
           return monk(level, sheet);
         case 'paladin':
           return paladin(level, sheet);
+        case 'ranger':
+          return ranger(level, sheet);
         default:
           return [];
       }

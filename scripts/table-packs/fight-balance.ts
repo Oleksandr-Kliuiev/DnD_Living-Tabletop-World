@@ -135,6 +135,8 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
   if (classId === 'fighter') return strike.hit * strike.damage * (twice + 0.25);
   // A Paladin strikes as a fighter does, and smites with about every other slot of a fight.
   if (classId === 'paladin') return strike.hit * (strike.damage * twice + 9 * 0.4);
+  // A Ranger's mark adds a die to each blow, the Hunter's prey a die a round.
+  if (classId === 'ranger') return strike.hit * ((strike.damage + 3.5) * twice + 4.5 * 0.8);
   // A Monk strikes with the class's die on Dexterity: once (twice from the fifth level), a bonus
   // strike, and a flurry every other round.
   if (classId === 'monk') {

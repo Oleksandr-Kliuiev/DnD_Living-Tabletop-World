@@ -115,3 +115,40 @@ export const PALADIN: Readonly<Record<string, Build>> = {
     signs: ['знам', 'голос', 'слово', 'вестни', 'песн', 'служител', 'милосерд', 'утеш'],
   },
 };
+
+/** The Ranger's (offline Stage 1635): light or medium armour, Wisdom for the spells. */
+export const RANGER: Readonly<Record<string, Build>> = {
+  'ranger-archer': {
+    classId: 'ranger',
+    abilities: a(12, 16, 14, 10, 14, 10),
+    skills: ['perception', 'stealth', 'survival', 'nature'],
+    expertise: ['survival'],
+    armor: 'studded-leather',
+    shield: false,
+    weapons: ['longbow', 'shortsword'],
+    spells: ['hunters-mark', 'cure-wounds'],
+    signs: ['лук', 'арбалет', 'стрел', 'охотни', 'следопыт', 'зорк', 'наблюдат'],
+  },
+  'ranger-skirmisher': {
+    classId: 'ranger',
+    abilities: a(12, 16, 14, 10, 14, 10),
+    skills: ['athletics', 'perception', 'stealth', 'animal-handling'],
+    expertise: ['stealth'],
+    armor: 'studded-leather',
+    shield: false,
+    weapons: ['shortsword', 'dagger', 'shortbow'],
+    spells: ['hunters-mark', 'entangle'],
+    signs: ['разведчи', 'проводни', 'курьер', 'гонец', 'ловк', 'искател', 'сталкер'],
+  },
+  'ranger-warden': {
+    classId: 'ranger',
+    abilities: a(14, 14, 14, 10, 14, 10),
+    skills: ['nature', 'medicine', 'perception', 'survival'],
+    expertise: ['perception'],
+    armor: 'chain-shirt',
+    shield: true,
+    weapons: ['spear', 'shortbow'],
+    spells: ['cure-wounds', 'hunters-mark'],
+    signs: ['лес', 'звер', 'трав', 'пастух', 'смотрител', 'сторож', 'егер', 'садовни', 'копь'],
+  },
+};

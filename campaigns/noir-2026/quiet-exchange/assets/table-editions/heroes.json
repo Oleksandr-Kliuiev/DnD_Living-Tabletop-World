@@ -41,7 +41,7 @@
     },
     "semen-vorot": {
       "gender": "m",
-      "build": "rogue-scout",
+      "build": "ranger-archer",
       "weapons": [
         "quarterstaff"
       ]

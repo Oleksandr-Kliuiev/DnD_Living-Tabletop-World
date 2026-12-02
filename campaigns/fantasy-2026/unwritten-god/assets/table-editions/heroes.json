@@ -42,7 +42,7 @@
     },
     "mira-ash": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "ranger-archer",
       "weapons": [
         "rapier",
         "shortbow"

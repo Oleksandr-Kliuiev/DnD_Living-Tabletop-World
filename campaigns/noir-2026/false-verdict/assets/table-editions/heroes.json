@@ -32,7 +32,7 @@
     },
     "nina-veld": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "ranger-archer",
       "weapons": [
         "quarterstaff"
       ]

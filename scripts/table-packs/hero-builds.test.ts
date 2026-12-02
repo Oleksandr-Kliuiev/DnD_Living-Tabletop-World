@@ -39,7 +39,16 @@ describe('a hero’s build', () => {
   });
 
   it('gives each class three builds, and a class its armour', () => {
-    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard', 'barbarian', 'monk', 'paladin'])
+    for (const classId of [
+      'fighter',
+      'rogue',
+      'cleric',
+      'wizard',
+      'barbarian',
+      'monk',
+      'paladin',
+      'ranger',
+    ])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
       new Set(
@@ -53,7 +62,7 @@ describe('a hero’s build', () => {
       Object.values(BUILDS)
         .filter((b) => b.shield)
         .map((b) => b.classId),
-    ).toEqual(['fighter', 'cleric', 'cleric', 'barbarian', 'paladin', 'paladin']);
+    ).toEqual(['fighter', 'cleric', 'cleric', 'barbarian', 'paladin', 'paladin', 'ranger']);
     // A Barbarian wears none: Constitution stands beside Dexterity.
     expect([...wears('barbarian')]).toEqual([null]);
   });
@@ -88,6 +97,10 @@ describe('a hero’s build', () => {
     expect(ac('paladin-guardian')).toBe(18);
     expect(ac('paladin-avenger')).toBe(16);
     expect(ac('paladin-herald')).toBe(17);
+    // A Ranger's studded leather, or a chain shirt and a shield.
+    expect(ac('ranger-archer')).toBe(15);
+    expect(ac('ranger-skirmisher')).toBe(15);
+    expect(ac('ranger-warden')).toBe(17);
   });
 });
 
