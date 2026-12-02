@@ -51,7 +51,8 @@
     },
     "eyra-beam": {
       "gender": "f",
-      "build": "cleric-pilgrim",
+      "build": "druid-keeper",
+      "shield": false,
       "weapons": [
         "quarterstaff"
       ]

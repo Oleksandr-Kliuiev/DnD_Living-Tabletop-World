@@ -203,3 +203,37 @@ export const BARD: Readonly<Record<string, Build>> = {
     signs: ['торгов', 'делец', 'переговор', 'улыбк', 'обаян', 'посредни', 'шутни', 'шут', 'язык'],
   },
 };
+
+/** The Druid's (offline Stage 1637): light armour, a shield for one, Wisdom for the spells. */
+export const DRUID: Readonly<Record<string, Build>> = {
+  'druid-keeper': {
+    classId: 'druid',
+    abilities: a(10, 14, 14, 12, 16, 8),
+    skills: ['nature', 'medicine', 'perception', 'survival'],
+    armor: 'leather',
+    shield: true,
+    weapons: ['quarterstaff'],
+    spells: ['starry-wisp', 'cure-wounds'],
+    signs: ['лес', 'рощ', 'трав', 'сад', 'дерев', 'корн', 'цвет', 'гриб', 'мох', 'семен'],
+  },
+  'druid-shepherd': {
+    classId: 'druid',
+    abilities: a(10, 14, 14, 10, 16, 10),
+    skills: ['animal-handling', 'nature', 'perception', 'insight'],
+    armor: 'leather',
+    shield: false,
+    weapons: ['spear', 'dagger'],
+    spells: ['starry-wisp', 'entangle'],
+    signs: ['звер', 'птиц', 'пёс', 'собак', 'кош', 'пастух', 'лошад', 'сокол', 'ворон', 'пчел'],
+  },
+  'druid-stormcaller': {
+    classId: 'druid',
+    abilities: a(8, 14, 15, 12, 16, 10),
+    skills: ['arcana', 'nature', 'perception', 'survival'],
+    armor: 'studded-leather',
+    shield: false,
+    weapons: ['quarterstaff', 'dagger'],
+    spells: ['starry-wisp', 'thunderwave'],
+    signs: ['погод', 'ветер', 'ветр', 'бур', 'гроз', 'дожд', 'мор', 'волн', 'рек', 'туман'],
+  },
+};

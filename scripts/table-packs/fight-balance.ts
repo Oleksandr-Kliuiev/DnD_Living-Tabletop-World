@@ -137,6 +137,14 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
   if (classId === 'paladin') return strike.hit * (strike.damage * twice + 9 * 0.4);
   // A Ranger's mark adds a die to each blow, the Hunter's prey a die a round.
   if (classId === 'ranger') return strike.hit * ((strike.damage + 3.5) * twice + 4.5 * 0.8);
+  // A Druid's wisp each round, and from the third level a moonbeam that burns a foe three rounds
+  // of four (half on a save).
+  if (classId === 'druid') {
+    const hit = hitChance(prof + mod(a.wis), ac);
+    const fails = Math.min(0.95, Math.max(0.05, (7 + prof + mod(a.wis)) / 20));
+    const wisp = (twice * 4.5 + (level >= 7 ? Math.max(0, mod(a.wis)) : 0)) * hit;
+    return wisp * 0.75 + (level >= 3 ? 11 : 9) * (0.5 + fails / 2) * 0.75;
+  }
   // A Bard mocks with a cantrip, and every other round spends a slot on whispers (half on a
   // save). What the inspiration die saves the party the count leaves to the table.
   if (classId === 'bard') {
@@ -162,7 +170,11 @@ const perHit = (attack: Attack): number =>
 /** The party and the foes as the count sees them. */
 function numbers(heroes: readonly HeroLike[], level: number, foes: readonly Stats[]) {
   const hp = heroes.reduce((sum, hero) => sum + heroHp(hero, level), 0);
-  const healers = heroes.filter((hero) => hero.sheet.classes[0]?.classId === 'cleric').length;
+  // A Druid heals as well, but has the beam to keep up: half a healer.
+  const healers = heroes.reduce((sum, hero) => {
+    const classId = hero.sheet.classes[0]?.classId;
+    return sum + (classId === 'cleric' ? 1 : classId === 'druid' ? 0.5 : 0);
+  }, 0);
   const ac =
     heroes.reduce((sum, hero) => sum + hero.sheet.armorClass, 0) / Math.max(1, heroes.length);
   const pool = foes.reduce((sum, foe) => sum + foe.hitPoints.max, 0);

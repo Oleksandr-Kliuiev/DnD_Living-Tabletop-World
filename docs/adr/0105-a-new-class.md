@@ -77,11 +77,20 @@
     Magical Discoveries lets a Bard choose the card takes «Огненный шар» and «Контрзаклинание».
     Six skills in the builds — the class's three and the College's three — two by Expertise.
     Taken from a Rogue: the spare Rogues the Monk and the Ranger left, with no share held back.
+12. **The Druid** (Stage 1637): the Wild Shape with its uses, the beast it may be and the hours
+    by the table, Wild Companion, Wild Resurgence, the Elemental Fury — of its two the card takes
+    Potent Spellcasting and counts it in a cantrip's roll (`potentSpellcasting`) — and the
+    Archdruid; the Circle of the Land's spells, Land's Aid, Natural Recovery, Nature's Ward and
+    Nature's Sanctuary — of the four lands the card takes the temperate one. A full caster on
+    Wisdom: six spells the card lacked. Taken from a Cleric, the ones the Paladin left.
+13. **A class that is its magic stays out of a world without it** (`CLASS.magicOnly`): no hero
+    takes the Druid's class in a book whose heroes cast nothing. A Paladin and a Bard have what
+    to do there without spells; a Druid has not.
 
 ## Consequences
 
 - 40 books have a Barbarian, 31 a Paladin (25 with spells, six in books without magic), 20 a
-  Monk, 16 a Ranger, nine a Bard (seven with spells). The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
+  Monk, 16 a Ranger, nine a Bard (seven with spells), six a Druid. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
   the Ranger is taken from a Rogue.
 - Thirteen books have no Barbarian: three have four heroes and the others one Fighter, or all of
   them in the smallest party.

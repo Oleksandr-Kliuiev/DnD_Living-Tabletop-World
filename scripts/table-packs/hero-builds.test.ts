@@ -4,6 +4,7 @@ import { SKILLS, WEAPONS } from '../../apps/table/src/words.ts';
 import {
   ARMOR,
   BUILDS,
+  CLASS,
   armorClass,
   bearsArms,
   chooseBuilds,
@@ -49,6 +50,7 @@ describe('a hero’s build', () => {
       'paladin',
       'ranger',
       'bard',
+      'druid',
     ])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
@@ -63,7 +65,16 @@ describe('a hero’s build', () => {
       Object.values(BUILDS)
         .filter((b) => b.shield)
         .map((b) => b.classId),
-    ).toEqual(['fighter', 'cleric', 'cleric', 'barbarian', 'paladin', 'paladin', 'ranger']);
+    ).toEqual([
+      'fighter',
+      'cleric',
+      'cleric',
+      'barbarian',
+      'paladin',
+      'paladin',
+      'ranger',
+      'druid',
+    ]);
     // A Barbarian wears none: Constitution stands beside Dexterity.
     expect([...wears('barbarian')]).toEqual([null]);
   });
@@ -106,6 +117,10 @@ describe('a hero’s build', () => {
     expect(ac('bard-minstrel')).toBe(13);
     expect(ac('bard-storyteller')).toBe(13);
     expect(ac('bard-envoy')).toBe(14);
+    // A Druid's leather and a wooden shield, or leather alone.
+    expect(ac('druid-keeper')).toBe(15);
+    expect(ac('druid-shepherd')).toBe(13);
+    expect(ac('druid-stormcaller')).toBe(14);
   });
 });
 
@@ -355,6 +370,24 @@ describe('the hero of a book who takes a new class', () => {
       spellcasting: [],
       plain: true,
     });
+  });
+
+  it('makes a Druid of a cleric, a class no book without magic takes', () => {
+    const cleric = {
+      ...sheet('cleric'),
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0], expended: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'cleric', ability: 'wis', spells: ['healing-word'] }],
+    };
+    expect(sheetWith(cleric, { build: 'druid-keeper' })).toMatchObject({
+      classes: [{ classId: 'druid', level: 3 }],
+      savingThrows: ['int', 'wis'],
+      armorClass: 15,
+      hitPoints: { max: 24 },
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'druid', ability: 'wis', spells: ['starry-wisp', 'cure-wounds'] }],
+    });
+    expect(CLASS.druid.magicOnly).toBe(true);
+    expect(CLASS.paladin.magicOnly).toBeUndefined();
   });
 
   it('keeps the weapons of a book without arms, and a shield where one is described', () => {

@@ -51,8 +51,7 @@
     },
     "senna-repair": {
       "gender": "f",
-      "build": "cleric-healer",
-      "shield": false,
+      "build": "druid-shepherd",
       "weapons": [
         "quarterstaff"
       ]
