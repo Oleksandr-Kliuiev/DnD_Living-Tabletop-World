@@ -1,0 +1,242 @@
+import type { Campaign } from '../data.ts';
+import { h, icon, must, raw, type Html } from '../html.ts';
+import { COINS, MAX_COINS, NAME_MAX, NOTE_MAX, type Coin } from '../player/purse.ts';
+import {
+  giftWords,
+  HANDOUT_TEXT_MAX,
+  HANDOUT_TITLE_MAX,
+  newId,
+  NOTE_TEXT_MAX,
+  type Ask,
+  type Gift,
+} from '../remote/hand.ts';
+import { relayAvailable, sendTell } from '../remote/relay.ts';
+import { tableRoom } from '../remote/room.ts';
+import { optionName } from './evening-extras.ts';
+import { write as writeJournal } from './journal.ts';
+
+/**
+ * The DM hands one player something, or asks a phone for a roll (offline Stage 1570, ADR 0096).
+ * «Передать игроку» on a hero's page opens a slip: a found thing, coins, a note for that player's
+ * eyes, one of the book's handouts — whatever is filled goes as one gift. «Попросить бросок на
+ * телефоне» on a scene's check asks one hero or all for that check; the difficulty stays in the
+ * book. Both go over the relay as the book's word (ADR 0095), so they need the internet, and the
+ * slip says how many phones were there to hear.
+ */
+const coinShort = (coin: Coin): string => COINS.find((c) => c.id === coin)?.short ?? coin;
+
+const heardWords = (count: number | null): string =>
+  count === null
+    ? 'Нет связи с телефонами: скажите вслух или дайте лист героя.'
+    : count === 0
+      ? 'Ни один телефон стола сейчас не на связи: скажите вслух и повторите позже.'
+      : `Ушло. Телефонов на связи: ${String(count)}. Игрок с закрытой карточкой этого не увидит.`;
+
+interface Slip {
+  readonly layer: HTMLElement;
+  readonly say: (text: string) => void;
+  readonly close: () => void;
+}
+
+function openSlip(
+  target: HTMLElement,
+  name: string,
+  title: string,
+  eyebrow: string,
+  body: Html,
+  send: string,
+  press: (slip: Slip) => void,
+): void {
+  const dm = target.closest<HTMLElement>('.dm');
+  if (!dm) return;
+  dm.querySelector(`.${name}`)?.remove();
+  const layer = document.createElement('div');
+  layer.className = `book-overlay note-editor hand-editor ${name}`;
+  layer.innerHTML =
+    h`<div class="book-slip" role="dialog" aria-modal="true" aria-labelledby="${name}-title">
+    <header class="slip-top"><div><span class="eyebrow">${eyebrow}</span><h3 id="${name}-title">${title}</h3></div>
+      <button type="button" class="slip-x" data-hand="close" aria-label="Закрыть">${icon('close')}</button></header>
+    ${body}
+    <p class="hand-said" role="status" aria-live="polite"></p>
+    <div class="slip-actions">
+      <button type="button" class="paper-btn is-quiet" data-hand="close">Закрыть</button>
+      <button type="button" class="paper-btn is-primary" data-hand="send">${send}</button>
+    </div>
+  </div>`.text;
+  const close = () => {
+    layer.remove();
+    window.removeEventListener('keydown', onKey, true);
+    if (target.isConnected) target.focus();
+  };
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    close();
+  };
+  const slip: Slip = {
+    layer,
+    close,
+    say: (text) => {
+      must<HTMLElement>(layer, '.hand-said').textContent = text;
+    },
+  };
+  layer.addEventListener('click', (event) => {
+    const pressed = (event.target as Element).closest<HTMLElement>('[data-hand], [data-pick]');
+    if (!pressed) {
+      if (event.target === layer) close();
+      return;
+    }
+    if (pressed.dataset['pick']) {
+      // One of a group: a coin's kind, a hero, a way of the check.
+      for (const other of layer.querySelectorAll<HTMLElement>(
+        `[data-pick="${pressed.dataset['pick']}"]`,
+      ))
+        other.setAttribute('aria-pressed', String(other === pressed));
+      return;
+    }
+    if (pressed.dataset['hand'] === 'send') press(slip);
+    else close();
+  });
+  window.addEventListener('keydown', onKey, true);
+  dm.append(layer);
+  (
+    layer.querySelector<HTMLElement>('input, textarea, [data-pick]') ?? must(layer, '.slip-x')
+  ).focus();
+}
+
+const picked = (layer: HTMLElement, group: string): string =>
+  layer.querySelector<HTMLElement>(`[data-pick="${group}"][aria-pressed="true"]`)?.dataset[
+    'value'
+  ] ?? '';
+
+function handSlip(campaign: Campaign, target: HTMLElement): void {
+  const hero = campaign.heroes.find((x) => x.key === target.dataset['hero']);
+  if (!hero) return;
+  const body = h`<div class="hand-form">
+    <label class="note-field"><span>Находка</span><input type="text" name="found" maxlength="${NAME_MAX}" autocomplete="off" placeholder="Что герой получил" /></label>
+    <label class="note-field"><span>Что это (необязательно)</span><input type="text" name="about" maxlength="${NOTE_MAX}" autocomplete="off" /></label>
+    <div class="hand-coins"><label class="note-field"><span>Монеты</span><input type="number" name="coins" inputmode="numeric" min="0" max="${MAX_COINS}" step="1" autocomplete="off" /></label>
+      <span class="hand-picks" role="group" aria-label="Какие монеты">${COINS.map(
+        (coin) =>
+          h`<button type="button" data-pick="coin" data-value="${coin.id}" aria-pressed="${String(coin.id === 'gp')}" title="${coin.name}">${coin.short}</button>`,
+      )}</span></div>
+    <label class="note-field"><span>Записка только этому игроку</span><textarea name="note" maxlength="${NOTE_TEXT_MAX}" rows="3"></textarea></label>
+    ${
+      campaign.handouts.length
+        ? h`<label class="note-field"><span>Раздатка из книги</span><select name="handout"><option value="">— не передавать —</option>${campaign.handouts.map((x) => h`<option value="${x.key}">${x.title}</option>`)}</select></label>`
+        : raw('')
+    }
+    <p class="note-hint">Телефон получит это, если карточка героя открыта и есть интернет. Находка и монеты сразу лягут в «Найдено» и кошелёк.</p>
+  </div>`;
+  openSlip(target, 'hand-slip', 'Передать игроку', hero.name, body, 'Передать', (slip) => {
+    const field = (name: string) =>
+      slip.layer.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+        `[name="${name}"]`,
+      )?.value ?? '';
+    const found = field('found').trim();
+    const n = Math.floor(Number(field('coins')));
+    const coin = picked(slip.layer, 'coin') as Coin;
+    const note = field('note').trim();
+    const handout = campaign.handouts.find((x) => x.key === field('handout'));
+    const gift: Gift = {
+      id: newId(),
+      ...(found
+        ? {
+            found: {
+              name: found,
+              ...(field('about').trim() ? { note: field('about').trim() } : {}),
+            },
+          }
+        : {}),
+      ...(n >= 1 && n <= MAX_COINS ? { coins: { coin, n } } : {}),
+      ...(note ? { note } : {}),
+      ...(handout
+        ? {
+            handout: {
+              title: handout.title.slice(0, HANDOUT_TITLE_MAX),
+              text: handout.text.slice(0, HANDOUT_TEXT_MAX),
+            },
+          }
+        : {}),
+    };
+    const words = giftWords(gift, coinShort);
+    if (!words) {
+      slip.say('Заполните хотя бы одно: находку, монеты, записку или раздатку.');
+      return;
+    }
+    slip.say('Передаём…');
+    void sendTell(tableRoom(campaign.id), {
+      v: 1,
+      campaign: campaign.id,
+      kind: 'gift',
+      to: hero.key,
+      body: { ...gift },
+    }).then((count) => {
+      slip.say(heardWords(count));
+      if (count) writeJournal(campaign, 'note', `Передано герою ${hero.name}: ${words}`);
+    });
+  });
+}
+
+function askSlip(campaign: Campaign, target: HTMLElement): void {
+  const read = (): Omit<Ask, 'id'>[] => {
+    try {
+      return JSON.parse(target.dataset['ways'] ?? '[]') as Omit<Ask, 'id'>[];
+    } catch {
+      return [];
+    }
+  };
+  const ways = read().map((way): Ask => ({ ...way, id: '' }));
+  const named = ways.filter((way) => optionName(way) !== null);
+  if (!named.length) return;
+  const body = h`<div class="hand-form">
+    ${
+      named.length > 1
+        ? h`<div class="hand-group"><span>Какой бросок</span><span class="hand-picks" role="group" aria-label="Какой бросок">${named.map(
+            (way, i) =>
+              h`<button type="button" data-pick="way" data-value="${i}" aria-pressed="${String(i === 0)}">${optionName(way) ?? ''}</button>`,
+          )}</span></div>`
+        : h`<p class="hand-one"><b>${optionName(named[0] ?? { kind: '' }) ?? ''}</b></p>`
+    }
+    <div class="hand-group"><span>Кого просим</span><span class="hand-picks" role="group" aria-label="Кого просим">
+      <button type="button" data-pick="who" data-value="" aria-pressed="true">Всех</button>
+      ${campaign.heroes.map((hero) => h`<button type="button" data-pick="who" data-value="${hero.key}" aria-pressed="false">${hero.name}</button>`)}
+    </span></div>
+    <p class="note-hint">На телефоне появится просьба с кнопкой «Бросить». Сложность остаётся в книге; результат придёт на телевизор, если у игрока включено «На ТВ».</p>
+  </div>`;
+  openSlip(
+    target,
+    'ask-slip',
+    'Попросить бросок на телефоне',
+    'Проверка',
+    body,
+    'Попросить',
+    (slip) => {
+      const way = named[Number(picked(slip.layer, 'way') || 0)] ?? named[0];
+      const who = picked(slip.layer, 'who');
+      if (!way) return;
+      slip.say('Просим…');
+      const { kind, skill, ability } = way;
+      void sendTell(tableRoom(campaign.id), {
+        v: 1,
+        campaign: campaign.id,
+        kind: 'ask',
+        to: who || null,
+        body: { id: newId(), kind, ...(skill ? { skill } : {}), ...(ability ? { ability } : {}) },
+      }).then((count) => {
+        slip.say(heardWords(count));
+      });
+    },
+  );
+}
+
+/** The two presses; false always: the page behind the slip stays as it is. */
+export function handAction(campaign: Campaign, act: string, target: HTMLElement): boolean {
+  if (!relayAvailable()) return false;
+  if (act === 'hero-hand') handSlip(campaign, target);
+  else if (act === 'ask-roll') askSlip(campaign, target);
+  return false;
+}
+
+/** Whether the book can reach the phones at all (the web version with its relay). */
+export const canHand = (): boolean => relayAvailable();

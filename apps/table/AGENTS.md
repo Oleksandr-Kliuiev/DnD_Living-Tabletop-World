@@ -181,3 +181,10 @@ Offline Stage 1560: the card's head and order. `.player-head` (the header, the j
 spells, `.panel.checks` (the abilities and saving throws), skills, rest, belongings; on a phone the
 portrait is a banner. A new part of the card gets a class on its panel and, if a turn needs it, a
 jump in `card-jumps.ts`. Styles `card-head.css`; journey `tests/table/card-head.spec.ts`.
+
+Offline Stage 1570 (ADR 0096): the DM hands a player a thing and asks a phone for a roll — the
+kinds `gift` and `ask` of the book's word. `remote/hand.ts` holds their shapes and readers;
+`dm/hand-ui.ts` the two slips («Передать» on a hero's page, «Попросить бросок на телефоне» on a
+scene's check), reached through `copyAction`; `player/card-hand.ts` takes a gift once by its id
+(the purse's own functions, «От мастера» in `fromdm:<book>:<hero>`) and turns an ask into a press
+of the card's own roll button. No rule's number goes this way. Journey `tests/table/hand.spec.ts`.
