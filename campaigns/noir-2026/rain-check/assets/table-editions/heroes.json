@@ -47,8 +47,9 @@
     },
     "yana-renk": {
       "gender": "f",
-      "build": "rogue-duelist",
+      "build": "monk-wanderer",
       "weapons": [
+        "unarmed",
         "quarterstaff"
       ]
     },

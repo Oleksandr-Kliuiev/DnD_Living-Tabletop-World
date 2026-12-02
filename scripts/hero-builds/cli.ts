@@ -14,6 +14,8 @@ import { libraryBooks } from '../table-packs/sources.ts';
  *
  * `--class barbarian` (offline Stage 1632 on) gives one hero of each book the new class: one of
  * the class it is taken from, where the book has two and has none of the new class yet.
+ * `--share <n>` leaves books for the other classes taken from the same one; `--book <id>` names
+ * one book.
  */
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const all = process.argv.includes('--all');
@@ -21,8 +23,23 @@ const taking = process.argv.includes('--class')
   ? (process.argv[process.argv.indexOf('--class') + 1] as Build['classId'] | undefined)
   : undefined;
 let taken = 0;
+// `--share <n>`: the class takes its hero in a book whose hero's description calls for it, and in
+// one book of `n` among the others — the rest stay for the classes taken from the same one.
+const share = process.argv.includes('--share')
+  ? Number(process.argv[process.argv.indexOf('--share') + 1])
+  : 1;
+const lot = (text: string): number => {
+  let sum = 7;
+  for (let i = 0; i < text.length; i += 1) sum = (sum * 31 + text.charCodeAt(i)) % 9973;
+  return sum;
+};
 let named = 0;
+// `--book <id>`: one book only (and without the lot: the book is named).
+const only = process.argv.includes('--book')
+  ? process.argv[process.argv.indexOf('--book') + 1]
+  : undefined;
 for (const spec of await libraryBooks(root)) {
+  if (only && spec.id !== only) continue;
   const file = join(root, spec.dir, 'assets/table-editions/heroes.json');
   const told = JSON.parse(await readFile(file, 'utf8')) as {
     schemaVersion: number;
@@ -54,6 +71,12 @@ for (const spec of await libraryBooks(root)) {
     const core = [...made.parties].sort((x, y) => x.size - y.size)[0]?.party ?? [];
     const change = convert(listed, taking, core);
     if (!change) continue;
+    const called = (BUILDS[change.choice.build]?.signs ?? []).some((sign) =>
+      (listed.find((hero) => hero.key === change.key)?.description ?? '')
+        .toLowerCase()
+        .includes(sign),
+    );
+    if (!called && !only && share > 1 && lot(spec.id) % share !== 0) continue;
     const gender = told.heroes[change.key]?.gender;
     told.heroes[change.key] = {
       ...(gender ? { gender } : {}),

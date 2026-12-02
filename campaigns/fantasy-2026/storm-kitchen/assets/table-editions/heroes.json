@@ -43,10 +43,10 @@
     },
     "ruta-ribbon": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "monk-open-hand",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "sev-bench": {

@@ -39,7 +39,7 @@ describe('a hero’s build', () => {
   });
 
   it('gives each class three builds, and a class its armour', () => {
-    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard', 'barbarian'])
+    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard', 'barbarian', 'monk'])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
       new Set(
@@ -80,6 +80,10 @@ describe('a hero’s build', () => {
     expect(ac('barbarian-berserker')).toBe(15);
     expect(ac('barbarian-bulwark')).toBe(16);
     expect(ac('barbarian-wanderer')).toBe(14);
+    // A Monk's: 10 + Dexterity + Wisdom, and never a shield.
+    expect(ac('monk-open-hand')).toBe(16);
+    expect(ac('monk-wanderer')).toBe(15);
+    expect(ac('monk-sage')).toBe(16);
   });
 });
 
@@ -255,6 +259,28 @@ describe('the hero of a book who takes a new class', () => {
     expect(convert(book.slice(0, 2), 'barbarian', [])).toBeNull();
     expect(convert(book, 'barbarian', ['a', 'c', 'd'])).toBeNull();
     expect(convert(book, 'fighter', [])).toBeNull();
+  });
+
+  it('makes a Monk of a rogue: bare hands, ten feet faster, no shield even where one is drawn', () => {
+    const rogues = [
+      hero('a', 'rogue', 'Тихий плут в сером плаще.', ['rapier', 'shortbow']),
+      hero('b', 'rogue', 'Акробатка с круглым щитом за спиной.', ['rapier', 'shortbow']),
+    ];
+    const change = convert(rogues, 'monk', ['a']);
+    // A book without arms: a Monk's hands and a staff in place of the edition's rapier.
+    expect(change).toEqual({
+      key: 'b',
+      choice: { build: 'monk-open-hand', weapons: ['unarmed', 'quarterstaff'] },
+    });
+    const made = sheetWith({ ...sheet('rogue'), speedFt: 30 }, change?.choice, true);
+    expect(made).toMatchObject({
+      classes: [{ classId: 'monk', level: 3 }],
+      savingThrows: ['str', 'dex'],
+      speedFt: 40,
+      armorClass: 16,
+      hitPoints: { max: 24 },
+      weapons: ['unarmed', 'quarterstaff'],
+    });
   });
 
   it('keeps the weapons of a book without arms, and a shield where one is described', () => {

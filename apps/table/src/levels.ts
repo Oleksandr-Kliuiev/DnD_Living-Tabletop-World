@@ -95,6 +95,9 @@ function slotsAt(classId: string, at: number): number[] | null {
 }
 
 const fighterAttacks = (at: number): number => (at >= 20 ? 4 : at >= 11 ? 3 : at >= 5 ? 2 : 1);
+/** Feet of a Monk's Unarmored Movement at a level. */
+const monkStep = (at: number): number =>
+  at >= 18 ? 30 : at >= 14 ? 25 : at >= 10 ? 20 : at >= 6 ? 15 : at >= 2 ? 10 : 0;
 /** The classes whose Extra Attack comes at the fifth level and stays at two. */
 const TWICE = new Set(['barbarian', 'monk', 'paladin', 'ranger']);
 /** Attacks an Attack action at a level: a fighter's grow, the other martial classes have two from the fifth. */
@@ -130,6 +133,11 @@ export function atLevel(sheet: Sheet, target: number): Sheet {
     // A Barbarian's Fast Movement from the fifth level (no heavy armour: the builds have none).
     ...(first.classId === 'barbarian' && first.level < 5 && first.level + to - from >= 5
       ? { speedFt: sheet.speedFt + 10 }
+      : {}),
+    // A Monk's Unarmored Movement grows by five feet at the sixth, tenth, fourteenth and
+    // eighteenth levels (ten from the second are in the build's speed).
+    ...(first.classId === 'monk'
+      ? { speedFt: sheet.speedFt + monkStep(first.level + to - from) - monkStep(first.level) }
       : {}),
   };
 }

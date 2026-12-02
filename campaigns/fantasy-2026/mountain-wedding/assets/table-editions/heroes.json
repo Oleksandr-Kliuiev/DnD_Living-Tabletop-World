@@ -42,10 +42,10 @@
     },
     "tessa": {
       "gender": "f",
-      "build": "rogue-charmer",
+      "build": "monk-open-hand",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "odar": {

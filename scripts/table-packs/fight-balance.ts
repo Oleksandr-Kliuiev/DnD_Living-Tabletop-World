@@ -133,6 +133,13 @@ export function heroDamage(hero: HeroLike, level: number, ac: number, foes: numb
   }
   if (classId === 'rogue') return strike.hit * (strike.damage + Math.ceil(level / 2) * 3.5);
   if (classId === 'fighter') return strike.hit * strike.damage * (twice + 0.25);
+  // A Monk strikes with the class's die on Dexterity: once (twice from the fifth level), a bonus
+  // strike, and a flurry every other round.
+  if (classId === 'monk') {
+    const hit = hitChance(prof + Math.max(mod(a.str), mod(a.dex)), ac);
+    const die = level >= 17 ? 6.5 : level >= 11 ? 5.5 : level >= 5 ? 4.5 : 3.5;
+    return hit * (die + Math.max(mod(a.str), mod(a.dex))) * (twice + 1.5);
+  }
   // A Barbarian's rage adds to each blow; the reckless attack is counted with the Berserker's dice.
   if (classId === 'barbarian')
     return Math.min(0.95, strike.hit + 0.15) * (strike.damage + (level >= 9 ? 3 : 2)) * twice + 3.5;

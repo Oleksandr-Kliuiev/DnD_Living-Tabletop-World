@@ -59,6 +59,7 @@ const WEAPON_ART: Readonly<Record<string, string>> = {
   longbow: 'weapons/longbow',
   'light-crossbow': 'items/guard-crossbow',
   spear: 'items/boar-spear',
+  unarmed: 'kinds/class-monk',
 };
 /** A thing a hero already has that is the armour or the shield of the build. */
 const OWN_ARMOR =

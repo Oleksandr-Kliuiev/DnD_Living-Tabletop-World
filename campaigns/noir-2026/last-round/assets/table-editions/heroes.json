@@ -33,8 +33,9 @@
     },
     "elina-gran": {
       "gender": "f",
-      "build": "rogue-scout",
+      "build": "monk-open-hand",
       "weapons": [
+        "unarmed",
         "quarterstaff"
       ]
     },

@@ -23,7 +23,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   1650's with the mend merged in (ADR 0104, report `reports/OFFLINE_1640_COMPLETION.md`, PR 179).
   PRs 176, 177 and 178 merged on the owner's «да». The classes: Stage 1632, the Barbarian, done on
   `claude/offline-1632-barbarian`, stacked on 1640's (ADR 0105, report
-  `reports/OFFLINE_1632_COMPLETION.md`); the other seven not begun. Not deployed.
+  `reports/OFFLINE_1632_COMPLETION.md`, PR 180); Stage 1633, the Monk, done on
+  `claude/offline-1633-monk`, stacked on it (report `reports/OFFLINE_1633_COMPLETION.md`); the other
+  six not begun. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 
