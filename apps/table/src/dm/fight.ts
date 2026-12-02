@@ -33,6 +33,8 @@ import { fightSheet, foeBlocks } from './fight-sheet.ts';
 import { foeOf } from './fight-slip.ts';
 import { encounterOf, local, reset, save, start, type Local } from './fight-store.ts';
 import { focus, ui, type Attempt } from './fight-ui.ts';
+import { summary } from './fight-summary.ts';
+import { write as writeJournal } from './journal.ts';
 import type { SpreadView } from './leaves.ts';
 import { fightBoard } from '../tv/views.ts';
 
@@ -227,11 +229,19 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
     case 'fight-close':
       reset(campaign, encounter);
       return 'page';
-    case 'fight-end':
+    case 'fight-end': {
       save(campaign, { ...found, ended: true }, false);
+      const after = summary(found.state);
+      const fallen = after.fallen.length ? `, пали: ${after.fallen.join(', ')}` : '';
+      writeJournal(
+        campaign,
+        'fight',
+        `Бой «${encounter.title}» окончен: раундов ${String(after.rounds)}${fallen}`,
+      );
       show(campaign.id, { kind: 'scene', place: encounter.location });
       ui.mode = { kind: 'idle' };
       return 'page';
+    }
     case 'fight-end-ask':
       ui.mode = { kind: 'end' };
       return 'redraw';
