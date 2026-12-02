@@ -6,6 +6,7 @@ import type { Cell } from '../fight/rules.ts';
 import type { FightState, TvView } from '../link.ts';
 import { evening } from '../words.ts';
 import { classLine } from '../player/subclass.ts';
+import { TOLD_MARKS } from '../dm/told.ts';
 
 /**
  * What the TV draws for each kind of moment the DM sends (docs/OFFLINE_TABLE_PLAN.md §3): only
@@ -144,6 +145,17 @@ export function renderView(campaign: Campaign, view: TvView): Html {
       return h`<div class="tv-layer tv-handout"><div class="tv-velvet"></div>
         <article class="tv-paper ${size}"><h2>${handout?.title ?? ''}</h2><div class="tv-paper-text">${paragraphs(handout?.text)}</div></article></div>`;
     }
+    case 'told': {
+      const place = view.place ? campaign.places[view.place] : undefined;
+      return h`<div class="tv-layer tv-told">${art(place?.img?.src ?? campaign.cover?.src, 'drift')}<div class="tv-shade deep"></div>
+        <div class="tv-told-block"><span class="tv-eyebrow">${TOLD_MARKS[view.mark]}</span><h1>${view.title}</h1><span class="tv-rule"></span>
+        <ul>${view.lines.map((line) => {
+          const at = line.indexOf(': ');
+          return at < 0
+            ? h`<li>${line}</li>`
+            : h`<li><b>${line.slice(0, at)}</b>${line.slice(at + 1)}</li>`;
+        })}</ul></div></div>`;
+    }
     case 'fight': {
       const encounter = campaign.encounters.find((e) => e.key === view.fight.encounter);
       return h`<div class="tv-layer tv-fight"><div class="tv-velvet"></div>
@@ -174,6 +186,8 @@ export function viewLabel(campaign: Campaign, view: TvView): string {
       return 'Карта мира';
     case 'handout':
       return campaign.handouts.find((x) => x.key === view.handout)?.title ?? 'Раздатка';
+    case 'told':
+      return TOLD_MARKS[view.mark];
     case 'fight':
       return `Бой, раунд ${String(view.fight.round)}`;
   }

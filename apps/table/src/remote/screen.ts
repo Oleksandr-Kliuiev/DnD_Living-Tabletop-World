@@ -1,3 +1,4 @@
+import { TOLD_CHARS, TOLD_LINES } from '../dm/told.ts';
 import { isCondition, type Condition } from '../fight/conditions.ts';
 import type { CheckCall, Fighter, FightState, PublicRoll, TvState, TvView } from '../link.ts';
 import { readRollResult } from './message.ts';
@@ -142,6 +143,22 @@ function readView(value: unknown): TvView | null {
       return v['here'] === null || key(v['here']) ? { kind: 'map', here: v['here'] } : null;
     case 'handout':
       return key(v['handout']) ? { kind: 'handout', handout: v['handout'] } : null;
+    case 'told': {
+      const { mark, title, lines, place } = v;
+      if (mark !== 'last' && mark !== 'tonight' && mark !== 'story') return null;
+      if (typeof title !== 'string' || !Array.isArray(lines) || lines.length > TOLD_LINES)
+        return null;
+      if (!(place === null || key(place))) return null;
+      const words = (lines as unknown[]).filter((line): line is string => typeof line === 'string');
+      if (words.length !== lines.length) return null;
+      return {
+        kind: 'told',
+        mark,
+        title: title.slice(0, TOLD_CHARS),
+        lines: words.map((line) => line.slice(0, TOLD_CHARS)),
+        place,
+      };
+    }
     case 'fight': {
       const fight = readFight(v['fight']);
       return fight ? { kind: 'fight', fight } : null;

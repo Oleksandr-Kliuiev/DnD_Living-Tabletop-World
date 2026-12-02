@@ -7,10 +7,12 @@ import { evening, plural } from '../words.ts';
 import { castButton, chip, dmText, minutes, plate, readAloud } from './cards.ts';
 import { checkWays, eveningFacts, gainsAndRest, puzzleCard, waysOf } from './evening-extras.ts';
 import { decisionFork, defeatFork, discoveryFork, refusalFork } from './forks.ts';
+import { eveningOn, evenings, journalOf } from './journal.ts';
 import { canHand, restButton } from './hand-ui.ts';
 import type { Leaf, SpreadView } from './leaves.ts';
 import { marksOf, pathNow } from './path.ts';
 import { pathList, playedButton } from './path-ui.ts';
+import { toldStory, toldTonight } from './told.ts';
 
 /**
  * The story's spreads (docs/OFFLINE_TABLE_PLAN.md §2): the title page, the contents, and for every
@@ -253,6 +255,11 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
   const chapter = chapterOf(campaign, n);
   if (!chapter) return { head: '', left: raw(''), right: raw('') };
   const next = leaves.findIndex((l) => l.kind === 'chapter' && l.chapter === n + 1);
+  // What the table may hear of its evening, and after the book's last one of the whole story
+  // (offline Stage 1610).
+  const lines = journalOf(campaign);
+  const tonight = eveningOn(lines) ? toldTonight(campaign, evenings(lines).at(-1) ?? []) : null;
+  const story = next < 0 && lines.length ? toldStory(campaign, lines) : null;
   return {
     head: `${evening(n)} · ${chapter.title}`,
     left: h`<span class="eyebrow">Конец вечера</span><h2 class="scene-title">Финал: ${chapter.title}</h2>
@@ -267,6 +274,8 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
       <section class="close-evening"><h3>Закрыть вечер</h3>
         <p>Выведите заставку, спросите у стола, что запомнилось, и заложите ленту — в следующий раз книга откроется здесь. «Закончить вечер» останавливает журнал и часы: дальше книгу можно читать заранее.</p>
         <div class="cast-row">${castButton({ kind: 'cover' }, 'Заставка на ТВ', 'is-wide')}
+        ${tonight?.lines.length ? castButton(tonight, 'Итог вечера на ТВ', 'is-wide') : ''}
+        ${story?.lines.length ? castButton(story, 'Конец истории на ТВ', 'is-wide') : ''}
         <button type="button" class="cast is-wide is-quiet" data-act="ribbon">${icon('ribbon')}<span>Заложить ленту</span></button>${playedButton(campaign, n)}
         ${restButton()}
         <button type="button" class="cast is-wide is-quiet" data-act="evening-end">${icon('check')}<span>Закончить вечер</span></button></div>

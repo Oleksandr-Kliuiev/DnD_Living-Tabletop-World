@@ -6,6 +6,7 @@ import { onRoll, onState } from '../link.ts';
 import { onUpdated, UPDATED_WORDS } from '../offline.ts';
 import { takeCopy } from '../packs/state-copies.ts';
 import { viewLabel } from '../tv/views.ts';
+import { castButton } from './cards.ts';
 import { leafKey, whereOf } from './find.ts';
 import {
   chapterStart,
@@ -23,6 +24,7 @@ import {
 } from './journal.ts';
 import type { Leaf } from './leaves.ts';
 import { paceMarkup, paceOf } from './pace.ts';
+import { toldLast, toldTonight, type Told } from './told.ts';
 
 /**
  * The evening's log in the DM's book (offline Stage 1380, ADR 0082): it listens to what the book
@@ -42,7 +44,12 @@ const when = (at: number): string =>
 const time = (at: number): string =>
   new Date(at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
-function lastTimeMarkup(last: EveningSummary, leaves: readonly Leaf[]): Html {
+function lastTimeMarkup(
+  last: EveningSummary,
+  leaves: readonly Leaf[],
+  /** The same evening as the table may hear it (offline Stage 1610). */
+  forTable: Told | null,
+): Html {
   const stop = last.stopped ? leaves.findIndex((l) => leafKey(l) === last.stopped?.leaf) : -1;
   return h`<section class="last-time" aria-label="В прошлый раз">
     <h4>В прошлый раз <small>${when(last.start)} · ${spoken(last.minutes)}</small></h4>
@@ -53,7 +60,11 @@ function lastTimeMarkup(last: EveningSummary, leaves: readonly Leaf[]): Html {
       ${last.notes.length ? h`<li><b>Заметки:</b> ${last.notes.join('; ')}</li>` : ''}
       <li><b>На столе:</b> показано на ТВ — ${last.shown}, бросков — ${last.rolls}</li>
     </ul>
-    ${stop >= 0 ? h`<button type="button" class="paper-btn is-primary" data-act="go" data-to="${stop}">Открыть, где остановились</button>` : ''}
+    <div class="last-time-acts">
+      ${stop >= 0 ? h`<button type="button" class="paper-btn is-primary" data-act="go" data-to="${stop}">Открыть, где остановились</button>` : ''}
+      ${forTable?.lines.length ? castButton(forTable, 'Напомнить столу на ТВ', 'is-wide') : ''}
+    </div>
+    ${forTable?.lines.length ? h`<p class="muted told-hint">На телевизор уйдут сцены и бои прошлого вечера. Заметки остаются у вас.</p>` : ''}
   </section>`;
 }
 
@@ -73,6 +84,11 @@ function openJournal(
   const all = evenings(lines).reverse();
   const last = lastEvening(lines);
   const on = eveningOn(lines);
+  // The evening «в прошлый раз» tells of, and the one going on, as the table may hear them.
+  const before = last
+    ? evenings(lines).find((evening) => evening[0]?.at === last.start)
+    : undefined;
+  const tonight = on ? toldTonight(campaign, evenings(lines).at(-1) ?? []) : null;
   const layer = document.createElement('div');
   layer.className = 'book-overlay';
   layer.innerHTML =
@@ -80,8 +96,8 @@ function openJournal(
     <header class="slip-top"><h3 id="journal-title">Журнал вечеров</h3>
       <button type="button" class="slip-x" data-journal="close" aria-label="Закрыть">${icon('close')}</button></header>
     <div class="journal-body">
-      ${on ? h`<p class="journal-now"><span>Вечер идёт: книга пишет журнал и считает время.</span><button type="button" class="paper-btn" data-journal="end">Закончить вечер</button></p>` : ''}
-      ${last ? lastTimeMarkup(last, leaves) : ''}
+      ${on ? h`<p class="journal-now"><span>Вечер идёт: книга пишет журнал и считает время.</span>${tonight?.lines.length ? castButton(tonight, 'Итог вечера на ТВ', 'is-wide') : ''}<button type="button" class="paper-btn" data-journal="end">Закончить вечер</button></p>` : ''}
+      ${last ? lastTimeMarkup(last, leaves, before ? toldLast(campaign, before) : null) : ''}
       ${all.length === 0 ? h`<p class="muted">Журнал пуст. Начните вечер — книга сама запишет открытые сцены, показанное на телевизоре, броски на столе, бои и заметки. Пока вечер не начат, книгу можно читать заранее: в журнал это не попадёт.</p>` : ''}
       ${all.map((evening, i) => {
         const s = summarize(evening);
@@ -106,8 +122,8 @@ function openJournal(
   };
   layer.addEventListener('click', (event) => {
     const target = event.target as Element;
-    if (target.closest('[data-act="go"]')) {
-      // The book's own press turns to the page; the slip goes after it.
+    if (target.closest('[data-act="go"], [data-act="cast"]')) {
+      // The book's own press turns to the page or shows the words on the TV; the slip goes after it.
       window.setTimeout(() => {
         close(false);
       }, 0);

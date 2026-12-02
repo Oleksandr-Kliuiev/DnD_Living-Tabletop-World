@@ -1,6 +1,7 @@
 import type { Campaign } from '../data.ts';
 import { h, icon, must, store } from '../html.ts';
 import { plural } from '../words.ts';
+import { chronicleEvenings, chroniclePage } from './chronicle.ts';
 import { dmMemo, handoutPages } from './dm-memo.ts';
 import { heroSheet } from './hero-sheet.ts';
 
@@ -14,15 +15,18 @@ interface Choice {
   readonly heroes: boolean;
   readonly handouts: boolean;
   readonly memo: boolean;
+  /** The table's evenings from the journal (offline Stage 1610). */
+  readonly chronicle: boolean;
   /** Heroes left out of the print, by key. */
   readonly skip: readonly string[];
 }
 
-const DEFAULT: Choice = { heroes: true, handouts: false, memo: true, skip: [] };
+const DEFAULT: Choice = { heroes: true, handouts: false, memo: true, chronicle: false, skip: [] };
 
 export function mountPrint(host: HTMLElement, campaign: Campaign): () => void {
   const key = `print:${campaign.id}`;
   let choice: Choice = { ...DEFAULT, ...store.get<Partial<Choice>>(key, {}) };
+  const played = chronicleEvenings(campaign);
   host.innerHTML = h`<div class="print-screen">
     <div class="print-bar" role="region" aria-label="Что напечатать">
       <a class="print-back" href="#dm-${campaign.id}">${icon('left')}<span>К книге</span></a>
@@ -31,6 +35,7 @@ export function mountPrint(host: HTMLElement, campaign: Campaign): () => void {
         <label><input type="checkbox" data-part="heroes" /><span>Листы героев</span></label>
         <label><input type="checkbox" data-part="memo" /><span>Памятка мастера</span></label>
         <label><input type="checkbox" data-part="handouts" ${campaign.handouts.length ? '' : 'disabled'} /><span>Раздатки (${campaign.handouts.length})</span></label>
+        <label><input type="checkbox" data-part="chronicle" ${played ? '' : 'disabled'} /><span>Хроника (${played ? `встреч: ${String(played)}` : 'ещё не играли'})</span></label>
       </fieldset>
       <fieldset class="print-pick print-heroes"><legend>Герои</legend>
         ${campaign.heroes.map((hero) => h`<label><input type="checkbox" data-hero="${hero.key}" /><span>${hero.name}</span></label>`)}
@@ -46,7 +51,7 @@ export function mountPrint(host: HTMLElement, campaign: Campaign): () => void {
   const go = must<HTMLButtonElement>(host, '.print-go');
   const paint = () => {
     for (const input of host.querySelectorAll<HTMLInputElement>('[data-part]')) {
-      const part = input.dataset['part'] as 'heroes' | 'memo' | 'handouts';
+      const part = input.dataset['part'] as 'heroes' | 'memo' | 'handouts' | 'chronicle';
       input.checked = choice[part] && !input.disabled;
     }
     for (const input of host.querySelectorAll<HTMLInputElement>('[data-hero]')) {
@@ -55,14 +60,16 @@ export function mountPrint(host: HTMLElement, campaign: Campaign): () => void {
     }
     const heroes = choice.heroes ? campaign.heroes.filter((x) => !choice.skip.includes(x.key)) : [];
     const handouts = choice.handouts ? campaign.handouts.length : 0;
+    const chronicle = choice.chronicle && played > 0;
     pages.innerHTML =
-      h`${heroes.map((hero) => heroSheet(campaign, hero))}${choice.memo ? dmMemo(campaign) : ''}${choice.handouts ? handoutPages(campaign) : ''}`.text;
+      h`${heroes.map((hero) => heroSheet(campaign, hero))}${choice.memo ? dmMemo(campaign) : ''}${choice.handouts ? handoutPages(campaign) : ''}${chronicle ? chroniclePage(campaign) : ''}`.text;
     const parts = [
       heroes.length
         ? `${String(heroes.length)} ${plural(heroes.length, 'лист героя', 'листа героев', 'листов героев')}`
         : '',
       choice.memo ? 'памятка мастера' : '',
       handouts ? `${String(handouts)} ${plural(handouts, 'раздатка', 'раздатки', 'раздаток')}` : '',
+      chronicle ? 'хроника' : '',
     ].filter(Boolean);
     count.textContent = parts.length ? `К печати: ${parts.join(', ')}.` : 'Ничего не выбрано.';
     go.disabled = parts.length === 0;
@@ -71,7 +78,7 @@ export function mountPrint(host: HTMLElement, campaign: Campaign): () => void {
     const input = event.target as HTMLInputElement;
     const part = input.dataset['part'];
     const hero = input.dataset['hero'];
-    if (part === 'heroes' || part === 'memo' || part === 'handouts')
+    if (part === 'heroes' || part === 'memo' || part === 'handouts' || part === 'chronicle')
       choice = { ...choice, [part]: input.checked };
     if (hero)
       choice = {

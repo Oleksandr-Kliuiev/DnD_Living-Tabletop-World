@@ -67,6 +67,14 @@ export type TvView =
   | { readonly kind: 'item'; readonly item: string }
   | { readonly kind: 'map'; readonly here: string | null }
   | { readonly kind: 'handout'; readonly handout: string }
+  /** A card of words about the table's own evenings (offline Stage 1610, `dm/told.ts`). */
+  | {
+      readonly kind: 'told';
+      readonly mark: 'last' | 'tonight' | 'story';
+      readonly title: string;
+      readonly lines: readonly string[];
+      readonly place: string | null;
+    }
   | { readonly kind: 'fight'; readonly fight: FightState };
 
 /** "Roll Athletics": a call to the table laid over the picture, without the difficulty. */

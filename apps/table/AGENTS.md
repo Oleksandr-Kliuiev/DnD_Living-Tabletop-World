@@ -210,3 +210,12 @@ group's name, so every key, the TV's state, the room and the envelopes differ by
 pack itself is meant. `shelf-groups.ts` draws the shelf's «Группы игроков» (a `<dialog>`); a hero's
 code address takes the group as its fourth part (`dm/atlas.ts` `heroLink`, `main.ts`). Journey
 `tests/table/groups.spec.ts`.
+
+Offline Stage 1610 (ADR 0099): the table is told of its evenings. `dm/told.ts` makes a card of
+words from the journal — «В прошлый раз», «Итог вечера», «Конец истории» — only from what the table
+saw (scenes, fights, time, dice thrown; never the DM's notes, the fallen or a roll's number); it is
+a `TvView` of kind `told` that carries its words, drawn by `tv/views.ts` and read anew on a far
+screen by `remote/screen.ts`. The buttons are ordinary `castButton`s in the journal's slip
+(`dm/journal-ui.ts`) and on an evening's ending (`dm/story.ts`). `print/chronicle.ts` prints the
+same words as «Хроника». Anything new that goes to the table from the journal goes through
+`told.ts`. Journey `tests/table/told.spec.ts`.
