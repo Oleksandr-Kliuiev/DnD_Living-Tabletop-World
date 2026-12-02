@@ -6,6 +6,7 @@ import { fightBoard, type BoardMarks } from '../tv/views.ts';
 import { damageType, signed } from '../words.ts';
 import { castButton, dmText } from './cards.ts';
 import { areaSlip } from './fight-area.ts';
+import { movesList } from './fight-gauge.ts';
 import { isDown, isOut } from './fight-state.ts';
 import type { Local } from './fight-store.ts';
 import { canUndo, forTv } from './fight-store.ts';
@@ -44,6 +45,7 @@ export function foeBlocks(encounter: Encounter): Html {
           <span class="attack-rolls"><button type="button" class="ref roll" data-act="roll" data-formula="1к20${signed(a.bonus).replace('−', '-')}" data-label="${foe.name}: ${a.name}">атака</button>
           <button type="button" class="ref roll" data-act="roll" data-formula="${dmg}" data-label="${foe.name}: урон">урон</button></span></li>`;
       })}${s.attacksPerAction > 1 ? h`<li class="muted">Атак за действие: ${s.attacksPerAction}</li>` : ''}</ul>
+      ${movesList(s, foe.name)}
     </article>`;
   })}`;
 }

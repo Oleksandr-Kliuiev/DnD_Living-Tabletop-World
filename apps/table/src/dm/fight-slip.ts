@@ -4,6 +4,7 @@ import { attackRangeFt, damageFormula, deathState, distanceFt, isRanged } from '
 import { h, icon, raw, type Html } from '../html.ts';
 import type { FightState, Fighter } from '../link.ts';
 import { ABILITIES, ABILITY, damageType, signed } from '../words.ts';
+import { movesList } from './fight-gauge.ts';
 import { isDown, keptHere, phoneSilent } from './fight-state.ts';
 import type { Attempt, Keypad, Mode } from './fight-ui.ts';
 
@@ -123,6 +124,7 @@ export function figureSlip(
           )}</section>`
         : ''
     }
+    ${foe ? movesList(foe.statBlock, f.name) : ''}
     ${
       f.kind === 'hero'
         ? h`<section class="slip-attacks"><h4>Атака героя</h4><p class="muted small">Игрок бросает на телефоне — бросок придёт сюда сам. Без сети введите число, которое он назвал.</p>

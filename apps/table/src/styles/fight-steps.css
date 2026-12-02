@@ -226,3 +226,36 @@
 .tv-fight.has-event .tv-board-wrap {
   inset: 16cqh 3cqw 8cqh;
 }
+
+/* Offline Stage 1640: what the book counted a fight to be, and a foe's moves. */
+.fight-gauge {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent-ink);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.fight-gauge[data-kind='final'] {
+  border-left-color: var(--danger);
+}
+.fight-gauge .icon {
+  flex: none;
+  margin-top: 2px;
+}
+.foe-moves h4 {
+  margin: 8px 0 4px;
+}
+.foe-moves ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}

@@ -183,6 +183,8 @@ export interface StatBlock {
   /** Saving throw bonuses by ability (every library creature has them; older packs may not). */
   readonly savingThrows?: Readonly<Partial<Record<Ability, number>>>;
   readonly attacksPerAction: number;
+  /** What the foe can do besides its attacks (offline Stage 1640): the pack's count gives them. */
+  readonly moves?: readonly { readonly id: string; readonly name: string; readonly text: string }[];
   readonly attacks: readonly {
     readonly name: string;
     readonly bonus: number;
@@ -225,6 +227,15 @@ export interface Encounter {
   }[];
   readonly map: (Picture & { readonly grid: readonly [number, number] }) | null;
   readonly foes: Readonly<Record<string, Foe>>;
+  /** What the pack counted the fight to be for its party (offline Stage 1640). */
+  readonly gauge?: {
+    readonly kind: 'ordinary' | 'final';
+    readonly level: number;
+    readonly heroes: number;
+    readonly rounds: number;
+    /** The share of the party's hit points it costs, in percent. */
+    readonly loss: number;
+  };
 }
 
 export interface Clue {

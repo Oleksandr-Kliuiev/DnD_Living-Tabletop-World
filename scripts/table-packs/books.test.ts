@@ -77,6 +77,28 @@ describe('the library as table packs', () => {
       trade: hero.sheet.classes[0]?.classId ?? '',
     }));
     expect(listed.filter((hero) => hero.gender !== 'm' && hero.gender !== 'f')).toEqual([]);
+    // Every fight of every party is counted (offline Stage 1640): the book's last one costs more
+    // than half the party's hit points over five rounds, the others a third over three or four.
+    const fights = b.parties.flatMap((party) =>
+      (
+        party.encounters as unknown as {
+          gauge?: { kind: string; rounds: number; loss: number; heroes: number };
+        }[]
+      ).map((fight) => ({ ...fight.gauge, size: party.size })),
+    );
+    for (const fight of fights) {
+      expect(fight.heroes).toBe(fight.size);
+      if (fight.kind === 'final') {
+        expect(fight.loss).toBeGreaterThanOrEqual(50);
+        expect(fight.loss).toBeLessThanOrEqual(62);
+        expect(fight.rounds).toBeGreaterThanOrEqual(4.7);
+      } else {
+        expect(fight.loss).toBeGreaterThanOrEqual(27);
+        expect(fight.loss).toBeLessThanOrEqual(37);
+        expect(fight.rounds).toBeGreaterThanOrEqual(3.2);
+      }
+    }
+    expect(fights.filter((fight) => fight.kind === 'final')).toHaveLength(b.parties.length);
     // Every evening has its level (offline Stage 1650): from the book's own, never falling, a
     // level at most at a time, the final above the first.
     const levels = (book as unknown as { chapters: { level?: number }[] }).chapters.map(

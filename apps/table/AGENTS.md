@@ -236,3 +236,11 @@ table — and `campaign.roster` — every hero of the book. The party is the DM'
 offer for the number (`defaultParty`; for three, two men and a woman by `who.ts`). A hero's gender
 comes from `campaigns/<book>/assets/table-editions/heroes.json` through the pack. Fights follow
 the number of players, never their names. There is no table of two.
+
+Offline Stages 1631–1650 (ADRs 0102–0104): the game inside the books is the pack builder's count.
+A hero's sheet comes from the build named beside the editions (`scripts/table-packs/hero-builds.ts`);
+every evening has a level (`level-plan.ts`); every fight of every party size is counted for its
+heroes and level (`fight-balance.ts`), which gives the foes their armour class, attack bonus, hit
+points, dice and the leader's moves, and the fight its `gauge`. The client only shows them
+(`dm/fight-gauge.ts`, `dm/evening-extras.ts` `levelUp`): no number of a hero or a foe is made in
+`apps/table`. A journey that needs a foe's hit points reads them from the page.
