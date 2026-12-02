@@ -67,7 +67,10 @@ export function bindRoom(dm: HTMLElement, campaign: Campaign): () => void {
         const arg = target.dataset['arg'] ?? '';
         chosen = isAmbience(arg) ? arg : null;
         store.set(key, chosen);
-        write(campaign, 'tv', `Звук стола: ${chosen ? AMBIENCE_WORD[chosen] : 'тишина'}`);
+        // The sound is tried while reading too: it is logged in an evening, and begins none.
+        write(campaign, 'tv', `Звук стола: ${chosen ? AMBIENCE_WORD[chosen] : 'тишина'}`, {
+          begins: false,
+        });
         paintSound();
         sync();
         break;

@@ -5,9 +5,13 @@ import { viewLabel } from '../tv/views.ts';
 import { leafKey, whereOf } from './find.ts';
 import {
   chapterStart,
+  dropEvening,
+  endEvening,
+  eveningOn,
   evenings,
   journalOf,
   lastEvening,
+  onEveningBegin,
   spoken,
   summarize,
   write,
@@ -20,7 +24,9 @@ import { paceMarkup, paceOf } from './pace.ts';
  * The evening's log in the DM's book (offline Stage 1380, ADR 0082): it listens to what the book
  * does (the spreads of the story opened, the TV, the rolls on the table), tells «в прошлый раз» when
  * a book is opened on a new evening, shows the log on a slip (the «Журнал» bookmark), and gives a
- * scene's spread its pace line.
+ * scene's spread its pace line. Since offline Stage 1530 (ADR 0093) an evening is begun and ended:
+ * the story's spreads say «Вечер не начат» with «Начать вечер» while the DM reads ahead, the slip
+ * ends the evening going on and takes out an evening that was only a try of the book.
  */
 const when = (at: number): string =>
   new Date(at).toLocaleString('ru-RU', {
@@ -47,16 +53,19 @@ function lastTimeMarkup(last: EveningSummary, leaves: readonly Leaf[]): Html {
   </section>`;
 }
 
-export function openJournal(
+function openJournal(
   dm: HTMLElement,
   campaign: Campaign,
   leaves: readonly Leaf[],
   opener: HTMLElement | null,
+  /** The book draws its page again: the log changed under it. */
+  changed: () => void = () => undefined,
 ): void {
   dm.querySelector('.journal-slip')?.closest('.book-overlay')?.remove();
   const lines = journalOf(campaign);
   const all = evenings(lines).reverse();
   const last = lastEvening(lines);
+  const on = eveningOn(lines);
   const layer = document.createElement('div');
   layer.className = 'book-overlay';
   layer.innerHTML =
@@ -64,13 +73,15 @@ export function openJournal(
     <header class="slip-top"><h3 id="journal-title">Журнал вечеров</h3>
       <button type="button" class="slip-x" data-journal="close" aria-label="Закрыть">${icon('close')}</button></header>
     <div class="journal-body">
+      ${on ? h`<p class="journal-now"><span>Вечер идёт: книга пишет журнал и считает время.</span><button type="button" class="paper-btn" data-journal="end">Закончить вечер</button></p>` : ''}
       ${last ? lastTimeMarkup(last, leaves) : ''}
-      ${all.length === 0 ? h`<p class="muted">Журнал пуст. Книга сама запишет открытые сцены, показанное на телевизоре, броски на столе, бои и заметки.</p>` : ''}
+      ${all.length === 0 ? h`<p class="muted">Журнал пуст. Начните вечер — книга сама запишет открытые сцены, показанное на телевизоре, броски на столе, бои и заметки. Пока вечер не начат, книгу можно читать заранее: в журнал это не попадёт.</p>` : ''}
       ${all.map((evening, i) => {
         const s = summarize(evening);
         return h`<details class="journal-evening" ${i === 0 ? 'open' : ''}>
           <summary>${icon('right')}<span><b>${when(s.start)}</b> · ${spoken(s.minutes)} · строк: ${evening.length}</span></summary>
           <ol>${evening.map((line) => h`<li data-kind="${line.kind}"><time>${time(line.at)}</time><span>${line.text}</span></li>`)}</ol>
+          <p class="journal-drop"><button type="button" class="paper-btn is-quiet" data-journal="drop" data-start="${s.start}">Это была не игра — стереть вечер</button></p>
         </details>`;
       })}
     </div>
@@ -93,6 +104,27 @@ export function openJournal(
       window.setTimeout(() => {
         close(false);
       }, 0);
+      return;
+    }
+    if (target.closest('[data-journal="end"]')) {
+      endEvening(campaign);
+      close(false);
+      changed();
+      openJournal(dm, campaign, leaves, opener, changed);
+      return;
+    }
+    const drop = target.closest<HTMLElement>('[data-journal="drop"]');
+    if (drop) {
+      // The first press asks, the second takes the evening out.
+      if (drop.dataset['armed'] !== 'true') {
+        drop.dataset['armed'] = 'true';
+        drop.textContent = 'Нажмите ещё раз — записи этого вечера сотрутся';
+        return;
+      }
+      dropEvening(campaign, Number(drop.dataset['start']));
+      close(false);
+      changed();
+      openJournal(dm, campaign, leaves, opener, changed);
       return;
     }
     if (target === layer || target.closest('[data-journal="close"]')) close();
@@ -122,28 +154,51 @@ function startOf(campaign: Campaign, chapter: number, now: number): number | nul
 }
 
 export interface BookJournal {
-  /** A spread opened: a story's spread is written, and its pace line comes back (or ''). */
+  /**
+   * A spread opened: a story's spread is written while an evening goes on, and its pace line comes
+   * back; with no evening on, «Вечер не начат» with «Начать вечер» (or '').
+   */
   readonly visit: (leaf: Leaf) => string;
-  /** «С этой минуты»: the evening's count begins so that this scene is on time. */
-  readonly restart: (leaf: Leaf) => void;
+  /**
+   * The book's presses: «С этой минуты» (`pace-reset`: the count begins so that this scene is on
+   * time), «Начать вечер» (`evening-start`), «Закончить вечер» (`evening-end`).
+   */
+  readonly press: (act: string, leaf: Leaf) => void;
+  /** The «Журнал» slip. */
+  readonly open: (opener: HTMLElement | null) => void;
   readonly stop: () => void;
 }
 
+/** In the pace line's place while the DM reads ahead. */
+const idleMarkup = (): string =>
+  h`<p class="pace is-idle" data-state="idle">
+    <span>Вечер не начат: журнал и часы стоят — книгу можно читать заранее.</span>
+    <button type="button" class="pace-reset" data-act="evening-start">Начать вечер</button>
+  </p>`.text;
+
 export function bindJournal(
+  dm: HTMLElement,
   campaign: Campaign,
+  leaves: readonly Leaf[],
   toast: (text: string, action?: { label: string; run: () => void }) => void,
-  openLog: () => void,
+  /** The book draws its page again (an evening ended or taken out under it). */
+  redraw: () => void,
 ): BookJournal {
+  const open = (opener: HTMLElement | null) => {
+    openJournal(dm, campaign, leaves, opener, redraw);
+  };
   // «В прошлый раз» when the book opens on a new evening.
   const lines = journalOf(campaign);
   const lastAt = lines[lines.length - 1]?.at;
   const last = lastEvening(lines);
-  if (last && lastAt !== undefined && Date.now() - lastAt >= 6 * 60 * 60 * 1000)
+  if (last && lastAt !== undefined && !eveningOn(lines))
     toast(
       `Прошлый вечер за столом — ${when(last.start)}${last.stopped ? `, остановились: ${last.stopped.text}` : ''}.`,
       {
         label: 'В прошлый раз',
-        run: openLog,
+        run: () => {
+          open(null);
+        },
       },
     );
   const offState = onState((state) => {
@@ -159,29 +214,54 @@ export function bindJournal(
       `${who}${roll.title ?? roll.result.label} — ${String(roll.result.total)}`,
     );
   });
+  // An evening begun — by «Начать вечер» or by the table's first act — says so, with a way back
+  // for a DM who was only trying the book.
+  const offBegin = onEveningBegin((begun) => {
+    if (begun.id !== campaign.id) return;
+    const start = evenings(journalOf(campaign)).at(-1)?.[0]?.at;
+    toast('Вечер начат: книга пишет журнал и считает время.', {
+      label: 'Это проба',
+      run: () => {
+        if (start !== undefined) dropEvening(campaign, start);
+        redraw();
+      },
+    });
+  });
   const story = (leaf: Leaf): number | null =>
     leaf.kind === 'chapter' || leaf.kind === 'scene' || leaf.kind === 'ending'
       ? leaf.chapter
       : null;
+  const scene = (leaf: Leaf, chapter: number, begins: boolean) =>
+    write(campaign, 'scene', whereOf(campaign, leaf), { leaf: leafKey(leaf), chapter, begins });
   return {
+    open,
     visit: (leaf) => {
       const chapter = story(leaf);
       if (chapter === null) return '';
-      write(campaign, 'scene', whereOf(campaign, leaf), { leaf: leafKey(leaf), chapter });
+      scene(leaf, chapter, false);
+      if (!eveningOn(journalOf(campaign))) return leaf.kind === 'ending' ? '' : idleMarkup();
       if (leaf.kind !== 'scene') return '';
       const now = Date.now();
       const started = startOf(campaign, chapter, now);
       const found = campaign.chapters.find((c) => c.number === chapter);
       return found && started !== null ? paceMarkup(paceOf(found, leaf.page, started, now)) : '';
     },
-    restart: (leaf) => {
-      if (leaf.kind !== 'scene') return;
+    press: (act, leaf) => {
+      if (act === 'evening-end') {
+        if (endEvening(campaign))
+          toast('Вечер закончен. Дальше книгу можно читать — в журнал это не попадёт.');
+        return;
+      }
+      const chapter = story(leaf);
+      if (act === 'evening-start' && chapter !== null) scene(leaf, chapter, true);
+      if (act !== 'pace-reset' || leaf.kind !== 'scene') return;
       const from = plannedFrom(campaign, leaf.chapter, leaf.page);
       store.set(`pace:${campaign.id}`, { chapter: leaf.chapter, at: Date.now() - from * 60_000 });
     },
     stop: () => {
       offState();
       offRoll();
+      offBegin();
     },
   };
 }
