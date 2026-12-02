@@ -82,3 +82,15 @@ stage closes four; the other six are below under «Not in this stage».
    on the shelf (20 of 53 books are 18+ or 21+). 7. No undo in a fight; some presses act without
    asking. 8. Only ready heroes of four classes; a player can raise the level alone. 9. The TV is
    only a second window of the same browser.
+
+## After the deploy (2026-12-02)
+
+On the owner's «Да, слить и выложить»: PR 153 merged as main `7cbcf9f9` after CI's four checks
+passed; the library build of that tree (53 books, 536 MB) went to
+`/opt/ltw-table/releases/7cbcf9f9` (`current`; `fd3ed9db` and older kept), and the relay got the new
+`hub.ts` and `server.ts` (the old ones in `/opt/ltw-relay/src.bak-20261202-kept`). Checked on
+https://ltw.vardahei.tech: the page serves the new build, the relay is healthy and answers the new
+`kept` route, and 19 journeys passed against the live site — the two new files
+(`holds.spec.ts`, `hero-copy.spec.ts`, the copy going through the real relay) and the fight, the
+phone's link, the card's comfort and belongings. Before the deploy the same run failed only on the
+new copy journey, as it should. Not checked: phones and Safari at a real table.

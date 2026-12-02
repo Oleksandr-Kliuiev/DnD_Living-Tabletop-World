@@ -12,8 +12,10 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   One pull request. Merging and deploying (the client and the relay's `hub.ts`, `server.ts`) stay
   the owner's. Not authorized: spells for casters, a newcomer's way in and short adventures, the
   age rating on the shelf, undo in a fight, hero creation, a TV on another device.
-- Status: Stage 1440 on `claude/offline-1440-evening-holds`, work order
-  `work-orders/OFFLINE_1440.md`, report `reports/OFFLINE_1440_COMPLETION.md`.
+- Status: Stage 1440 merged on the owner's «Да, слить и выложить» as PR 153 (main `7cbcf9f9`, CI
+  green) and deployed the same day: the static release `/opt/ltw-table/releases/7cbcf9f9` and the
+  relay's `hub.ts` and `server.ts`. Work order `work-orders/OFFLINE_1440.md`, report
+  `reports/OFFLINE_1440_COMPLETION.md` (its last section is the deploy).
 
 ## Request — three more stages for the table, 2026-12-02
 
