@@ -79,9 +79,9 @@ export function conditionsSheet(kept: Kept): Html {
   return h`<p class="sheet-hint">Отмечайте то, что сказал мастер. Карточка сама добавит помеху или штраф к броскам.</p>
     <div class="cond-chips">${CARD_CONDITIONS.map(
       (id) =>
-        h`<button type="button" class="cond-chip" data-p="cond" data-arg="${id}" aria-pressed="${String(marked.has(id))}" title="${CONDITIONS[id].line}">${CONDITIONS[id].name}</button>`,
+        h`<button type="button" class="card-cond" data-p="cond" data-arg="${id}" aria-pressed="${String(marked.has(id))}" title="${CONDITIONS[id].line}">${CONDITIONS[id].name}</button>`,
     )}</div>
-    ${[...marked].length ? h`<ul class="cond-lines">${[...marked].map((id) => h`<li><b>${CONDITIONS[id].name}.</b> ${CONDITIONS[id].line}</li>`)}</ul>` : ''}
+    ${[...marked].length ? h`<ul class="card-cond-lines">${[...marked].map((id) => h`<li><b>${CONDITIONS[id].name}.</b> ${CONDITIONS[id].line}</li>`)}</ul>` : ''}
     <div class="cond-step" role="group" aria-label="Истощение">
       <span>Истощение</span>
       <button type="button" data-p="exhaustion" data-delta="-1" aria-label="Истощение меньше" ${n <= 0 ? 'disabled' : ''}>${icon('minus')}</button>
@@ -89,7 +89,7 @@ export function conditionsSheet(kept: Kept): Html {
       <button type="button" data-p="exhaustion" data-delta="1" aria-label="Истощение больше" ${n >= MAX_EXHAUSTION ? 'disabled' : ''}>${icon('plus')}</button>
       <small>${n ? `к20 −${String(2 * n)}, скорость −${String(5 * n)} фт` : 'нет'}</small>
     </div>
-    <button type="button" class="cond-chip is-wide" data-p="concentrating" aria-pressed="${String(kept.concentrating === true)}">Концентрация на заклинании</button>
+    <button type="button" class="card-cond is-wide" data-p="concentrating" aria-pressed="${String(kept.concentrating === true)}">Концентрация на заклинании</button>
     ${kept.concentrating ? h`<p class="sheet-hint">Получили урон — спасбросок Телосложения, Сл 10 или половина урона (не больше 30). Провал прерывает заклинание.</p>` : ''}
     <div class="sheet-actions"><button type="button" class="paper-btn is-primary" data-p="sheet-close">Готово</button></div>`;
 }

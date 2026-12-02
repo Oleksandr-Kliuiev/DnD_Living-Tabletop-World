@@ -198,7 +198,7 @@
   gap: 6px;
   margin: 10px 0;
 }
-.cond-chip {
+.card-cond {
   min-height: 40px;
   padding: 6px 12px;
   border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
@@ -208,16 +208,16 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-.cond-chip[aria-pressed='true'] {
+.card-cond[aria-pressed='true'] {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper-c);
 }
-.cond-chip.is-wide {
+.card-cond.is-wide {
   width: 100%;
   margin-top: 10px;
 }
-.cond-lines {
+.card-cond-lines {
   display: grid;
   gap: 4px;
   margin: 0 0 8px;

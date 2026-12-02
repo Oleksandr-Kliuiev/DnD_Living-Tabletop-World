@@ -126,7 +126,7 @@ export function bindComfort(host: ComfortHost): {
     const first = [
       '.found-name',
       '.keypad button',
-      '.cond-chip',
+      '.card-cond',
       '.sheet-actions .is-primary',
       '.sheet-x',
     ]
