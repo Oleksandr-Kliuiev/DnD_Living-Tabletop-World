@@ -17,7 +17,11 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   it (PR 176, ADR 0102, report `reports/OFFLINE_1631_COMPLETION.md`). The owner then answered:
   the new classes go into all 53 books, all eight of them, and the levels and the fights come
   first. Stage 1650 done on `claude/offline-1650-levels`, stacked on 1631's (ADR 0103, report
-  `reports/OFFLINE_1650_COMPLETION.md`). Stage 1640 and the classes not begun. Not deployed.
+  `reports/OFFLINE_1650_COMPLETION.md`, PR 177). A fault of Stage 1630 found on the way — a fight
+  seated the heroes the book wrote it with, not the ones at the table — is mended on
+  `claude/offline-1630-seats` (PR 178). Stage 1640 done on `claude/offline-1640-fights`, stacked on
+  1650's with the mend merged in (ADR 0104, report `reports/OFFLINE_1640_COMPLETION.md`). The eight
+  classes not begun. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 

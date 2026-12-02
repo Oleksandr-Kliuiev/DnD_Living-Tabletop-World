@@ -7,6 +7,7 @@ import { heroPayload } from '../../apps/table/src/player/hero-code.ts';
 import { sceneOfFight } from './fight-scene.ts';
 import { bearsArms, gearOf, sheetWith, type BuildChoice } from './hero-builds.ts';
 import { Pictures, type Picture } from './pictures.ts';
+import { balanced, type HeroLike } from './fight-balance.ts';
 import { withLevels } from './level-plan.ts';
 import { firstPlace } from './places.ts';
 
@@ -409,6 +410,37 @@ export async function buildBook(
     chapters as { level?: number }[],
     Number(heroes[0]?.sheet?.classes?.[0]?.level ?? 3),
   );
+  // Each fight counted for the party that plays it, at the level of its evening (offline Stage
+  // 1640): the book's last fight harder than the others.
+  const evenings = leveled.flatMap((chapter) =>
+    ((chapter as J).encounters as string[]).map((key) => ({ key, level: chapter.level ?? 3 })),
+  );
+  const lastFight = evenings[evenings.length - 1]?.key;
+  const counted = (fights: J[], keys: string[]): J[] => {
+    const party = keys.map((key) => heroes.find((hero) => hero.key === key)).filter(Boolean);
+    return fights.map((fight) => {
+      const kind = fight.key === lastFight ? 'final' : 'ordinary';
+      const level = evenings.find((e) => e.key === fight.key)?.level ?? 3;
+      const stats = Object.fromEntries(
+        Object.entries(fight.foes as Record<string, J>).map(([key, foe]) => [key, foe.statBlock]),
+      );
+      const made = balanced(party as HeroLike[], level, stats, kind);
+      return {
+        ...fight,
+        gauge: made.gauge,
+        foes: Object.fromEntries(
+          Object.entries(fight.foes as Record<string, J>).map(([key, foe]) => [
+            key,
+            { ...foe, statBlock: made.foes[key] ?? foe.statBlock },
+          ]),
+        ),
+      };
+    });
+  };
+  for (const party of parties) party.encounters = counted(party.encounters, party.party);
+  const defaultFights =
+    (parties.find((party) => party.size === defaultSize)?.encounters as J[] | undefined) ??
+    counted(encounters, edition.party);
 
   // Each hero's sheet as the text of a QR code: JSON, raw deflate, base64url.
   const meta = {
@@ -447,7 +479,7 @@ export async function buildBook(
       people,
       heroes,
       items,
-      encounters,
+      encounters: defaultFights,
       parties,
       defaultSize,
       chapters: leveled,

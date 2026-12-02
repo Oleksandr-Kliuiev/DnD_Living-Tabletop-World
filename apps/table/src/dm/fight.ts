@@ -29,6 +29,7 @@ import {
   setConcentration,
   write,
 } from './fight-state.ts';
+import { gaugeLine } from './fight-gauge.ts';
 import { fightSheet, foeBlocks } from './fight-sheet.ts';
 import { foeOf } from './fight-slip.ts';
 import { areaPress, toggled } from './fight-area.ts';
@@ -84,6 +85,7 @@ export function fightSpread(campaign: Campaign, key: string): SpreadView {
     head,
     left: h`<span class="eyebrow">Бой · ${campaign.places[encounter.location]?.name ?? ''}</span>
       <h2 class="scene-title">${encounter.title}</h2>
+      ${gaugeLine(campaign, encounter)}
       <div class="cast-row is-narrow-start"><button type="button" class="primary" data-act="start-fight" data-key="${key}">${icon('sword')}<span>Начать бой</span></button></div>
       <section class="how"><h3>Как вести бой</h3>${dmText(encounter.trigger)}</section>
       ${defeatFork(campaign, key)}

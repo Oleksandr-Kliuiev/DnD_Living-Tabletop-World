@@ -19,7 +19,10 @@ test('one burst hurts several figures, a saved one by half, and one step takes i
     await page.locator(`.faces .face[aria-label^="${name}"]`).click();
     return (await page.locator('.slip').innerText()).replace(/\s+/g, ' ');
   };
-  expect(await hpOf('Смотритель причала')).toContain('10/10');
+  // The foes' hit points are the pack's count for the party (offline Stage 1640): read, not known.
+  const full = Number(/(\d+)\/\1/.exec(await hpOf('Смотритель причала'))?.[1]);
+  expect(full).toBeGreaterThan(20);
+  const of = (left: number) => `${String(left)}/${String(full)}`;
 
   await page.getByRole('button', { name: 'По области' }).click();
   const slip = page.locator('.slip');
@@ -41,12 +44,12 @@ test('one burst hurts several figures, a saved one by half, and one step takes i
   await expect(slip.locator('.keypad-value')).toHaveText('7');
   await apply.click();
 
-  expect(await hpOf('Смотритель причала')).toContain('3/10');
-  expect(await hpOf('Помощник смотрителя')).toContain('7/10');
+  expect(await hpOf('Смотритель причала')).toContain(of(full - 7));
+  expect(await hpOf('Помощник смотрителя')).toContain(of(full - 3));
   // The whole burst is one step back.
   await page.getByRole('button', { name: 'Отменить последнее действие' }).click();
-  expect(await hpOf('Смотритель причала')).toContain('10/10');
-  expect(await hpOf('Помощник смотрителя')).toContain('10/10');
+  expect(await hpOf('Смотритель причала')).toContain(of(full));
+  expect(await hpOf('Помощник смотрителя')).toContain(of(full));
 });
 
 test('the DM calls a rest for the table and a phone answers on its own card', async ({
