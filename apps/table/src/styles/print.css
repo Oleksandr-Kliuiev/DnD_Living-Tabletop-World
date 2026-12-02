@@ -296,6 +296,14 @@ body[data-screen='print'] {
   display: block;
   margin-top: 1px;
 }
+.hero-sheet.is-dense :is(.ps-features li, .ps-spells li, .ps-items li) {
+  margin-bottom: 1px;
+  font-size: 7.6pt;
+  line-height: 1.2;
+}
+.hero-sheet.is-dense .ps-skills li {
+  padding: 0;
+}
 
 /* The DM's memo */
 .memo-party td,

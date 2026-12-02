@@ -32,7 +32,13 @@ export function heroSheet(campaign: Campaign, hero: Hero): Html {
   const features = featuresAt(s);
   const die = HIT_DIE[s.classes[0]?.classId ?? ''] ?? 8;
   const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
-  return h`<section class="print-page hero-sheet" aria-label="Лист героя: ${hero.name}">
+  // A hero of a high level has many features: their words go a step smaller so the sheet stays
+  // one page (at the 20th level a Fighter's ran 8 % over).
+  const words =
+    features.reduce((n, f) => n + f.name.length + f.text.length, 0) +
+    hero.spells.reduce((n, sp) => n + (SPELLS[sp.id]?.line.length ?? 0), 0) +
+    hero.items.reduce((n, item) => n + item.description.length, 0);
+  return h`<section class="print-page hero-sheet${words > 1500 ? ' is-dense' : ''}" aria-label="Лист героя: ${hero.name}">
     <header class="ps-head">
       ${hero.img ? h`<img class="ps-face" src="${hero.img.thumb ?? hero.img.src}" alt="" />` : ''}
       <div class="ps-title"><span class="ps-eyebrow">${campaign.title}</span><h2>${hero.name}</h2>

@@ -52,9 +52,25 @@ test('on paper the bar is gone and a hero’s sheet fits one A4 page', async ({ 
   await page.goto('/#print-lighthouse');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.print-bar')).toBeHidden();
+  await expect(page.locator('.hero-sheet')).toHaveCount(4);
   const heights = await page
     .locator('.hero-sheet')
     .evaluateAll((sheets) => sheets.map((s) => s.getBoundingClientRect().height));
   expect(heights.length).toBe(4);
+  for (const height of heights) expect(height).toBeLessThanOrEqual(1047);
+});
+
+test('at the 20th level a hero’s sheet still fits one A4 page', async ({ page }) => {
+  await page.setViewportSize({ width: 718, height: 1047 });
+  await page.goto('/#print-lighthouse');
+  await page.evaluate(() => {
+    localStorage.setItem('ltw-table:level:lighthouse', '20');
+  });
+  await page.reload();
+  await expect(page.locator('.hero-sheet').first()).toContainText('20 уровень');
+  await page.emulateMedia({ media: 'print' });
+  const heights = await page
+    .locator('.hero-sheet')
+    .evaluateAll((sheets) => sheets.map((s) => s.getBoundingClientRect().height));
   for (const height of heights) expect(height).toBeLessThanOrEqual(1047);
 });
