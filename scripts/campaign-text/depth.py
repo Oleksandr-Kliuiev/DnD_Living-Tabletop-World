@@ -27,9 +27,10 @@ POCKET_FIELDS = {
 # What the players hear from the pocket: no rules words there.
 POCKET_SPOKEN = {('rumours', 'text'), ('places', 'text'), ('people', 'look'), ('people', 'line')}
 TRUTHS = ('true', 'false', 'partial')
+# A built-in adventure keeps its pocket inside its book (the studio's separate files left with it).
 BUILT_IN_POCKETS = {
-    'builtin/ravenford-ru': ROOT / 'scripts/adventures/books/ravenford-pocket.json',
-    'builtin/hollowmere-ru': ROOT / 'scripts/adventures/books/hollowmere-pocket.json',
+    'builtin/ravenford-ru': ROOT / 'fixtures/ravenford-ru/book.json',
+    'builtin/hollowmere-ru': ROOT / 'fixtures/hollowmere-ru/book.json',
 }
 
 # Formulas a campaign may use, but not in every evening.
@@ -211,13 +212,23 @@ def pocket_file(camp: str, src: Path) -> Path:
     return BUILT_IN_POCKETS.get(camp, src / 'pocket.json')
 
 
-def pocket_findings(camp: str, src: Path, data: dict[Path, object]):
+def load_pocket(camp: str, src: Path):
+    """The campaign's pocket, or None: `pocket.json`, or the `pocket` of a built-in's book."""
     file = pocket_file(camp, src)
     if not file.exists():
+        return None
+    data = json.loads(file.read_text('utf-8'))
+    return data.get('pocket') if camp in BUILT_IN_POCKETS else data
+
+
+def pocket_findings(camp: str, src: Path, data: dict[Path, object]):
+    file = pocket_file(camp, src)
+    pocket = load_pocket(camp, src)
+    if pocket is None:
         yield 'pocket-missing', file, '', 'нет кармана ведущего'
         return
     cast, places = campaign_names(data)
-    for problem in pocket_problems(json.loads(file.read_text('utf-8')), cast, places):
+    for problem in pocket_problems(pocket, cast, places):
         yield 'pocket-shape', file, '', problem
 
 

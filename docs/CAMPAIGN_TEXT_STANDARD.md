@@ -70,7 +70,9 @@ world. A rules card handout may be shorter than 60 words.
    then `python3 -B scripts/campaign-text/dump.py <series>/<slug>` (or `--part sessions` etc.).
    Every line is an address: `sessions-1.json#[0].scenes[1].play`.
 2. Write a patch file `{address: new text}` and run
-   `python3 -B scripts/campaign-text/apply.py <series>/<slug> <patch.json>`. It refuses rules
+   `python3 -B scripts/campaign-text/spread.py <series>/<slug> <patch.json>` (`--check` first: it
+   validates and writes nothing). It runs `apply.py` on the sources and then carries each new text
+   into every copy of the old one. `apply.py` refuses rules
    shorthand, internal keys and rules words in player text; it warns when a person's name, a
    «title» or a number of the old text is gone, or a text is below the minimum. Fix the text, or
    pass `--force` only when the warning is intended (a rules-card handout, a deliberate rewording).
@@ -79,8 +81,12 @@ world. A rules card handout may be shorter than 60 words.
    local customs, rumours and NPC speech that fit `truth` without revealing it early. New colour
    (a neighbour, a song, an old saying) is welcome; new keys, mechanics or plot facts are not.
 4. Keep `check`, `choices`, `failForward` and `consequences` as they are unless they break §1–2.
-5. Build and render the campaign (its series' `build.ts` and `render.ts` with the slug) — every
-   variant must stay READY — and run `python3 -B scripts/campaign-text/audit.py <slug>`.
+5. Since offline Stage 1270 no builder regenerates a campaign: the table reads the DM book
+   (`fixtures/campaign-library/<id>/book.json`) and the party-size editions, which hold copies of
+   the source texts. `spread.py` changes them in place and refreshes the package and book digests;
+   read its report — a text it names NOT CARRIED stands in some copy in another shape (a check
+   line kept as fields) and is changed there by hand. Then run
+   `python3 -B scripts/campaign-text/audit.py <slug>` and `pnpm exec vitest run scripts/table-packs`.
 
 Reference rewrite: `dark-fantasy-2026/ash-tithe`, evening 1 (`sessions-1.json#[0]`).
 
