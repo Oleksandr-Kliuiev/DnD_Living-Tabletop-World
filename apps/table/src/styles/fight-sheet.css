@@ -343,6 +343,11 @@
   }
   .slip {
     overflow: visible;
+    /* Brought into view by a press (`fight-view.ts`): clear of the head above and the foot below. */
+    scroll-margin: 8px 0 64px;
+  }
+  .slip:empty {
+    display: none;
   }
   .fsheet-head {
     grid-template-columns: minmax(0, 1fr) auto;

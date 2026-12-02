@@ -168,6 +168,13 @@
   padding-top: 10px;
   border-top: 1px solid var(--rule);
 }
+/* A hero with no phone: the DM takes the hit points over (offline Stage 1440). */
+.slip-takeover {
+  margin: 10px 0 0;
+}
+.slip-takeover p {
+  margin: 6px 0 0;
+}
 .paper-btn,
 .tool-tag,
 .end-tag {

@@ -99,10 +99,17 @@ export async function paintKeeping(root: HTMLElement, books: readonly ShelfBook[
     if (book.source !== 'app') continue;
     const slot = root.querySelector<HTMLElement>(`.shelf-book[data-book="${book.id}"] .book-keep`);
     if (!slot) continue;
-    slot.innerHTML = (await isKept(book.id, book.version))
+    const kept = await isKept(book.id, book.version);
+    // Without a network a book that was not kept cannot open: said on its tile (offline Stage 1440).
+    const away = !kept && !navigator.onLine;
+    slot.closest<HTMLElement>('.shelf-book')?.toggleAttribute('data-away', away);
+    slot.innerHTML = kept
       ? h`<span class="is-kept">${icon('lock')}<span>${KEPT}</span></span>`.text
-      : h`<button type="button" class="cast is-quiet" data-keep="${book.id}">${icon('flag')}<span>Сохранить для игры без сети</span></button>`
-          .text;
+      : away
+        ? h`<span class="is-away">Без сети не откроется: книга не сохранена на этом устройстве</span>`
+            .text
+        : h`<button type="button" class="cast is-quiet" data-keep="${book.id}">${icon('flag')}<span>Сохранить для игры без сети</span></button>`
+            .text;
   }
 }
 

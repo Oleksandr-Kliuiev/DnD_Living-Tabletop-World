@@ -185,4 +185,50 @@ describe('the relay over HTTP', () => {
     book.res.destroy();
     card.res.destroy();
   });
+
+  it('passes a hero’s kept state to the book and the book’s copy back to the cards (ADR 0088)', async () => {
+    const book = await listen();
+    const card = await listen(`/relay/v1/rooms/${room}/cards`);
+    const kept = `/relay/v1/rooms/${room}/kept`;
+    const restore = `/relay/v1/rooms/${room}/restore`;
+    // More than a roll's body: what a player wrote down rides along.
+    const note = 'я'.repeat(2500);
+    const state = { hp: 7, slots: [], found: [{ id: 'a1', name: 'Ключ', note }] };
+    const message = { v: 1, campaign: 'c', hero: 'finn', level: 3, at: 1700, state, extra: 'no' };
+    const atBook = book.next('kept');
+    const sent = await call('POST', kept, JSON.stringify(message), { origin: ORIGIN });
+    expect(sent.text).toBe('{"heard":1}');
+    expect(JSON.parse(await atBook)).toEqual({
+      v: 1,
+      campaign: 'c',
+      hero: 'finn',
+      level: 3,
+      at: 1700,
+      state,
+    });
+    // A card with nothing asks: no state.
+    const asked = book.next('kept');
+    const ask = JSON.stringify({ v: 1, campaign: 'c', hero: 'finn', level: 3, at: 0, state: null });
+    expect((await call('POST', kept, ask, { origin: ORIGIN })).status).toBe(200);
+    expect(JSON.parse(await asked)).toMatchObject({ at: 0, state: null });
+    // The book's copy goes to the cards' side only, and never without a state.
+    const atCard = card.next('restore');
+    const back = JSON.stringify({ v: 1, campaign: 'c', hero: 'finn', level: 4, at: 1700, state });
+    expect((await call('POST', restore, back, { origin: ORIGIN })).text).toBe('{"heard":1}');
+    expect(JSON.parse(await atCard)).toMatchObject({ hero: 'finn', level: 4, state: { hp: 7 } });
+    expect((await call('POST', restore, ask, { origin: ORIGIN })).status).toBe(400);
+    for (const wrong of [
+      { ...message, level: 21 },
+      { ...message, at: -1 },
+      { ...message, state: [1] },
+      { ...message, hero: '' },
+    ])
+      expect((await call('POST', kept, JSON.stringify(wrong), { origin: ORIGIN })).status).toBe(
+        400,
+      );
+    const large = JSON.stringify({ ...message, state: { note: 'x'.repeat(17_000) } });
+    expect((await call('POST', kept, large, { origin: ORIGIN })).status).toBe(413);
+    book.res.destroy();
+    card.res.destroy();
+  });
 });

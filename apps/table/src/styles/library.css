@@ -86,6 +86,15 @@
   width: 16px;
   height: 16px;
 }
+/* No network and the book was not kept: it will not open now (offline Stage 1440). */
+.book-keep .is-away {
+  font-size: 0.85rem;
+  color: var(--warn, #e0b46a);
+}
+.shelf-book[data-away] .shelf-cover img {
+  filter: grayscale(0.7);
+  opacity: 0.6;
+}
 .sr-only {
   position: absolute;
   width: 1px;

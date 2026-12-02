@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Campaign, Encounter } from '../data.ts';
+import type { FightState, Fighter } from '../link.ts';
 import {
   addCondition,
   changeHp,
@@ -10,7 +11,10 @@ import {
   heal,
   heroStatus,
   join,
+  keepHeroHp,
+  keptHere,
   leave,
+  phoneSilent,
   removeCondition,
   setConcentration,
   setTemp,
@@ -201,6 +205,64 @@ describe('a fight at the table', () => {
     state = heroStatus(state, { hero: 'finn', hp: 0, max: 20, saves: { ok: 1, fail: 3 }, at: 3 });
     expect(state.event).toBe('Финн погибает');
     expect(nextTurn({ ...state, turn: 0 }).turn).toBe(2);
+  });
+
+  it('lets the DM keep a hero’s hit points when no phone tells them', () => {
+    const fresh = freshFight(campaign, encounter);
+    const at = (state: FightState, id: string): Fighter => {
+      const found = state.fighters.find((f) => f.id === id);
+      if (!found) throw new Error(`no ${id}`);
+      return found;
+    };
+    expect(phoneSilent(at(fresh, 'finn'))).toBe(true);
+    // Without the take-over a hit is only told: the book has no numbers to change.
+    expect(at(damage(fresh, 'finn', 5).state, 'finn').hp).toBeNull();
+    let state = keepHeroHp(fresh, 'finn', 20);
+    expect(at(state, 'finn')).toMatchObject({ hp: 20, maxHp: 20, byDm: true });
+    expect(keptHere(at(state, 'finn'))).toBe(true);
+    expect(phoneSilent(at(state, 'finn'))).toBe(false);
+    state = setTemp(state, 'finn', 4);
+    state = damage(state, 'finn', 9, 'keeper').state;
+    expect(at(state, 'finn')).toMatchObject({ hp: 15, temp: 0 });
+    // The table hears the hit without the numbers; the summary still counts it.
+    expect(state.event).toBe('Финн получает 9 урона от: Смотритель');
+    expect(summary(state).lines.find((l) => l.name === 'Финн')?.taken).toBe(9);
+    const fallen = damage(state, 'finn', 40);
+    expect(fallen.fell).toBe(true);
+    expect(fallen.state.event).toBe('Финн падает без сознания');
+    // At 0 the hero still has turns (death saves are rolled at the table), and gets up healed.
+    expect(nextTurn(fallen.state).turn).toBe(1);
+    state = heal(fallen.state, 'finn', 6);
+    expect(at(state, 'finn').hp).toBe(6);
+    expect(state.event).toBe('Финн снова на ногах');
+    expect(at(heal(state, 'finn', 99), 'finn').hp).toBe(20);
+  });
+
+  it('gives a DM-kept hero back to its phone, and takes over a silent one from its numbers', () => {
+    const finn = (state: FightState): Fighter => {
+      const found = state.fighters.find((f) => f.id === 'finn');
+      if (!found) throw new Error('no finn');
+      return found;
+    };
+    let state = keepHeroHp(freshFight(campaign, encounter), 'finn', 20);
+    state = damage(state, 'finn', 5).state;
+    state = heroStatus(state, {
+      hero: 'finn',
+      hp: 11,
+      max: 22,
+      saves: { ok: 0, fail: 0 },
+      at: 1000,
+    });
+    expect(finn(state)).toMatchObject({ hp: 11, maxHp: 22, byDm: false });
+    expect(keptHere(finn(state))).toBe(false);
+    expect(phoneSilent(finn(state), 1000 + 60_000)).toBe(false);
+    expect(phoneSilent(finn(state), 1000 + 91_000)).toBe(true);
+    state = keepHeroHp(state, 'finn', 20);
+    expect(finn(state)).toMatchObject({ hp: 11, maxHp: 22, byDm: true });
+    // A hero kept in an earlier fight comes to the next as it left; foes are never taken over.
+    const next = keepHeroHp(freshFight(campaign, encounter), 'asya', 20, 7);
+    expect(next.fighters[0]).toMatchObject({ hp: 7, maxHp: 20 });
+    expect(keepHeroHp(next, 'keeper', 20)).toBe(next);
   });
 
   it('opens a fight saved before Stage 1340 with heroes’ armour class and empty conditions', () => {

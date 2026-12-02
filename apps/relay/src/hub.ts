@@ -181,9 +181,51 @@ export function readStatus(text: string): string | null {
 
 /**
  * What the relay passes on: a roll, a hero's status (ADR 0078), a call for a pause (ADR 0080), the
- * heroes' conditions from the DM's fight to the cards (ADR 0084).
+ * heroes' conditions from the DM's fight to the cards (ADR 0084), a card's kept state to the book
+ * and the book's copy back to the cards (ADR 0088).
  */
-export type RelayEvent = 'roll' | 'status' | 'pause' | 'conditions';
+export type RelayEvent = 'roll' | 'status' | 'pause' | 'conditions' | 'kept' | 'restore';
+
+/**
+ * A hero's kept state (offline Stage 1440, ADR 0088): from a card to the book (`kept`; `state` is
+ * null when the card has nothing and asks for the book's copy) and from the book back to the cards
+ * (`restore`, always with a state). The state is the card's own small object and is passed as it
+ * is, under the body's limit; the book and the card each check every field of it themselves.
+ */
+export function readKept(text: string, mustCarry = false): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const short = (x: unknown, max: number) =>
+    typeof x === 'string' && x.length > 0 && x.length <= max;
+  const whole = (x: unknown, min: number, max: number) =>
+    typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max;
+  const state = v['state'] ?? null;
+  if (
+    v['v'] !== 1 ||
+    !short(v['campaign'], 80) ||
+    !short(v['hero'], 80) ||
+    !whole(v['level'], 1, 20) ||
+    !whole(v['at'], 0, Number.MAX_SAFE_INTEGER) ||
+    typeof state !== 'object' ||
+    Array.isArray(state) ||
+    (mustCarry && state === null)
+  )
+    return null;
+  return JSON.stringify({
+    v: 1,
+    campaign: v['campaign'],
+    hero: v['hero'],
+    level: v['level'],
+    at: v['at'],
+    state,
+  });
+}
 
 /**
  * A call for a pause from a card (offline Stage 1360, ADR 0080): only the book it is for, never who

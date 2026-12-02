@@ -68,6 +68,12 @@ export async function bookIds(): Promise<string[]> {
 
 const campaigns = new Map<string, Promise<Campaign>>();
 
+/**
+ * A shipped book this device cannot reach (offline Stage 1440): there is no network and the book
+ * was not kept for play without one.
+ */
+export class BookAway extends Error {}
+
 /** Fields a pack made before they existed may lack. */
 const withDefaults = (book: Campaign): Campaign => ({
   ...book,
@@ -87,7 +93,9 @@ export function openBook(id: string): Promise<Campaign> {
           resolvePaths(JSON.parse(text) as Campaign, (path) => addressIn(pack, path)),
         );
       }
-      const answer = await fetch(`packs/${id}/book.json`);
+      const answer = await fetch(`packs/${id}/book.json`).catch(() => {
+        throw new BookAway(id);
+      });
       if (!answer.ok) throw new Error(`book ${id}: ${String(answer.status)}`);
       return withDefaults(
         resolvePaths((await answer.json()) as Campaign, (path) => `packs/${id}/${path}`),

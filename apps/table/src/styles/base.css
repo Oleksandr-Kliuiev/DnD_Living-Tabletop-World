@@ -135,6 +135,35 @@ button:disabled {
   font-size: 1.6rem;
   color: var(--muted-d);
 }
+/* A screen that did not open: why, what to do, and the way back (offline Stage 1440). */
+.loading.is-error {
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+.loading.is-error p {
+  max-width: 34rem;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.loading.is-error p:first-child {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+.loading.is-error a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--cream) 40%, transparent);
+  border-radius: 4px;
+  color: var(--cream);
+  text-decoration: none;
+}
 
 /* Buttons shared by every screen */
 .primary {

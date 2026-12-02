@@ -6,6 +6,7 @@ import { current, show, type FightState } from '../link.ts';
 import {
   freshFight,
   heroStatus,
+  keepHeroHp,
   rollInitiative,
   upgradeSaved,
   type HeroStatus,
@@ -31,6 +32,32 @@ const keyOf = (campaign: Campaign, encounter: string) =>
 
 /** The newest status each hero's phone sent while the book was open (ADR 0078 §4). */
 const heard = new Map<string, HeroStatus>();
+
+/**
+ * The hit points the DM keeps for heroes with no phone (offline Stage 1440), per book: a hero hurt
+ * in one fight comes to the next as it left. A phone's word drops the hero from here.
+ */
+interface ByDm {
+  readonly hp: number;
+  readonly max: number;
+  readonly temp: number;
+}
+const byDmKey = (campaign: Campaign) => `herohp:${campaign.id}`;
+const byDmOf = (campaign: Campaign) => store.get<Record<string, ByDm>>(byDmKey(campaign), {});
+
+function rememberByDm(campaign: Campaign, state: FightState): void {
+  const was = byDmOf(campaign);
+  const next = new Map(Object.entries(was));
+  for (const f of state.fighters) {
+    if (f.kind !== 'hero') continue;
+    const hero = f.source ?? f.id;
+    if (f.byDm && f.hp !== null)
+      next.set(hero, { hp: f.hp, max: f.maxHp ?? f.hp, temp: f.temp ?? 0 });
+    else if (f.heard) next.delete(hero);
+  }
+  const kept = Object.fromEntries(next);
+  if (JSON.stringify(kept) !== JSON.stringify(was)) store.set(byDmKey(campaign), kept);
+}
 
 export function encounterOf(campaign: Campaign, key: string | null | undefined): Encounter | null {
   return campaign.encounters.find((e) => e.key === key) ?? null;
@@ -74,12 +101,25 @@ export function save(campaign: Campaign, next: Local, cast: boolean): void {
     show(campaign.id, { kind: 'fight', fight: forTv(next.state) });
   // The heroes' conditions to their players' phones (offline Stage 1400).
   tellCards(campaign, next.state, next.started && !next.ended);
+  if (next.started) rememberByDm(campaign, next.state);
 }
 
 /** Rolls initiative and starts; heroes' hit points the phones already sent are taken at once. */
 export function start(campaign: Campaign, encounter: Encounter): Local {
   let state = rollInitiative(campaign, encounter);
   for (const status of heard.values()) state = heroStatus(state, status);
+  // Heroes the DM kept by hand in an earlier fight and no phone has spoken for since.
+  for (const [hero, kept] of Object.entries(byDmOf(campaign))) {
+    const f = state.fighters.find((x) => x.kind === 'hero' && (x.source ?? x.id) === hero);
+    const sheet = campaign.heroes.find((x) => x.key === hero)?.sheet;
+    if (!f || f.hp !== null || !sheet) continue;
+    state = keepHeroHp(
+      state,
+      f.id,
+      sheet.hitPoints.max,
+      kept.hp + (sheet.hitPoints.max - kept.max),
+    );
+  }
   const next = { started: true, state };
   save(campaign, next, true);
   write(campaign, 'fight', `Бой «${encounter.title}» начат`);

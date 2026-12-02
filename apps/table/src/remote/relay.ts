@@ -4,6 +4,7 @@ import { readRemoteRoll, type RemoteRoll } from './message.ts';
 import { readRemoteStatus, type RemoteStatus } from './status.ts';
 import { readRemoteConditions, type RemoteConditions } from './conditions.ts';
 import type { Condition } from '../fight/conditions.ts';
+import { readRemoteKept, type RemoteKept } from './kept.ts';
 
 /**
  * The table's side of the relay (ADR 0077): the DM's book listens to its room, a player's card posts
@@ -30,6 +31,11 @@ export interface RoomHandlers {
   readonly link?: (up: boolean) => void;
   /** A call for a pause from someone at the table, without a name (offline Stage 1360). */
   readonly pause?: () => void;
+  /** A card's kept state of one of the book's `heroes`, or its asking for the book's copy (ADR 0088). */
+  readonly kept?: {
+    readonly heroes: readonly string[];
+    readonly take: (heard: RemoteKept) => void;
+  };
 }
 
 /**
@@ -41,7 +47,7 @@ export function listenRoom(room: string, campaign: string, on: RoomHandlers): ()
   const at = base();
   if (!at || typeof EventSource === 'undefined') return () => undefined;
   const source = new EventSource(`${at}${room}/events`);
-  const { link, status, pause } = on;
+  const { link, status, pause, kept } = on;
   if (link) {
     source.addEventListener('open', () => {
       link(true);
@@ -76,6 +82,15 @@ export function listenRoom(room: string, campaign: string, on: RoomHandlers): ()
         // Not a call: ignored.
       }
     });
+  if (kept)
+    source.addEventListener('kept', (event: MessageEvent<string>) => {
+      try {
+        const heard = readRemoteKept(JSON.parse(event.data), campaign, kept.heroes);
+        if (heard) kept.take(heard);
+      } catch {
+        // Not a kept state: ignored.
+      }
+    });
   return () => {
     source.close();
   };
@@ -93,6 +108,8 @@ export function listenCards(
     readonly conditions: readonly Condition[];
     readonly concentrating: boolean;
   }) => void,
+  /** The book's copy of this hero, given back (ADR 0088). */
+  restore?: (heard: RemoteKept) => void,
 ): () => void {
   const at = base();
   if (!at || typeof EventSource === 'undefined') return () => undefined;
@@ -105,6 +122,15 @@ export function listenCards(
       // Not a message for the cards: ignored.
     }
   });
+  if (restore)
+    source.addEventListener('restore', (event: MessageEvent<string>) => {
+      try {
+        const heard = readRemoteKept(JSON.parse(event.data), campaign, [hero]);
+        if (heard?.state) restore(heard);
+      } catch {
+        // Not a copy: ignored.
+      }
+    });
   return () => {
     source.close();
   };
@@ -113,6 +139,16 @@ export function listenCards(
 /** The heroes' conditions from the book to the cards (ADR 0084): how many cards heard them. */
 export function sendConditions(room: string, message: RemoteConditions): Promise<number | null> {
   return post(room, 'conditions', message);
+}
+
+/** A card's kept state to the book, or its asking for the book's copy (ADR 0088). */
+export function sendKept(room: string, message: RemoteKept): Promise<number | null> {
+  return post(room, 'kept', message);
+}
+
+/** The book's copy of a hero back to the cards (ADR 0088): how many cards heard it. */
+export function sendRestore(room: string, message: RemoteKept): Promise<number | null> {
+  return post(room, 'restore', message);
 }
 
 /** What became of a sent roll: how many books heard it, or null when it did not get through. */

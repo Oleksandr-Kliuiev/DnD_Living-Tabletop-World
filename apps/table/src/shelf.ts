@@ -156,6 +156,12 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
       });
     }
   };
+  // The network came or went: each book says again whether it opens without one.
+  const onNetwork = () => {
+    void paintKeeping(shelf, books);
+  };
+  window.addEventListener('online', onNetwork);
+  window.addEventListener('offline', onNetwork);
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
   paintKeep();
@@ -170,6 +176,8 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   }
   return () => {
     unfind();
+    window.removeEventListener('online', onNetwork);
+    window.removeEventListener('offline', onNetwork);
     app.removeEventListener('click', onClick);
     app.removeEventListener('change', onChange);
   };

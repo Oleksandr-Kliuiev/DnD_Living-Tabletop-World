@@ -284,6 +284,34 @@
   font-weight: 600;
 }
 
+/* Where the hero is kept (offline Stage 1440, ADR 0088): a note under the header, a line at the foot. */
+.keep-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, rgb(0 0 0 / 30%));
+  color: var(--cream);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.keep-note[hidden] {
+  display: none;
+}
+.keep-note p {
+  margin: 0;
+}
+.keep-line {
+  margin: 14px 0 0;
+  color: var(--muted-d);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
 /* The players' phones on the DM's TV miniature */
 .monitor-phones {
   position: absolute;
