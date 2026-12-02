@@ -43,10 +43,10 @@
     },
     "sana-mel": {
       "gender": "f",
-      "build": "rogue-duelist",
+      "build": "monk-open-hand",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "oles-kray": {

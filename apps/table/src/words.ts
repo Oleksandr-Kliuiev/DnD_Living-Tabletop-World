@@ -66,6 +66,8 @@ export const WEAPONS: Readonly<
   longbow: { name: 'Длинный лук', dice: '1к8', type: 'колющий', ranged: true },
   'light-crossbow': { name: 'Лёгкий арбалет', dice: '1к8', type: 'колющий', ranged: true },
   spear: { name: 'Копьё', dice: '1к6', type: 'колющий' },
+  // A Monk's own (offline Stage 1633): its die grows with the level (`sheet.ts` `weaponRoll`).
+  unarmed: { name: 'Безоружный удар', dice: '1к6', type: 'дробящий', finesse: true },
 };
 
 const DAMAGE: Readonly<Record<string, string>> = {

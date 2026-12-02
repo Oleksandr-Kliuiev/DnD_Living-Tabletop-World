@@ -39,10 +39,23 @@
    build's armour class (10 + Dexterity + Constitution, a shield on top), the Extra Attack and
    Fast Movement in the sheet at the fifth level. A d12 for hit points.
 
+6. **The Monk** (Stage 1633): Martial Arts — the bare hand and a Monk's weapons strike on
+   Dexterity with the class's die, in the hero's attacks (`sheet.ts` `weaponRoll`); focus points,
+   one a level, with the Flurry of Blows, Patient Defense and Step of the Wind; Uncanny
+   Metabolism, Deflect Attacks, Slow Fall, Stunning Strike and the later features; the Warrior of
+   the Open Hand's technique, Wholeness of Body, Fleet Step and Quivering Palm. Unarmored Defense
+   by Wisdom and no shield, ten feet of speed in the build and more by the table, a second attack
+   at the fifth level. Taken from a Rogue.
+7. **Classes taken from one class share its heroes.** A book has one spare hero of a class, and
+   the Rogue's goes to a Monk, a Bard or a Ranger: a class takes its hero where the description
+   calls for it, and otherwise in a share of the books (`--share`), leaving the rest.
+
 ## Consequences
 
-- 40 books have a Barbarian. Thirteen do not: three have four heroes and the others one Fighter,
-  or all of them in the smallest party.
+- 20 books have a Monk. 40 books have a Barbarian, taken before the classes shared: the Paladin
+  and the Ranger will take some of those heroes where they fit better.
+- Thirteen books have no Barbarian: three have four heroes and the others one Fighter, or all of
+  them in the smallest party.
 - A hero's portrait and description were written for a Fighter; a Barbarian without armour may
   not look it. The file beside the editions is where a hero is given back.
 - A table that played a hero as a Fighter finds a Barbarian after the new pack: its card keeps

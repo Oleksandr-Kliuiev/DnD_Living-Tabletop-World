@@ -28,18 +28,41 @@ export const initiative = (sheet: Sheet): number => abilityMod(sheet, 'dex');
 
 export const passivePerception = (sheet: Sheet): number => 10 + skillBonus(sheet, 'perception');
 
+/** A Monk's weapons besides the bare hand: simple melee ones, and the light martial ones. */
+const MONK_WEAPONS = new Set([
+  'unarmed',
+  'quarterstaff',
+  'spear',
+  'dagger',
+  'mace',
+  'handaxe',
+  'shortsword',
+]);
+const MARTIAL_DIE: readonly (readonly [number, number])[] = [
+  [1, 6],
+  [5, 8],
+  [11, 10],
+  [17, 12],
+];
+
 export function weaponRoll(sheet: Sheet, id: string): { attack: number; damage: string } | null {
   const weapon = WEAPONS[id];
   if (!weapon) return null;
   const strength = abilityMod(sheet, 'str');
   const dexterity = abilityMod(sheet, 'dex');
+  // Martial Arts (offline Stage 1633): Dexterity, and the class's die where it is the larger.
+  const monk = sheet.classes.find((c) => c.classId === 'monk')?.level ?? 0;
+  const art = monk > 0 && MONK_WEAPONS.has(id);
   const used = weapon.ranged
     ? dexterity
-    : weapon.finesse
+    : weapon.finesse || art
       ? Math.max(strength, dexterity)
       : strength;
+  const sides = MARTIAL_DIE.reduce((die, [from, value]) => (monk >= from ? value : die), 0);
+  const own = Number(weapon.dice.split('к')[1] ?? 0);
+  const dice = art && sides > own ? `1к${String(sides)}` : weapon.dice;
   const plus = used === 0 ? '' : used > 0 ? `+${String(used)}` : `−${String(-used)}`;
-  return { attack: used + proficiency(sheet), damage: `${weapon.dice}${plus}` };
+  return { attack: used + proficiency(sheet), damage: `${dice}${plus}` };
 }
 
 export function spellPower(sheet: Sheet): { ability: Ability; attack: number; dc: number } | null {

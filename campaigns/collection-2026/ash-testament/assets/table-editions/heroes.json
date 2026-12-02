@@ -43,10 +43,10 @@
     },
     "leon-klyuch": {
       "gender": "m",
-      "build": "rogue-scout",
+      "build": "monk-wanderer",
       "weapons": [
-        "rapier",
-        "shortbow"
+        "unarmed",
+        "quarterstaff"
       ]
     },
     "ada-vyaz": {
