@@ -48,7 +48,7 @@
     },
     "dina-rat": {
       "gender": "f",
-      "build": "cleric-guardian",
+      "build": "paladin-guardian",
       "shield": false,
       "weapons": [
         "quarterstaff"

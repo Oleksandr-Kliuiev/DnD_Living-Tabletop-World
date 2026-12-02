@@ -81,3 +81,37 @@ export const MONK: Readonly<Record<string, Build>> = {
     signs: ['спокой', 'тих', 'медитац', 'дыхани', 'равновес', 'наставни', 'учител', 'терпел'],
   },
 };
+
+/** The Paladin's (offline Stage 1634): heavy armour, Charisma for the spells and the auras. */
+export const PALADIN: Readonly<Record<string, Build>> = {
+  'paladin-guardian': {
+    classId: 'paladin',
+    abilities: a(16, 10, 14, 8, 12, 16),
+    skills: ['athletics', 'insight', 'persuasion', 'religion'],
+    armor: 'chain-mail',
+    shield: true,
+    weapons: ['longsword', 'handaxe'],
+    spells: ['bless', 'shield-of-faith'],
+    signs: ['щит', 'клятв', 'страж', 'защитни', 'хранител', 'рыцар', 'обещан'],
+  },
+  'paladin-avenger': {
+    classId: 'paladin',
+    abilities: a(16, 12, 14, 10, 10, 15),
+    skills: ['athletics', 'intimidation', 'persuasion', 'medicine'],
+    armor: 'chain-mail',
+    shield: false,
+    weapons: ['warhammer', 'handaxe'],
+    spells: ['divine-smite', 'cure-wounds'],
+    signs: ['молот', 'судь', 'справедлив', 'честь', 'долг', 'закон', 'свидетел'],
+  },
+  'paladin-herald': {
+    classId: 'paladin',
+    abilities: a(15, 12, 14, 10, 10, 16),
+    skills: ['insight', 'persuasion', 'medicine', 'history'],
+    armor: 'scale-mail',
+    shield: true,
+    weapons: ['mace'],
+    spells: ['cure-wounds', 'bless'],
+    signs: ['знам', 'голос', 'слово', 'вестни', 'песн', 'служител', 'милосерд', 'утеш'],
+  },
+};

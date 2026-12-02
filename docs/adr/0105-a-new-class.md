@@ -50,10 +50,23 @@
    the Rogue's goes to a Monk, a Bard or a Ranger: a class takes its hero where the description
    calls for it, and otherwise in a share of the books (`--share`), leaving the rest.
 
+8. **The Paladin** (Stage 1634): Lay on Hands as a store of five hit points a level, marked in
+   fives; the Paladin's Smite; the Channel Divinity with Divine Sense and, from the ninth level,
+   Abjure Foes; the Faithful Steed; the Auras of Protection and Courage; Radiant Strikes; the Oath
+   of Devotion's Sacred Weapon, Aura of Devotion, Smite of Protection and Holy Nimbus. Heavy armour
+   and a shield in the builds, a second attack at the fifth level. Taken from a Cleric, sharing
+   the books with the Druid.
+9. **A class that casts brings its spells** (`player/spells-more.ts`): the spells the first four
+   classes did not have, and the class's set by level beside the two a build names. The build
+   gives the hero the class's slots at its level and its casting ability — unless none of the
+   book's own heroes casts a spell: a world without magic stays without it, and a Paladin there
+   has the hands and the auras but no slots.
+
 ## Consequences
 
-- 20 books have a Monk. 40 books have a Barbarian, taken before the classes shared: the Paladin
-  and the Ranger will take some of those heroes where they fit better.
+- 40 books have a Barbarian, 31 a Paladin (25 with spells, six in books without magic), 20 a
+  Monk. The Barbarians were taken before the classes shared and keep the Fighters' spare heroes:
+  the Ranger is taken from a Rogue.
 - Thirteen books have no Barbarian: three have four heroes and the others one Fighter, or all of
   them in the smallest party.
 - A hero's portrait and description were written for a Fighter; a Barbarian without armour may

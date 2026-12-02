@@ -51,7 +51,8 @@
     },
     "ada-vyaz": {
       "gender": "f",
-      "build": "cleric-pilgrim",
+      "build": "paladin-guardian",
+      "shield": false,
       "weapons": [
         "quarterstaff"
       ]

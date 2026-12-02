@@ -55,7 +55,7 @@
     },
     "timon-kroy": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "paladin-herald",
       "shield": false,
       "weapons": [
         "quarterstaff"

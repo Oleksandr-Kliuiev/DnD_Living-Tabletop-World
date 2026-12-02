@@ -4,6 +4,7 @@ import { CLASSES } from '../words.ts';
 import { abilityMod } from '../sheet.ts';
 import { berserker } from './classes/barbarian.ts';
 import { openHand } from './classes/monk.ts';
+import { devotion } from './classes/paladin.ts';
 import type { Feature } from './features.ts';
 
 /**
@@ -28,6 +29,7 @@ export const SUBCLASSES: Readonly<Record<string, Subclass>> = {
   wizard: { id: 'evoker', name: 'Воплотитель' },
   barbarian: { id: 'berserker', name: 'Путь берсерка' },
   monk: { id: 'open-hand', name: 'Воин открытой ладони' },
+  paladin: { id: 'devotion', name: 'Клятва преданности' },
 };
 
 /** The subclass of a class at a level, or null below the 3rd level or for another class. */
@@ -238,6 +240,8 @@ export function subclassFeatures(classId: string, at: number, sheet: Sheet): Fea
             ? berserker(at, sheet)
             : sub.id === 'open-hand'
               ? openHand(at, sheet)
-              : evoker(at, sheet);
+              : sub.id === 'devotion'
+                ? devotion(at, sheet)
+                : evoker(at, sheet);
   return list.map((f) => ({ ...f, from: sub.name }));
 }

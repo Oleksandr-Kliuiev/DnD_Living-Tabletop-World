@@ -50,7 +50,8 @@
     },
     "odar": {
       "gender": "m",
-      "build": "cleric-pilgrim",
+      "build": "paladin-herald",
+      "shield": false,
       "weapons": [
         "quarterstaff"
       ]
