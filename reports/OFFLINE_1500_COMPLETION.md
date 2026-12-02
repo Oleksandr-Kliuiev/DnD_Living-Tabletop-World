@@ -36,6 +36,11 @@ WebKit (8 skipped: they need a service worker's cache, which Playwright's WebKit
 Layout audit of this stage: the TV's menu and the slip at 1180, 766 and 390 — no finding of the
 slip's.
 
+On the library build of this branch (53 books, 536 MB; every book says its age): the printed hero
+sheets of every book at its largest party, at the book's own level and at the 20th — 784 sheets,
+the tallest 970 of 1047 px, none over a page. This closes what Stage 1470's report left unmeasured
+(before the spells the tallest was 1044).
+
 ## Not verified
 
 - A real smart TV's browser (whether it runs the client and its 3D dice at all), a real second
