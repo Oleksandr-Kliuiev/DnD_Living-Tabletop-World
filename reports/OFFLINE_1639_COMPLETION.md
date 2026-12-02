@@ -47,6 +47,12 @@ Authority: `reviews/OWNER_TABLE_QUEUE_3_2026-12-02.json`, work order
   1440 px: the layout audit finds no error. A pact slot marked, the Short Rest's sheet names the
   pact's slots, and the mark is gone after the rest.
 
+## After the pull request
+
+- The first run on GitHub stopped the journeys at their limit of 15 minutes with none failed
+  (196 of them passed by then): the step had taken 11 to 13 minutes on the stages before, and
+  this runner was slower. The limit is now 25 minutes (`.github/workflows`).
+
 ## Not checked
 
 - **No journey opens a Warlock's card**: the journeys build two books, and neither has a spare

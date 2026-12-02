@@ -121,7 +121,9 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Table journeys
-        timeout-minutes: 15
+        # About 210 journeys in two browsers take 11 to 14 minutes on a hosted runner, and more
+        # on a slow one (offline Stage 1639: a run stopped at the old limit of 15 with none failed).
+        timeout-minutes: 25
         run: pnpm run test:table
 
   passed:
