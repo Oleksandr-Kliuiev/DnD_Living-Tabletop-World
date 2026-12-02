@@ -50,3 +50,19 @@ the tallest 970 of 1047 px, none over a page. This closes what Stage 1470's repo
 
 - The count of screens in the slip follows the book's next word: up to 15 seconds late.
 - A book added from a file cannot be shown on another device.
+
+## After the deploy (2026-12-02)
+
+On the owner's «Да, слить и выложить»: PRs 155–160 merged in order, each retargeted to main after
+the one below it (main `2a368d8f`; all six had CI green). The library build of that tree went to
+`/opt/ltw-table/releases/2a368d8f` (`current`; `7cbcf9f9` and older kept), and the relay got the new
+`hub.ts` and `server.ts` (the old ones in `/opt/ltw-relay/src.bak-20261202-table-tv`). Checked on
+https://ltw.vardahei.tech: the page serves the new build, the relay is healthy and answers the new
+`table` and `screen` routes, the index has 53 books with their ages, and 31 journeys passed against
+the live site — the six stages' new ones (the age on the shelf, mending a fight, spells, «Как
+играть», a hero's name and the DM's level, a TV on another device through the real relay) with the
+fight, the phone's link, the heroes' copies, levels, the subclass and print. One journey could not
+run as written — it expects the small build's shelf of one book — and was checked by hand against
+the live shelf of 53: the three books for 8+, twenty for 12 and younger, «moon-pearl» among the
+light ones, a book removed by two presses, a state file loaded after the question. Not checked:
+phones, a smart TV and Safari at a real table.

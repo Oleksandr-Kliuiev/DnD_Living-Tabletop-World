@@ -11,17 +11,13 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   name and the level from the DM, 1500 the TV on another device. New campaign content (a
   one-evening adventure, a party of two) is put to the owner, not started. Merging and deploying
   stay the owner's.
-- Status: Stage 1450 on `claude/offline-1450-age-on-shelf` (PR 155, `work-orders/OFFLINE_1450.md`,
-  `reports/OFFLINE_1450_COMPLETION.md`); Stage 1460 on `claude/offline-1460-fight-mistakes`,
-  stacked on it (PR 156, ADR 0089, `reports/OFFLINE_1460_COMPLETION.md`); Stage 1470 on
-  `claude/offline-1470-spells`, stacked on 1460 (PR 157, ADR 0090,
-  `reports/OFFLINE_1470_COMPLETION.md`); Stage 1480 on `claude/offline-1480-how-to-play`, stacked on
-  1470 (PR 158, `reports/OFFLINE_1480_COMPLETION.md`); Stage 1490 on
-  `claude/offline-1490-hero-name-level`, stacked on 1480 (PR 159, ADR 0091, the relay's `table`
-  route, `reports/OFFLINE_1490_COMPLETION.md`); Stage 1500 on `claude/offline-1500-tv-elsewhere`,
-  stacked on 1490 (ADR 0092, the relay's `tv` and `screen` routes,
-  `reports/OFFLINE_1500_COMPLETION.md`). The list is done but for the new campaign content put to
-  the owner.
+- Status: Stages 1450–1500 merged on the owner's «Да, слить и выложить» as PRs 155–160 in order
+  (main `2a368d8f`, each with CI green) and deployed the same day: the static release
+  `/opt/ltw-table/releases/2a368d8f` and the relay's `hub.ts` and `server.ts` (routes `table`, `tv`,
+  `screen`). ADRs 0089–0092; reports `reports/OFFLINE_1450_COMPLETION.md` …
+  `reports/OFFLINE_1500_COMPLETION.md` (the last holds the stack's validation and the deploy). Left
+  of the list: the new campaign content put to the owner — a one-evening adventure for newcomers
+  and editions for a party of two.
 
 ## Request — the evening holds, 2026-12-02
 
