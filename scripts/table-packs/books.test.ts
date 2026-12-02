@@ -30,7 +30,7 @@ describe('the library as table packs', () => {
       heroes: { sheet: { abilities: unknown }; code?: string }[];
       people: unknown[];
       places: Record<string, { name: string }>;
-      encounters: { foes: Record<string, unknown> }[];
+      encounters: { key: string; foes: Record<string, unknown> }[];
       parties: { size: number; party: string[]; encounters: { foes: Record<string, unknown> }[] }[];
       defaultSize: number;
       cover: unknown;
@@ -61,5 +61,24 @@ describe('the library as table packs', () => {
       expect(party.encounters).toHaveLength(b.encounters.length);
       expect(party.encounters.every((fight) => Object.keys(fight.foes).length > 0)).toBe(true);
     }
+    // Each fight of an evening stands on one of its scenes (offline Stage 1510).
+    const scenes = book as unknown as {
+      chapters: { encounters: string[]; pages: { encounters?: string[] }[] }[];
+    };
+    for (const chapter of scenes.chapters) {
+      const onScenes = chapter.pages.flatMap((page) => page.encounters ?? []);
+      expect(onScenes.toSorted()).toEqual(
+        chapter.encounters.filter((key) => b.encounters.some((f) => f.key === key)).toSorted(),
+      );
+    }
+  });
+
+  it('puts the starter book’s first fight on the scene at the gate, not at the feast', async () => {
+    const spec = books.find((book) => book.id === 'lighthouse');
+    if (!spec) throw new Error('no lighthouse');
+    const { book } = await buildBook(root, spec, { encode: false });
+    const first = (book as unknown as { chapters: { pages: { encounters?: string[] }[] }[] })
+      .chapters[0];
+    expect(first?.pages.map((page) => page.encounters ?? [])).toEqual([[], [], ['dock-keepers']]);
   });
 });

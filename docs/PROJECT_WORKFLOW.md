@@ -2,6 +2,17 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — the second readiness pass, 2026-12-02
+
+- Owner: «Давай может еще хорошенько подумаем, чего нам не хватает для комфортной игры», then
+  «Делай 5, 6, 7, 14» (`reviews/OWNER_TABLE_SECOND_PASS_2026-12-02.json`, which lists all seventeen
+  findings): four stages, each its own pull request stacked on the one before — offline 1510 a
+  fight stands on its own scene, 1520 the book shows what its pack already says, 1530 reading
+  ahead is not playing, 1540 saving from the book, copies on the device and a word about an
+  update. The other findings are not authorized. Merging and deploying stay the owner's.
+- Status: Stage 1510 done on `claude/offline-1510-fight-on-its-scene`
+  (`reports/OFFLINE_1510_COMPLETION.md`); not merged.
+
 ## Request — the rest of the weak places, 2026-12-02
 
 - Owner: «продолжаем работать над списком "Что мешает игре"»
