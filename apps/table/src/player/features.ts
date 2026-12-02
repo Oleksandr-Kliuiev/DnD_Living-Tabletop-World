@@ -7,6 +7,7 @@ import { druid } from './classes/druid.ts';
 import { monk } from './classes/monk.ts';
 import { paladin } from './classes/paladin.ts';
 import { ranger } from './classes/ranger.ts';
+import { sorcerer } from './classes/sorcerer.ts';
 import { subclassFeatures } from './subclass.ts';
 
 /**
@@ -321,6 +322,8 @@ export function featuresAt(sheet: Sheet): Feature[] {
           return bard(level, sheet);
         case 'druid':
           return druid(level, sheet);
+        case 'sorcerer':
+          return sorcerer(level, sheet);
         default:
           return [];
       }

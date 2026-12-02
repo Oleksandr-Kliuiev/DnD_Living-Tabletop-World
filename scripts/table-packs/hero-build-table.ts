@@ -75,7 +75,8 @@ export interface Build {
     | 'paladin'
     | 'ranger'
     | 'bard'
-    | 'druid';
+    | 'druid'
+    | 'sorcerer';
   readonly abilities: Abilities;
   readonly skills: readonly string[];
   readonly expertise?: readonly string[];
@@ -258,6 +259,14 @@ export const CLASS: Readonly<
     shields: true,
     magicOnly: true,
   },
+  sorcerer: {
+    die: 6,
+    saves: ['con', 'cha'],
+    caster: true,
+    casting: 'cha',
+    shields: false,
+    magicOnly: true,
+  },
   monk: {
     die: 8,
     saves: ['str', 'dex'],
@@ -275,4 +284,5 @@ export const ORIGIN: Readonly<Partial<Record<Build['classId'], Build['classId']>
   ranger: 'rogue',
   bard: 'rogue',
   druid: 'cleric',
+  sorcerer: 'wizard',
 };

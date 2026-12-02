@@ -54,7 +54,7 @@ describe('the Druid on the card', () => {
     expect([2, 6, 17].map((level) => uses(level)?.max)).toEqual([2, 3, 4]);
     expect(uses(3)?.recharge).toBe('short-one');
     expect(feature(3, 'wild-shape')?.text).toContain('до 1/4, без полёта — на 1 ч');
-    expect(feature(3, 'wild-shape')?.text).toContain('3 временных хитов');
+    expect(feature(3, 'wild-shape')?.text).toContain('3 временных хита');
     expect(feature(8, 'wild-shape')?.text).toContain('до 1, можно летающего — на 4 ч');
     // The Land's Aid spends a shape; its dice grow at the tenth and the fourteenth level.
     expect([3, 10, 14].map((level) => feature(level, 'lands-aid')?.action)).toEqual([
