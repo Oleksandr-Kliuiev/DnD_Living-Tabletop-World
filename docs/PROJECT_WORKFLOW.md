@@ -8,8 +8,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   offline 1410 (the SRD subclass on the card, ADR 0085), 1420 (the path through the evenings, ADR
   0086), 1430 (printing to paper, ADR 0087), each its own pull request. Merging and deploying stay
   the owner's.
-- Status: Stage 1410 PR 149 (`claude/offline-1410-subclasses`); Stage 1420 on
-  `claude/offline-1420-evening-path` stacked on it, report `reports/OFFLINE_1420_COMPLETION.md`.
+- Status: Stage 1410 PR 149, Stage 1420 PR 150 (stacked on 149); Stage 1430 on
+  `claude/offline-1430-print` stacked on 1420, report `reports/OFFLINE_1430_COMPLETION.md`.
 
 ## Request — four more stages for the table, 2026-12-01
 

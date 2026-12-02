@@ -23,9 +23,11 @@ import './styles/find.css';
 import './styles/journal.css';
 import './styles/room.css';
 import './styles/path.css';
+import './styles/print.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
+import { mountPrint } from './print/print.ts';
 import { h, must } from './html.ts';
 import { bookIds, openBook } from './packs/library.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';
@@ -40,7 +42,8 @@ import { joinRoom, splitRoom } from './remote/room.ts';
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
  * DM's book, the TV and the player's screen of a book, chosen by a plain hash (#dm-<book>,
- * #tv-<book>, #player-<book>[-<hero>]). Nothing here talks to a server.
+ * #tv-<book>, #player-<book>[-<hero>]), and its pages to print (#print-<book>, Stage 1430). Nothing
+ * here talks to a server.
  */
 const app = must<HTMLElement>(document, '#app');
 let leave: (() => void) | null = null;
@@ -51,7 +54,7 @@ async function route(
   const hash = decodeURIComponent(fragment.replace(/^#/, ''));
   // Longest first: one book's id may begin another's.
   const ids = (await bookIds()).sort((a, b) => b.length - a.length);
-  for (const screen of ['dm', 'tv', 'player']) {
+  for (const screen of ['dm', 'tv', 'player', 'print']) {
     for (const id of ids) {
       const prefix = `${screen}-${id}`;
       if (hash === prefix) return { screen, campaign: id, rest: '' };
@@ -111,6 +114,8 @@ async function render(): Promise<void> {
   document.title = `${campaign.title} · ${screen === 'dm' ? 'книга мастера' : screen === 'tv' ? 'телевизор' : 'игрок'}`;
   if (screen === 'dm') {
     leave = mountBook(app, atTable(campaign));
+  } else if (screen === 'print') {
+    leave = mountPrint(app, atTable(campaign));
   } else if (screen === 'tv') {
     const tv = mountTv(app, campaign.id, { embedded: false });
     leave = tv.destroy;
