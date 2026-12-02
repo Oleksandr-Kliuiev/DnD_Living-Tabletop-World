@@ -2,6 +2,20 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — critics over the campaigns' stories, 2026-11-30
+
+- Owner: «задача - запустить критиков для анализа сюжетов, сюжетный поворотов, описаний, диалогов,
+  развилок всех кампаний проекта», then «Fix the nine» (`reviews/OWNER_CAMPAIGN_CRITICS_2026-11-30.json`).
+  Analysis of all 55 books, then the nine critical findings fixed in the texts; the rest of the
+  report's plan is not authorized.
+- Status: done on `claude/campaign-story-critique`, not committed until the owner says. Report
+  `reports/CAMPAIGN_STORY_CRITIQUE_2026-11-30.md` (scores, the library's repetitions, the plan, a
+  page per book under `reports/evidence/campaign-story-critique-2026-11-30/`). The nine findings
+  are fixed in eight books (basalt-bloom, dragon-retirement, copper-canyon, museum-midnight,
+  quiet-exchange, room-608, strike-fund, Ravenford); each repair was read again by an independent
+  reader. New tool `scripts/campaign-text/spread.py`: since the studio's builders left, it is how
+  a text changes in the source and in every copy the table reads.
+
 ## Request — queue 3, the game inside the books, 2026-12-02
 
 - Owner: «приступаем к очереди 3» and four answers (`reviews/OWNER_TABLE_QUEUE_3_2026-12-02.json`):
