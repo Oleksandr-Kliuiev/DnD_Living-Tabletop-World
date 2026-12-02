@@ -177,8 +177,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       },
       status: {
         heroes: campaign.heroes.map((hero) => hero.key),
-        take: (status) => {
-          phones.heard(status.hero);
+        take: (status, device) => {
+          phones.heard(status.hero, device);
           if (fightStatus(campaign, status)) redrawFight();
         },
       },

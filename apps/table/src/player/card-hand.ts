@@ -36,6 +36,8 @@ export function bindHand(host: HandHost): {
   readonly gift: (gift: Gift) => void;
   readonly ask: (ask: Ask) => void;
   readonly rest: (rest: Rest) => void;
+  /** Another phone opened this hero too (offline Stage 1590). */
+  readonly twice: () => void;
   readonly stop: () => void;
 } {
   const { root, campaign, hero } = host;
@@ -69,6 +71,7 @@ export function bindHand(host: HandHost): {
   };
   let asked: Ask | null = null;
   let called: Rest['rest'] | null = null;
+  let twiceAt = 0;
 
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element;
@@ -146,6 +149,15 @@ export function bindHand(host: HandHost): {
         ['rest', 'Отдохнуть'],
         ['later', 'Позже'],
       ]);
+    },
+    twice: () => {
+      // The book says it a few times; the card shows it once a minute at most.
+      if (Date.now() - twiceAt < 60_000) return;
+      twiceAt = Date.now();
+      say(
+        'Этого героя открыл ещё один телефон. Договоритесь, кто им играет: второй игрок берёт другого героя у мастера.',
+        [['ok', 'Понятно']],
+      );
     },
     stop: () => {
       root.removeEventListener('click', onClick);

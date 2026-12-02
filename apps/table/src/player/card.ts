@@ -28,6 +28,7 @@ import { d20Penalty, rollMode, speedOf } from './ailments.ts';
 import { keepAwake } from '../awake.ts';
 import { takeDamage, type Kept } from './hero-state.ts';
 import { bindKeep } from './card-keep.ts';
+import { thisDevice } from './device.ts';
 import { spellsPanel } from './card-spells.ts';
 import { helpChip } from './card-help.ts';
 import { levelLed, tableHeard } from './card-table.ts';
@@ -262,6 +263,7 @@ export function mountPlayer(
       hp: kept.hp,
       max,
       saves: kept.saves ?? NO_SAVES,
+      device: thisDevice(),
     }).then((count) => {
       answered(n, count);
     });

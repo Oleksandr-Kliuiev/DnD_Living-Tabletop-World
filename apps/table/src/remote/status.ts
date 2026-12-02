@@ -12,6 +12,31 @@ export interface RemoteStatus {
   readonly hp: number;
   readonly max: number;
   readonly saves: { readonly ok: number; readonly fail: number };
+  /** The device that speaks: a random word of its own, kept on it (offline Stage 1590). */
+  readonly device?: string;
+}
+
+/** The device a status came from, when it says one; the book tells two phones on one hero by it. */
+export function readDevice(value: unknown): string | null {
+  const device =
+    typeof value === 'object' && value !== null
+      ? (value as Record<string, unknown>)['device']
+      : null;
+  return typeof device === 'string' && /^[a-z0-9]{6,16}$/.test(device) ? device : null;
+}
+
+/** This device's own word, made once and kept. */
+export function deviceWord(
+  get: (key: string) => string | null,
+  set: (key: string, value: string) => void,
+): string {
+  const kept = get('device');
+  if (kept && /^[a-z0-9]{6,16}$/.test(kept)) return kept;
+  const bytes = new Uint8Array(5);
+  crypto.getRandomValues(bytes);
+  const made = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  set('device', made);
+  return made;
 }
 
 const whole = (x: unknown, max: number): x is number =>

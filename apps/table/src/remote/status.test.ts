@@ -1,26 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
-import { readRemoteStatus } from './status.ts';
+import { deviceWord, readDevice } from './status.ts';
 
-const good = { v: 1, campaign: 'c', hero: 'finn', hp: 4, max: 20, saves: { ok: 0, fail: 1 } };
-
-describe('a hero’s status from the relay', () => {
-  it('takes a hero of the book with whole numbers in range', () => {
-    expect(readRemoteStatus(good, 'c', ['finn'], 7)).toEqual({
-      hero: 'finn',
-      hp: 4,
-      max: 20,
-      saves: { ok: 0, fail: 1 },
-      at: 7,
-    });
+describe('the device a hero’s status comes from', () => {
+  it('is read only when well-formed', () => {
+    expect(readDevice({ device: 'a1b2c3d4e5' })).toBe('a1b2c3d4e5');
+    expect(readDevice({ device: 'A1' })).toBeNull();
+    expect(readDevice({})).toBeNull();
+    expect(readDevice('a1b2c3d4e5')).toBeNull();
+    expect(readDevice(null)).toBeNull();
   });
 
-  it('refuses another book, another hero, and numbers out of range', () => {
-    expect(readRemoteStatus(good, 'other', ['finn'])).toBeNull();
-    expect(readRemoteStatus(good, 'c', ['asya'])).toBeNull();
-    expect(readRemoteStatus({ ...good, hp: 21 }, 'c', ['finn'])).toBeNull();
-    expect(readRemoteStatus({ ...good, hp: 1.5 }, 'c', ['finn'])).toBeNull();
-    expect(readRemoteStatus({ ...good, saves: { ok: 4, fail: 0 } }, 'c', ['finn'])).toBeNull();
-    expect(readRemoteStatus('x', 'c', ['finn'])).toBeNull();
+  it('is made once on a device and kept', () => {
+    const kept = new Map<string, string>();
+    const get = (key: string) => kept.get(key) ?? null;
+    const set = (key: string, value: string) => {
+      kept.set(key, value);
+    };
+    const first = deviceWord(get, set);
+    expect(first).toMatch(/^[a-z0-9]{10}$/);
+    expect(deviceWord(get, set)).toBe(first);
+    // A word that is not one is made anew.
+    kept.set('device', 'NOT A WORD');
+    expect(deviceWord(get, set)).not.toBe('NOT A WORD');
   });
 });

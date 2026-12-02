@@ -76,7 +76,7 @@ export function bindTell(host: HandHost): {
       } else if (word.kind === 'rest') {
         const rest = readRest(word.body);
         if (rest) hand.rest(rest);
-      }
+      } else if (word.kind === 'twice') hand.twice();
     },
     stop: () => {
       window.clearTimeout(stale);

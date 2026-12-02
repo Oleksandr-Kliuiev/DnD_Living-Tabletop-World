@@ -10,10 +10,13 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   shorter card (9), 1570 the DM hands a player things and asks a phone for a roll (10), 1580 a rest
   for all, damage to several, a hero's saving throw (11), 1590 handing the heroes out (12). Queues
   2 and 3 and finding 17 are not authorized. Merging and deploying stay the owner's.
-- Status: Stages 1550–1580 done on `claude/offline-1550-your-turn` (ADR 0095),
-  `claude/offline-1560-shorter-card`, `claude/offline-1570-hand-to-a-player` (ADR 0096) and
-  `claude/offline-1580-rest-area-saves`; reports `reports/OFFLINE_1550_COMPLETION.md` …
-  `reports/OFFLINE_1580_COMPLETION.md`; not merged.
+- Status: Stages 1550–1590 done, each on its own branch stacked on the one before
+  (`claude/offline-1550-your-turn`, `claude/offline-1560-shorter-card`,
+  `claude/offline-1570-hand-to-a-player`, `claude/offline-1580-rest-area-saves`,
+  `claude/offline-1590-handing-heroes-out`); ADRs 0095–0097; reports
+  `reports/OFFLINE_1550_COMPLETION.md` … `reports/OFFLINE_1590_COMPLETION.md` (the last holds the
+  stack's validation and the layout audit). Not merged, not deployed; a deploy needs the relay's
+  `hub.ts` and `server.ts` with the client (the route `tell`, a status's `device`).
 
 ## Request — the second readiness pass, 2026-12-02
 

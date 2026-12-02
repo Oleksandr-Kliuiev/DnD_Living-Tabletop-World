@@ -1,6 +1,8 @@
 import type { Campaign } from '../data.ts';
-import { h, must } from '../html.ts';
-import { relayAvailable } from '../remote/relay.ts';
+import { h, must, raw, type Html } from '../html.ts';
+import { newId } from '../remote/hand.ts';
+import { relayAvailable, sendTell } from '../remote/relay.ts';
+import { tableRoom } from '../remote/room.ts';
 
 /**
  * The players' phones in the DM's book (offline Stage 1350): a badge on the TV's miniature with how
@@ -11,10 +13,38 @@ import { relayAvailable } from '../remote/relay.ts';
  */
 const FRESH_MS = 75_000;
 const LOST_AFTER_MS = 5_000;
+const TWICE_TIMES = 4;
+const TWICE_EVERY_MS = 4_000;
+
+/**
+ * Which devices spoke for a hero lately (offline Stage 1590): a card's status says its device, so
+ * the Heroes page shows whose phone is there, and two phones on one hero are told apart.
+ */
+const seats = new Map<string, Map<string, number>>();
+
+/** How many devices hold the hero now: 0, 1, or 2 for «more than one». */
+export function seatOf(campaign: string, hero: string, now: number = Date.now()): 0 | 1 | 2 {
+  const devices = seats.get(`${campaign}:${hero}`);
+  const fresh = devices ? [...devices.values()].filter((at) => now - at < FRESH_MS).length : 0;
+  return fresh > 1 ? 2 : fresh === 1 ? 1 : 0;
+}
+
+const SEAT_WORDS: readonly string[] = [
+  'Телефон игрока не на связи',
+  'Телефон игрока на связи',
+  'Героя открыли два телефона',
+];
+
+/** The line on a hero's page; `bindPhones` keeps it fresh. Nothing where there is no relay. */
+export function seatLine(campaign: string, hero: string): Html {
+  if (!relayAvailable()) return raw('');
+  const seat = seatOf(campaign, hero);
+  return h`<p class="hero-seat" data-seat="${seat}" data-hero="${hero}">${SEAT_WORDS[seat] ?? ''}</p>`;
+}
 
 export interface Phones {
   readonly link: (up: boolean) => void;
-  readonly heard: (hero: string) => void;
+  readonly heard: (hero: string, device?: string | null) => void;
   /** Someone at the table asks for a pause (offline Stage 1360): a notice until the DM answers it. */
   readonly pause: () => void;
   readonly stop: () => void;
@@ -65,6 +95,7 @@ export function bindPhones(
   const help = must<HTMLElement>(root, '.monitor-phones-help');
   const heroes = new Set(campaign.heroes.map((hero) => hero.key));
   const seen = new Map<string, number>();
+  const doubled = new Map<string, { readonly times: number; readonly at: number }>();
   let up: boolean | null = null;
   let everUp = false;
   let lost = 0;
@@ -86,8 +117,33 @@ export function bindPhones(
     badge.setAttribute('aria-label', words);
     help.hidden = false;
     help.textContent = words;
+    // The Heroes page's lines, and two phones on one hero said once to the DM and to both cards.
+    for (const line of root.querySelectorAll<HTMLElement>('.hero-seat[data-hero]')) {
+      const seat = seatOf(campaign.id, line.dataset['hero'] ?? '', now);
+      line.dataset['seat'] = String(seat);
+      line.textContent = SEAT_WORDS[seat] ?? '';
+    }
+    for (const hero of campaign.heroes) {
+      const told = doubled.get(hero.key);
+      if (seatOf(campaign.id, hero.key, now) !== 2) {
+        doubled.delete(hero.key);
+        continue;
+      }
+      if (!told)
+        toast(`Героя «${hero.name}» открыли два телефона: пусть договорятся, кто им играет.`);
+      // Said to the cards a few times: the phone that just opened is not listening yet.
+      if (told && (told.times >= TWICE_TIMES || now - told.at < TWICE_EVERY_MS)) continue;
+      doubled.set(hero.key, { times: (told?.times ?? 0) + 1, at: now });
+      void sendTell(tableRoom(campaign.id), {
+        v: 1,
+        campaign: campaign.id,
+        kind: 'twice',
+        to: hero.key,
+        body: { id: newId() },
+      });
+    }
   };
-  const timer = window.setInterval(paint, 10_000);
+  const timer = window.setInterval(paint, 5_000);
   paint();
   return {
     link: (isUp) => {
@@ -110,8 +166,13 @@ export function bindPhones(
         paint();
       }, LOST_AFTER_MS);
     },
-    heard: (hero) => {
-      seen.set(hero, Date.now());
+    heard: (hero, device) => {
+      const now = Date.now();
+      seen.set(hero, now);
+      const key = `${campaign.id}:${hero}`;
+      const devices = seats.get(key) ?? new Map<string, number>();
+      devices.set(device ?? '', now);
+      seats.set(key, devices);
       paint();
     },
     pause: calls.show,
