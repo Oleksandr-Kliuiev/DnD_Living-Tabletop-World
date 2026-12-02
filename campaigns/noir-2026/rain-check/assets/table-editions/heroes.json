@@ -2,28 +2,63 @@
   "schemaVersion": 1,
   "heroes": {
     "lada-osher": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "gleb-shor": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-scout",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "roman-ivren": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "marta-bess": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-healer",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "stasya-gran": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "mark-sel": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-artificer",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "yana-renk": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-duelist",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "timon-kroy": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-guardian",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     }
   }
 }

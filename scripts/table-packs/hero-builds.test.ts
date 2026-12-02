@@ -1,0 +1,189 @@
+import { describe, expect, it } from 'vitest';
+
+import { SKILLS, WEAPONS } from '../../apps/table/src/words.ts';
+import {
+  ARMOR,
+  BUILDS,
+  armorClass,
+  bearsArms,
+  chooseBuilds,
+  gearOf,
+  sheetWith,
+} from './hero-builds.ts';
+
+const sheet = (classId: string, level = 3) => ({
+  classes: [{ classId, level }],
+  abilities: { str: 16, dex: 12, con: 16, int: 10, wis: 12, cha: 10 },
+  hitPoints: { max: 31, current: 31 },
+  armorClass: 11,
+  skills: { proficient: ['athletics'], expertise: [] as string[] },
+  weapons: ['longsword', 'handaxe'],
+  savingThrows: ['str', 'con'],
+});
+
+describe('a hero’s build', () => {
+  it('knows every weapon, armour and skill it names', () => {
+    for (const [id, build] of Object.entries(BUILDS)) {
+      for (const weapon of build.weapons) expect(WEAPONS[weapon], `${id}: ${weapon}`).toBeDefined();
+      for (const skill of [...build.skills, ...(build.expertise ?? [])])
+        expect(SKILLS[skill], `${id}: ${skill}`).toBeDefined();
+      if (build.armor) expect(ARMOR[build.armor], id).toBeDefined();
+      expect(build.expertise?.every((skill) => build.skills.includes(skill)) ?? true).toBe(true);
+      // The six abilities: no more than the editions' own sheets had (76 to 78).
+      const total = Object.values(build.abilities).reduce((sum, n) => sum + n, 0);
+      expect(total, id).toBeLessThanOrEqual(78);
+      expect(total, id).toBeGreaterThanOrEqual(74);
+      expect(Math.max(...Object.values(build.abilities)), id).toBeLessThanOrEqual(16);
+    }
+  });
+
+  it('gives each class three builds, and a class its armour', () => {
+    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard'])
+      expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
+    const wears = (classId: string) =>
+      new Set(
+        Object.values(BUILDS)
+          .filter((b) => b.classId === classId)
+          .map((b) => b.armor),
+      );
+    expect([...wears('wizard')]).toEqual([null]);
+    expect([...wears('rogue')]).toEqual(['leather']);
+    expect(
+      Object.values(BUILDS)
+        .filter((b) => b.shield)
+        .map((b) => b.classId),
+    ).toEqual(['fighter', 'cleric', 'cleric']);
+  });
+
+  it('counts armour class by the rules', () => {
+    const ac = (id: string, shield?: boolean) => {
+      const build = BUILDS[id];
+      return build ? armorClass(build, shield ?? build.shield) : 0;
+    };
+    // Chain mail takes no Dexterity; a shield adds two.
+    expect(ac('fighter-defender')).toBe(18);
+    expect(ac('fighter-striker')).toBe(16);
+    // Studded leather takes all of it.
+    expect(ac('fighter-marksman')).toBe(15);
+    expect(ac('rogue-duelist')).toBe(14);
+    // A chain shirt takes Dexterity up to two.
+    expect(ac('cleric-healer')).toBe(16);
+    expect(ac('cleric-healer', false)).toBe(14);
+    expect(ac('cleric-pilgrim')).toBe(15);
+    expect(ac('cleric-guardian')).toBe(16);
+    expect(ac('wizard-scholar')).toBe(12);
+    expect(ac('wizard-sage')).toBe(11);
+  });
+});
+
+describe('the sheet a build makes', () => {
+  it('lays the build over the edition’s sheet', () => {
+    const made = sheetWith(sheet('fighter'), { build: 'fighter-striker' });
+    expect(made).toMatchObject({
+      armorClass: 16,
+      // d10 at the first level, six a level after, Constitution +2 a level.
+      hitPoints: { max: 28, current: 28 },
+      weapons: ['warhammer', 'handaxe'],
+      skills: { proficient: ['athletics', 'intimidation', 'insight'], expertise: [] },
+      savingThrows: ['str', 'con'],
+    });
+    // A wizard of the fifth level: d6, four a level after, Constitution +2.
+    expect(sheetWith(sheet('wizard', 5), { build: 'wizard-scholar' }).hitPoints.max).toBe(32);
+  });
+
+  it('keeps the hero’s own weapons and shield where the entry says so', () => {
+    const made = sheetWith(sheet('cleric'), {
+      build: 'cleric-healer',
+      shield: false,
+      weapons: ['quarterstaff'],
+    });
+    expect(made).toMatchObject({ armorClass: 14, weapons: ['quarterstaff'] });
+  });
+
+  it('leaves the sheet as it was for no build, an unknown one, or another class’s', () => {
+    const own = sheet('fighter');
+    expect(sheetWith(own, undefined)).toBe(own);
+    expect(sheetWith(own, { build: 'fighter-dragon' })).toBe(own);
+    expect(sheetWith(own, { build: 'wizard-scholar' })).toBe(own);
+  });
+});
+
+describe('the armour among a hero’s things', () => {
+  it('is named by the book: arms where the heroes bear them, plain clothes where not', () => {
+    expect(gearOf({ build: 'fighter-defender' }, false)).toEqual([
+      {
+        key: 'gear-armor',
+        name: 'Кольчуга',
+        description: 'Тяжёлый доспех: КД 16.',
+        art: 'items/watchman-mail',
+      },
+      {
+        key: 'gear-shield',
+        name: 'Щит',
+        description: 'КД +2, пока щит в руке.',
+        art: 'items/stag-shield',
+      },
+    ]);
+    expect(gearOf({ build: 'rogue-scout' }, true)).toEqual([
+      {
+        key: 'gear-armor',
+        name: 'Плотная дорожная одежда',
+        description: 'Защищает как лёгкий доспех: КД 11 + Ловкость.',
+        art: 'items/traveller-jerkin',
+      },
+    ]);
+    expect(gearOf({ build: 'cleric-healer', shield: false }, true).map((g) => g.name)).toEqual([
+      'Стёганая рабочая куртка',
+    ]);
+    expect(gearOf({ build: 'wizard-sage' }, false)).toEqual([]);
+    expect(gearOf(undefined, false)).toEqual([]);
+  });
+});
+
+describe('builds chosen for a book’s heroes', () => {
+  const hero = (key: string, classId: string, description: string, weapons = ['quarterstaff']) => ({
+    key,
+    classId,
+    description,
+    weapons,
+  });
+
+  it('tells a book of arms from one without', () => {
+    expect(bearsArms(['Круглый щит и меч.', 'Короткий лук за спиной.', 'Тетрадь.'])).toBe(true);
+    expect(bearsArms(['Круглый щит с листом.', 'Высокий каблук.', 'Тетрадь и очки.'])).toBe(false);
+  });
+
+  it('follows the description, and gives no build twice to heroes of one class', () => {
+    const chosen = chooseBuilds([
+      hero('a', 'fighter', 'Охотница с длинным луком и ножом.'),
+      hero('b', 'fighter', 'Кузнец с тяжёлым молотом и мечом.'),
+      hero('c', 'fighter', 'Высокий воин в плаще.'),
+      hero('d', 'fighter', 'Четвёртый воин.'),
+      hero('e', 'cleric', 'Жрица с посохом странницы.'),
+      hero('f', 'wizard', 'Маг с линзой и приборами.'),
+      hero('g', 'bard', 'Певец.'),
+    ]);
+    expect(chosen).toEqual({
+      a: { build: 'fighter-marksman' },
+      b: { build: 'fighter-striker' },
+      c: { build: 'fighter-defender' },
+      // A fourth of the class begins the round again.
+      d: { build: 'fighter-defender' },
+      e: { build: 'cleric-pilgrim' },
+      f: { build: 'wizard-artificer' },
+    });
+  });
+
+  it('keeps the weapons of a book without arms, and a shield only where one is described', () => {
+    const chosen = chooseBuilds([
+      hero('a', 'fighter', 'Плотное пальто и трость. Организатор артели.', ['quarterstaff']),
+      hero('b', 'fighter', 'Дворф с круглым щитом и улыбкой.', ['longsword', 'handaxe']),
+      hero('c', 'cleric', 'Тёмный шарф и нотная тетрадь.', ['quarterstaff']),
+    ]);
+    expect(chosen).toEqual({
+      a: { build: 'fighter-striker', weapons: ['quarterstaff'] },
+      b: { build: 'fighter-defender', weapons: ['longsword', 'handaxe'] },
+      c: { build: 'cleric-healer', shield: false, weapons: ['quarterstaff'] },
+    });
+  });
+});

@@ -9,3 +9,8 @@ allocator. No future situation is an executed fact. Art provenance and hashes be
 `assets/table-editions/heroes.json` (offline Stage 1630) says of each hero what the table needs
 and no edition says — first its `gender` (`m`/`f`), read from the hero's name, description and
 portrait. A new hero gets an entry; `scripts/table-packs/books.test.ts` fails without one.
+Since offline Stage 1631 the same file names each hero's `build` (`scripts/table-packs/hero-builds.ts`
+`BUILDS`), with `shield` and `weapons` where the hero differs: the pack's sheet — abilities,
+skills, weapons, armour class, hit points — is worked out from it, not from the edition's own
+numbers. `node scripts/hero-builds/cli.ts` names a build for a hero that has none; one written by
+hand is kept.

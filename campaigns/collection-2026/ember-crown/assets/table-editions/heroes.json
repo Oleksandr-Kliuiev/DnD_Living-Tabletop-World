@@ -2,28 +2,36 @@
   "schemaVersion": 1,
   "heroes": {
     "tarna-brik": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender"
     },
     "ollir-pen": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist"
     },
     "radeya-list": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-guardian"
     },
     "demek-harr": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar"
     },
     "vonda-kress": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker"
     },
     "sunya-fert": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout"
     },
     "nel-tor": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-healer"
     },
     "irsa-med": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-sage"
     }
   }
 }

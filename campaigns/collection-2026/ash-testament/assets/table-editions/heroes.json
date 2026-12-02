@@ -2,28 +2,66 @@
   "schemaVersion": 1,
   "heroes": {
     "nika-roi": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender",
+      "shield": false,
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     },
     "stas-remen": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-charmer",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "vera-klen": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-healer",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "mark-ostrov": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "yara-som": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-marksman",
+      "weapons": [
+        "longsword",
+        "handaxe"
+      ]
     },
     "leon-klyuch": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-scout",
+      "weapons": [
+        "rapier",
+        "shortbow"
+      ]
     },
     "ada-vyaz": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-pilgrim",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "osip-len": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-sage",
+      "weapons": [
+        "quarterstaff"
+      ]
     }
   }
 }

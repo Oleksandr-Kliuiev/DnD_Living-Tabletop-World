@@ -11,9 +11,11 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 - Order of work (the session's): 1630 who plays; 1631 the heroes' builds within the four classes;
   1632–1639 one new class each (barbarian, monk, paladin, ranger, bard, druid, sorcerer, warlock);
   1640 the fights; 1650 the levels.
-- Status: Stage 1630 done on `claude/offline-1630-hero-builds`, stacked on
-  `claude/offline-1620-older-screens` (ADR 0101, report `reports/OFFLINE_1630_COMPLETION.md`).
-  Stages 1631–1650 not begun. Not deployed.
+- Status: Stages 1600–1620 merged (main, PRs 172–174). Stage 1630 done on
+  `claude/offline-1630-hero-builds` (PR 175, ADR 0101, report
+  `reports/OFFLINE_1630_COMPLETION.md`). Stage 1631 done on `claude/offline-1631-builds`, stacked on
+  it (ADR 0102, report `reports/OFFLINE_1631_COMPLETION.md`). Stages 1632–1650 not begun; before
+  1632 the owner is asked which books get the new classes. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 

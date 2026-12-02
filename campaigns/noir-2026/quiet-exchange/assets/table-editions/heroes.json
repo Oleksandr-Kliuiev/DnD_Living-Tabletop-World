@@ -2,28 +2,63 @@
   "schemaVersion": 1,
   "heroes": {
     "anna-rudneva": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-healer",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "ilya-melov": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "kira-osokina": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "lev-narets": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "tamara-zorn": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-guardian",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "semen-vorot": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-scout",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "nina-kolt": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "viktor-lesk": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-artificer",
+      "weapons": [
+        "quarterstaff"
+      ]
     }
   }
 }

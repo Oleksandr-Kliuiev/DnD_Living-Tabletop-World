@@ -2,28 +2,36 @@
   "schemaVersion": 1,
   "heroes": {
     "vera-buckles": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-defender"
     },
     "miro-fanfare": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-charmer"
     },
     "yasna-thimble": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-healer"
     },
     "boris-fold": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-artificer"
     },
     "polina-step": {
-      "gender": "f"
+      "gender": "f",
+      "build": "fighter-striker"
     },
     "tim-lace": {
-      "gender": "m"
+      "gender": "m",
+      "build": "rogue-duelist"
     },
     "elda-bell": {
-      "gender": "f"
+      "gender": "f",
+      "build": "cleric-guardian"
     },
     "gleb-pocket": {
-      "gender": "m"
+      "gender": "m",
+      "build": "wizard-scholar"
     }
   }
 }

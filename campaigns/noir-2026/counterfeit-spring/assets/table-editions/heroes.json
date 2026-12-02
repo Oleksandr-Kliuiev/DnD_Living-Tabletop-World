@@ -2,28 +2,63 @@
   "schemaVersion": 1,
   "heroes": {
     "mira-kalinina": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-duelist",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "pavel-ustinov": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-defender",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "sofia-nechaeva": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-scholar",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "anton-belozersky": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-healer",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "elena-gurina": {
-      "gender": "f"
+      "gender": "f",
+      "build": "rogue-scout",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "grigory-shumov": {
-      "gender": "m"
+      "gender": "m",
+      "build": "fighter-striker",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "yana-belskaya": {
-      "gender": "f"
+      "gender": "f",
+      "build": "wizard-artificer",
+      "weapons": [
+        "quarterstaff"
+      ]
     },
     "rustam-karimov": {
-      "gender": "m"
+      "gender": "m",
+      "build": "cleric-guardian",
+      "shield": false,
+      "weapons": [
+        "quarterstaff"
+      ]
     }
   }
 }
