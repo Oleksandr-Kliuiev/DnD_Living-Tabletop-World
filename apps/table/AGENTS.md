@@ -130,3 +130,10 @@ Offline Stage 1480: a way in for a first table. `dm/rules-page.ts` is «Как �
 reference's second spread (a `reference` leaf with `rules`), opened from the title page and the
 contents; `player/card-help.ts` is «Как играть», a sheet opened from a chip on the card. Both are
 the client's own words. Journey `tests/table/how-to-play.spec.ts`.
+
+Offline Stage 1490 (ADR 0091): the DM names a hero and leads the level. `hero-names.ts` keeps a
+given name (`heroname:<book>:<hero>`, the same key in the book and on a phone) and puts it in a
+link; `dm/hero-name-ui.ts` is the slip on the hero's page; `party.ts` `atTable` applies the names
+(`bookName` keeps the book's own). `dm/tell-table.ts` sends the level and the names to the cards
+(`remote/table.ts`, relay `table`); `player/card-table.ts` makes the card follow and show the
+level as the DM's. Journey `tests/table/hero-name.spec.ts`.

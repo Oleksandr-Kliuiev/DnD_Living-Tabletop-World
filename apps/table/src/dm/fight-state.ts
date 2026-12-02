@@ -69,6 +69,8 @@ export function upgradeSaved(
       const hero = campaign.heroes.find((h) => h.key === (f.source ?? f.id));
       return {
         ...f,
+        // A hero's name as the table has it now (offline Stage 1490).
+        name: hero?.name ?? f.name,
         kind: f.kind ?? (hero ? 'hero' : 'foe'),
         source: f.source ?? f.id,
         conditions: f.conditions ?? [],

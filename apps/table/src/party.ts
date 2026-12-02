@@ -1,4 +1,5 @@
 import type { Campaign, Encounter } from './data.ts';
+import { givenName } from './hero-names.ts';
 import { store } from './html.ts';
 import { atLevel, MAX_LEVEL } from './levels.ts';
 import { level } from './sheet.ts';
@@ -61,8 +62,17 @@ export function atTable(
     : campaign.heroes;
   const heroes = chosen.map((hero) => ({
     ...hero,
+    // The name the table gave the hero (offline Stage 1490); the book's own is kept beside it.
+    name: givenName(campaign.id, hero.key) ?? hero.name,
+    bookName: hero.bookName ?? hero.name,
     sheet: atLevel(hero.sheet, at),
     baseLevel: level(hero.sheet),
   }));
   return { ...campaign, heroes, encounters: party?.encounters ?? campaign.encounters };
 }
+
+/** The name the book itself gives a hero, whatever the table calls it. */
+export const bookName = (campaign: Campaign, hero: string): string => {
+  const found = campaign.heroes.find((h) => h.key === hero);
+  return found?.bookName ?? found?.name ?? '';
+};

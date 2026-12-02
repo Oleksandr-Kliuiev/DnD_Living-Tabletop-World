@@ -5,6 +5,7 @@ import { readRemoteStatus, type RemoteStatus } from './status.ts';
 import { readRemoteConditions, type RemoteConditions } from './conditions.ts';
 import type { Condition } from '../fight/conditions.ts';
 import { readRemoteKept, type RemoteKept } from './kept.ts';
+import { readRemoteTable, type RemoteTable } from './table.ts';
 
 /**
  * The table's side of the relay (ADR 0077): the DM's book listens to its room, a player's card posts
@@ -110,6 +111,8 @@ export function listenCards(
   }) => void,
   /** The book's copy of this hero, given back (ADR 0088). */
   restore?: (heard: RemoteKept) => void,
+  /** The table's level and this hero's name as the DM's book has them (ADR 0091). */
+  table?: (heard: { readonly level: number; readonly name: string | null }) => void,
 ): () => void {
   const at = base();
   if (!at || typeof EventSource === 'undefined') return () => undefined;
@@ -131,6 +134,15 @@ export function listenCards(
         // Not a copy: ignored.
       }
     });
+  if (table)
+    source.addEventListener('table', (event: MessageEvent<string>) => {
+      try {
+        const heard = readRemoteTable(JSON.parse(event.data), campaign, hero);
+        if (heard) table(heard);
+      } catch {
+        // Not the table's word: ignored.
+      }
+    });
   return () => {
     source.close();
   };
@@ -149,6 +161,11 @@ export function sendKept(room: string, message: RemoteKept): Promise<number | nu
 /** The book's copy of a hero back to the cards (ADR 0088): how many cards heard it. */
 export function sendRestore(room: string, message: RemoteKept): Promise<number | null> {
   return post(room, 'restore', message);
+}
+
+/** The table's level and the heroes' names from the book to the cards (ADR 0091). */
+export function sendTable(room: string, message: RemoteTable): Promise<number | null> {
+  return post(room, 'table', message);
 }
 
 /** What became of a sent roll: how many books heard it, or null when it did not get through. */

@@ -184,7 +184,7 @@ export function readStatus(text: string): string | null {
  * heroes' conditions from the DM's fight to the cards (ADR 0084), a card's kept state to the book
  * and the book's copy back to the cards (ADR 0088).
  */
-export type RelayEvent = 'roll' | 'status' | 'pause' | 'conditions' | 'kept' | 'restore';
+export type RelayEvent = 'roll' | 'status' | 'pause' | 'conditions' | 'kept' | 'restore' | 'table';
 
 /**
  * A hero's kept state (offline Stage 1440, ADR 0088): from a card to the book (`kept`; `state` is
@@ -298,4 +298,34 @@ export function readConditions(text: string): string | null {
     clean.push({ hero: h['hero'], conditions, concentrating: h['concentrating'] === true });
   }
   return JSON.stringify({ v: 1, campaign: v['campaign'], heroes: clean });
+}
+
+/**
+ * The table's word to the cards (offline Stage 1490, ADR 0091): the level the DM's table has
+ * reached and the names the DM gave the heroes. Only a level in range, hero keys and short names
+ * pass; the object is written anew.
+ */
+export function readTable(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const short = (x: unknown, max: number): x is string =>
+    typeof x === 'string' && x.length > 0 && x.length <= max;
+  const { level, heroes } = v;
+  if (v['v'] !== 1 || !short(v['campaign'], 80) || !Array.isArray(heroes)) return null;
+  if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > 20) return null;
+  if (heroes.length > MAX_HEROES) return null;
+  const names: { hero: string; name: string }[] = [];
+  for (const item of heroes as unknown[]) {
+    if (typeof item !== 'object' || item === null) return null;
+    const h = item as Record<string, unknown>;
+    if (!short(h['hero'], 80) || !short(h['name'], 60)) return null;
+    names.push({ hero: h['hero'], name: h['name'] });
+  }
+  return JSON.stringify({ v: 1, campaign: v['campaign'], level, heroes: names });
 }

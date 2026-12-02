@@ -231,4 +231,37 @@ describe('the relay over HTTP', () => {
     book.res.destroy();
     card.res.destroy();
   });
+
+  it('passes the table’s level and the heroes’ names to the cards only (ADR 0091)', async () => {
+    const book = await listen();
+    const card = await listen(`/relay/v1/rooms/${room}/cards`);
+    const path = `/relay/v1/rooms/${room}/table`;
+    const message = {
+      v: 1,
+      campaign: 'c',
+      level: 4,
+      heroes: [{ hero: 'finn', name: 'Борода', extra: 1 }],
+      secret: 'no',
+    };
+    const heard = card.next('table');
+    const sent = await call('POST', path, JSON.stringify(message), { origin: ORIGIN });
+    expect(sent.text).toBe('{"heard":1}');
+    expect(JSON.parse(await heard)).toEqual({
+      v: 1,
+      campaign: 'c',
+      level: 4,
+      heroes: [{ hero: 'finn', name: 'Борода' }],
+    });
+    for (const wrong of [
+      { ...message, level: 0 },
+      { ...message, level: 21 },
+      { ...message, heroes: [{ hero: 'finn', name: 'x'.repeat(61) }] },
+      { ...message, heroes: 'all' },
+    ])
+      expect((await call('POST', path, JSON.stringify(wrong), { origin: ORIGIN })).status).toBe(
+        400,
+      );
+    book.res.destroy();
+    card.res.destroy();
+  });
 });

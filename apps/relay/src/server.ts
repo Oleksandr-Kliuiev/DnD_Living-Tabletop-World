@@ -8,6 +8,7 @@ import {
   readPause,
   readPost,
   readStatus,
+  readTable,
   ROOM,
   type RelayEvent,
 } from './hub.ts';
@@ -28,6 +29,8 @@ import {
  * - `POST /relay/v1/rooms/<room>/kept`: a card posts its hero's kept state to the book, which keeps
  *   a copy (ADR 0088; at most `MAX_KEPT_BODY` bytes);
  * - `POST /relay/v1/rooms/<room>/restore`: the book posts its copy of a hero back to the cards;
+ * - `POST /relay/v1/rooms/<room>/table`: the book posts the table's level and the heroes' names to
+ *   the cards (ADR 0091);
  * - `GET /relay/healthz`.
  *
  * Nothing is written to disk and no roll is logged.
@@ -44,7 +47,7 @@ export interface RelayOptions {
 }
 
 const PATH =
-  /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore)$/;
+  /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore|table)$/;
 
 function answer(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
@@ -148,14 +151,16 @@ export function createRelay(options: RelayOptions): Server {
             ? readPause(text)
             : copy
               ? readKept(text, kind === 'restore')
-              : readConditions(text);
+              : kind === 'table'
+                ? readTable(text)
+                : readConditions(text);
     if (!data) {
       answer(res, 400, { error: 'shape' });
       return;
     }
     // What the book sends (the heroes' conditions, its copy of a hero) goes to the cards' side of
     // the room, everything else to the book's.
-    const toCards = kind === 'conditions' || kind === 'restore';
+    const toCards = kind === 'conditions' || kind === 'restore' || kind === 'table';
     const sent = hub.post(toCards ? cardsOf(room) : room, addressOf(req), data, kind);
     if (!sent.ok) {
       answer(res, 429, { error: 'busy' });
@@ -188,7 +193,10 @@ export function createRelay(options: RelayOptions): Server {
       listen(req, res, cardsOf(room));
     } else if (match[2] === 'conditions' && req.method === 'POST') {
       void post(req, res, room, 'conditions');
-    } else if ((match[2] === 'kept' || match[2] === 'restore') && req.method === 'POST') {
+    } else if (
+      (match[2] === 'kept' || match[2] === 'restore' || match[2] === 'table') &&
+      req.method === 'POST'
+    ) {
       void post(req, res, room, match[2]);
     } else {
       answer(res, 405, { error: 'method' });

@@ -16,7 +16,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   stacked on it (PR 156, ADR 0089, `reports/OFFLINE_1460_COMPLETION.md`); Stage 1470 on
   `claude/offline-1470-spells`, stacked on 1460 (PR 157, ADR 0090,
   `reports/OFFLINE_1470_COMPLETION.md`); Stage 1480 on `claude/offline-1480-how-to-play`, stacked on
-  1470 (`reports/OFFLINE_1480_COMPLETION.md`).
+  1470 (PR 158, `reports/OFFLINE_1480_COMPLETION.md`); Stage 1490 on
+  `claude/offline-1490-hero-name-level`, stacked on 1480 (ADR 0091, the relay's `table` route,
+  `reports/OFFLINE_1490_COMPLETION.md`).
 
 ## Request — the evening holds, 2026-12-02
 

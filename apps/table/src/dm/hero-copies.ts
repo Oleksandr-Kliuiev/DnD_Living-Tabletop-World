@@ -4,6 +4,8 @@ import { worthGp } from '../player/purse.ts';
 import { judge, type HeroCopy, type RemoteKept } from '../remote/kept.ts';
 import { sendRestore } from '../remote/relay.ts';
 import { tableRoom } from '../remote/room.ts';
+import { nameAction } from './hero-name-ui.ts';
+import { tellTable } from './tell-table.ts';
 
 /**
  * The book's copies of the heroes' kept states (offline Stage 1440, ADR 0088). A player's phone can
@@ -33,9 +35,13 @@ export function heroCopies(campaign: Campaign): {
   readonly heroes: readonly string[];
   readonly take: (heard: RemoteKept) => void;
 } {
+  // The table's level and names go to the cards when the book opens, and again when a card says it
+  // is there: a card's first word to the book is its kept state (offline Stage 1490, ADR 0091).
+  tellTable(campaign);
   return {
     heroes: campaign.heroes.map((hero) => hero.key),
     take: (heard) => {
+      tellTable(campaign);
       const mine = copyOf(campaign.id, heard.hero);
       const verdict = judge(mine, heard);
       if (verdict === 'keep' && heard.state)
@@ -83,6 +89,8 @@ export function copyLine(campaign: Campaign, hero: Hero): Html {
 
 /** «Забыть копию» on a hero's page; true when the press was it and the page should redraw. */
 export function copyAction(campaign: Campaign, act: string, target: HTMLElement): boolean {
+  // The pen beside the hero's name opens its slip; the book opens again once the name is kept.
+  if (nameAction(campaign, act, target)) return true;
   if (act !== 'copy-forget') return false;
   forgetCopy(campaign.id, target.dataset['hero'] ?? '');
   return true;
