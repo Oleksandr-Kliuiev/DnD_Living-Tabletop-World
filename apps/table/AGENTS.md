@@ -157,3 +157,13 @@ table, a fight) begins one, «Закончить вечер» or six hours end i
 taken out (`dropEvening`). `dm/journal-ui.ts` draws «Вечер не начат» in the pace line's place and
 owns the slip; a new line written outside `bindJournal` goes through `write` and follows the rule
 by its kind (`begins` overrides). Tests `dm/evening.test.ts`.
+
+Offline Stage 1540 (ADR 0094): keeping the table. `keep-file.ts` saves the state to a file from the
+shelf and from the book (the save card on an evening's ending, `dm/story.ts`);
+`packs/state-copies.ts` keeps the device's own copies (IndexedDB `ltw-table-copies`, the newest
+five: before an evening, before a state file is loaded, before a copy is brought back) and
+`shelf-copies.ts` lists them on the shelf; `dm/place.ts` keeps the open page and the ribbon by the
+spread's key (`pagekey:<book>`, `ribbonkey:<book>`) beside the number; `offline.ts` tells the book
+and the shelf when a newer version took the page's place (`onUpdated`). The book's pages
+(`.page-body`) take the keyboard's focus so that a long page scrolls by keys. Journey
+`tests/table/keeping.spec.ts`.

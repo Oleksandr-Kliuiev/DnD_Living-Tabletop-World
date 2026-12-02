@@ -1,7 +1,8 @@
 import { MAX_LEVEL } from '../levels.ts';
 import { baseLevel, chosenLevel, partySizes } from '../party.ts';
 import type { Campaign, Chapter } from '../data.ts';
-import { h, icon, paragraphs, raw } from '../html.ts';
+import { h, icon, paragraphs, raw, store } from '../html.ts';
+import { unsaved } from '../keep.ts';
 import { evening, plural } from '../words.ts';
 import { castButton, chip, dmText, minutes, plate, readAloud } from './cards.ts';
 import { checkWays, eveningFacts, gainsAndRest, puzzleCard, waysOf } from './evening-extras.ts';
@@ -230,6 +231,21 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
   };
 }
 
+/**
+ * On an evening's ending: the table's state saved to a file without going to the shelf (offline
+ * Stage 1540), with what the file is for and when it was last made.
+ */
+function saveCard() {
+  const saved = store.get<number>('meta:saved', 0);
+  const last = saved
+    ? `Последний файл — ${new Date(saved).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`
+    : 'Файла ещё не было.';
+  return h`<section class="save-card" data-unsaved="${String(unsaved())}"><h3>Сохранить стол</h3>
+    <p>${unsaved() ? 'Стол изменился с последнего сохранения. ' : 'Стол сохранён. '}${last} Файл вернёт страницы, бои, журнал и копии героев, если браузер сотрёт данные или вы смените устройство.</p>
+    <div class="cast-row"><button type="button" class="cast is-wide" data-act="save-state">${icon('flag')}<span>Сохранить состояние в файл</span></button></div>
+  </section>`;
+}
+
 export function endingSpread(campaign: Campaign, n: number, leaves: readonly Leaf[]): SpreadView {
   const chapter = chapterOf(campaign, n);
   if (!chapter) return { head: '', left: raw(''), right: raw('') };
@@ -252,6 +268,7 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
         <button type="button" class="cast is-wide is-quiet" data-act="evening-end">${icon('check')}<span>Закончить вечер</span></button></div>
         ${next >= 0 ? h`<button type="button" class="primary" data-act="go" data-to="${next}">${icon('book')}<span>${evening(n + 1)}</span></button>` : ''}
       </section>
+      ${saveCard()}
     </div>`,
   };
 }

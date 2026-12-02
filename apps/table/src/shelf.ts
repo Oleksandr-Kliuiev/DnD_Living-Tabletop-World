@@ -4,9 +4,13 @@ import { ageOf } from './packs/families.ts';
 import { PackError } from './packs/format.ts';
 import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.ts';
 import { findData, findMarkup, keepFromShelf, mountFind, paintKeeping } from './library-find.ts';
-import { KEEPING_WORDS, keeping, markSaved, unsaved } from './keep.ts';
+import { KEEPING_WORDS, keeping, unsaved } from './keep.ts';
+import { saveStateToFile } from './keep-file.ts';
 import { canScan, nativeApp, scanHero } from './native.ts';
-import { loadState, peekState, saveState, StateFileError } from './packs/state-file.ts';
+import { onUpdated, UPDATED_WORDS } from './offline.ts';
+import { takeCopy } from './packs/state-copies.ts';
+import { loadState, peekState, StateFileError } from './packs/state-file.ts';
+import { copiesMarkup, copyPress } from './shelf-copies.ts';
 
 /**
  * The first screen (offline Stage 1210): the shelf of books on this table — the starter book the
@@ -35,20 +39,16 @@ function bookTile(book: ShelfBook): string {
   </article>`.text;
 }
 
-function download(name: string, text: string): void {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  link.download = name;
-  link.click();
-  window.setTimeout(() => {
-    URL.revokeObjectURL(link.href);
-  }, 1000);
-}
-
 /** The reminder to save, shown while the table changed since its last save (offline Stage 1320). */
 function paintKeepIn(app: HTMLElement): void {
   const box = app.querySelector<HTMLElement>('.keep-unsaved');
   if (box) box.hidden = !unsaved();
+  // …and the copies the device took by itself (offline Stage 1540).
+  const copies = app.querySelector<HTMLElement>('.shelf-copies-host');
+  if (copies)
+    void copiesMarkup().then((markup) => {
+      copies.innerHTML = markup;
+    });
 }
 
 export async function mountShelf(app: HTMLElement): Promise<() => void> {
@@ -69,6 +69,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     }
     <section class="shelf-keep" aria-label="Сохранность стола">
       <div class="keep-unsaved" hidden><p><b>Стол изменился с последнего сохранения.</b> Сохраните состояние в файл: если браузер или устройство сотрёт данные, из файла всё вернётся.</p><button type="button" class="primary" data-save>${icon('flag')}<span>Сохранить сейчас</span></button></div>
+      <div class="keep-updated" hidden><p>${UPDATED_WORDS}</p><button type="button" class="primary" data-reopen>${icon('book')}<span>Открыть заново</span></button></div>
       <p class="keep-line muted"></p>
     </section>
     <section class="shelf" aria-label="Книги"><p class="muted">Загружаем книги…</p></section>
@@ -77,6 +78,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
       <button type="button" class="cast is-wide" data-save>${icon('flag')}<span>Сохранить состояние в файл</span></button>
       <label class="cast is-wide file-button">${icon('flag')}<span>Загрузить состояние из файла</span><input type="file" accept=".json,application/json" data-load hidden /></label>
       <p class="shelf-note muted" role="status" aria-live="polite"></p>
+      <div class="shelf-copies-host"></div>
     </section>
     <ol class="devices">
       <li><span class="device-icon">${icon('book')}</span><b>Книга мастера</b><span>Планшет или ноутбук: вся кампания — сценарий, описания, реплики, подсказки.</span></li>
@@ -114,7 +116,15 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     const target = event.target as Element;
     const remove = target.closest<HTMLElement>('[data-remove]');
     const keep = target.closest<HTMLElement>('[data-keep]');
-    if (keep) {
+    if (target.closest('[data-reopen]')) {
+      location.reload();
+    } else if (target.closest('[data-copy]')) {
+      void copyPress(target).then((said) => {
+        if (!said) return;
+        tell(said);
+        paintKeep();
+      });
+    } else if (keep) {
       const book = books.find((b) => b.id === keep.dataset['keep']);
       if (book) void keepFromShelf(keep, book);
     } else if (target.closest('[data-scan]')) {
@@ -141,20 +151,23 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     } else if (target.closest('[data-load-yes]') && waiting) {
       const text = waiting;
       waiting = null;
-      try {
-        const count = loadState(localStorage, text);
-        tell(`Состояние загружено: ${String(count)} записей.`);
-      } catch (error) {
-        tell(error instanceof StateFileError ? error.message : 'Файл не прочитался.');
-      }
-      paintKeep();
+      // The table as it is now stays among the device's copies (offline Stage 1540).
+      void takeCopy('load').then((copied) => {
+        try {
+          const count = loadState(localStorage, text);
+          tell(
+            `Состояние загружено: ${String(count)} записей.${copied ? ' Прежнее осталось среди копий стола.' : ''}`,
+          );
+        } catch (error) {
+          tell(error instanceof StateFileError ? error.message : 'Файл не прочитался.');
+        }
+        paintKeep();
+      });
     } else if (target.closest('[data-load-no]')) {
       waiting = null;
       tell('Состояние стола осталось как было.');
     } else if (target.closest('[data-save]')) {
-      const day = new Date().toISOString().slice(0, 10);
-      markSaved();
-      download(`стол-${day}.json`, JSON.stringify(saveState(localStorage)));
+      saveStateToFile();
       tell('Состояние стола сохранено в файл.');
       paintKeep();
     }
@@ -198,6 +211,10 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
   paintKeep();
+  // A newer version of the table took this page's place (offline Stage 1540).
+  const offUpdated = onUpdated(() => {
+    must<HTMLElement>(app, '.keep-updated').hidden = false;
+  });
   void keeping().then((state) => {
     must<HTMLElement>(app, '.keep-line').textContent = KEEPING_WORDS[state];
     app.querySelector<HTMLElement>('.shelf-keep')?.setAttribute('data-keeping', state);
@@ -209,6 +226,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   }
   return () => {
     unfind();
+    offUpdated();
     window.removeEventListener('online', onNetwork);
     window.removeEventListener('offline', onNetwork);
     app.removeEventListener('click', onClick);
