@@ -303,6 +303,14 @@ export function groupWords(campaign: Campaign): string {
   return group ? groupName(group) : '';
 }
 
+/** `r, g, b` of a hex colour (`#dfc5aa`, `#fc9`); null for anything else. */
+export function accentTwin(colour: string): string | null {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(colour.trim())?.[1];
+  if (!hex) return null;
+  const full = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex;
+  return [0, 2, 4].map((at) => String(parseInt(full.slice(at, at + 2), 16))).join(', ');
+}
+
 /** Applies the campaign's binding: accent, materials and lettering, as CSS custom properties. */
 export function dress(element: HTMLElement, book: Campaign | ShelfEntry): void {
   const m = book.materials;
@@ -313,6 +321,10 @@ export function dress(element: HTMLElement, book: Campaign | ShelfEntry): void {
   element.dataset['campaign'] = bookOf(book.id);
   element.dataset['lettering'] = book.lettering;
   element.style.setProperty('--accent', book.accent);
+  // Its twin of three numbers, for browsers without `color-mix()` (offline Stage 1620).
+  const twin = accentTwin(book.accent);
+  if (twin) element.style.setProperty('--accent-rgb', twin);
+  else element.style.removeProperty('--accent-rgb');
   element.style.setProperty('--leather', url('cover'));
   element.style.setProperty('--paper', url('paper'));
   element.style.setProperty('--tray', url('tray'));

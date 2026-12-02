@@ -249,6 +249,19 @@ export function sendStatus(room: string, status: RemoteStatus): Promise<number |
   return post(room, 'status', status);
 }
 
+/**
+ * A signal that gives up after a while. `AbortSignal.timeout` where the browser has it; a timer
+ * where it has not (Safari before 16, Chromium before 103 — offline Stage 1620).
+ */
+function within(ms: number): AbortSignal {
+  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms);
+  const stop = new AbortController();
+  setTimeout(() => {
+    stop.abort();
+  }, ms);
+  return stop.signal;
+}
+
 async function post(room: string, path: string, body: unknown): Promise<number | null> {
   const at = base();
   if (!at || !navigator.onLine) return null;
@@ -258,7 +271,7 @@ async function post(room: string, path: string, body: unknown): Promise<number |
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
       cache: 'no-store',
-      signal: AbortSignal.timeout(4000),
+      signal: within(4000),
     });
     if (!response.ok) return null;
     const answer = (await response.json()) as { heard?: unknown };

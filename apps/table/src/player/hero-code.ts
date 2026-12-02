@@ -1,4 +1,5 @@
 import type { Ability, Campaign, Hero, Sheet } from '../data.ts';
+import { inflateRaw } from './inflate.ts';
 
 /**
  * A hero in a QR code (offline Stage 1260, plan §5.3): the DM's book shows a code that carries the
@@ -158,14 +159,25 @@ export function fromBase64Url(code: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
+/**
+ * The code's JSON: the browser's own stream where it has one for raw DEFLATE, the page's decoder
+ * where it has not (Safari before 16.4, Chromium before 103 — offline Stage 1620).
+ */
+async function inflated(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  let unpack: DecompressionStream;
+  try {
+    unpack = new DecompressionStream('deflate-raw');
+  } catch {
+    return new TextDecoder().decode(inflateRaw(bytes, 256_000));
+  }
+  return new Response(new Blob([bytes]).stream().pipeThrough(unpack)).text();
+}
+
 /** Reads a hero's code on the phone. */
 export async function decodeHeroCode(code: string): Promise<HeroCode> {
   let parsed: unknown;
   try {
-    const stream = new Blob([fromBase64Url(code)])
-      .stream()
-      .pipeThrough(new DecompressionStream('deflate-raw'));
-    const json = await new Response(stream).text();
+    const json = await inflated(fromBase64Url(code));
     if (json.length > 64_000) throw new HeroCodeError('Код героя слишком длинный.');
     parsed = JSON.parse(json);
   } catch (error) {

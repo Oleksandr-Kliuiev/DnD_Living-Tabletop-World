@@ -22,6 +22,7 @@ step 'Unit tests';                 pnpm run test
 step 'Clean build';                pnpm run clean && pnpm run build
 step 'Book packs';                 node scripts/table-packs/build.ts --books lighthouse,marrow-crown
 step 'Build the table client';     pnpm run table:build
+step 'Floor under the client';     pnpm run table:floor
 step 'Browsers for table journeys'; pnpm exec playwright install chromium webkit
 step 'Table journeys';             pnpm run test:table
 

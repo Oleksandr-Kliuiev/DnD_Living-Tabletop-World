@@ -219,3 +219,13 @@ screen by `remote/screen.ts`. The buttons are ordinary `castButton`s in the jour
 (`dm/journal-ui.ts`) and on an evening's ending (`dm/story.ts`). `print/chronicle.ts` prints the
 same words as «Хроника». Anything new that goes to the table from the journal goes through
 `told.ts`. Journey `tests/table/told.spec.ts`.
+
+Offline Stage 1620 (ADR 0100): the floor. A card, the shelf and the TV open in Safari 15.4 and
+Chromium 94; the DM's book is led on a current browser. Write styles as before — `color-mix()`,
+container units, `dvh`: the build (`scripts/table-floor/css-floor.ts`) writes what the floor reads
+and keeps yours inside `@supports`. A colour you mix with `transparent` needs a twin: set the
+custom property to a written colour in a stylesheet, or set `--<name>-rgb` beside it from the page
+(`data.ts` `dress` does so for `--accent`). In scripts: no lookbehind in a regular expression (it
+blanks the whole page on iOS before 16.4), no class static block, and a browser call newer than the
+floor only behind a check with another way (`player/inflate.ts`, `remote/relay.ts` `within`).
+`pnpm run table:floor` checks the built client; `tests/table/floor.spec.ts` plays an old browser.

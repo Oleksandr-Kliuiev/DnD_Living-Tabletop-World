@@ -163,7 +163,7 @@
   color: var(--ink-soft);
 }
 
-@media (width <= 480px) {
+@media (max-width: 480px) {
   .groups-body {
     padding-inline: 16px;
   }
