@@ -6,7 +6,7 @@ import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.
 import { findData, findMarkup, keepFromShelf, mountFind, paintKeeping } from './library-find.ts';
 import { KEEPING_WORDS, keeping, markSaved, unsaved } from './keep.ts';
 import { canScan, nativeApp, scanHero } from './native.ts';
-import { loadState, saveState, StateFileError } from './packs/state-file.ts';
+import { loadState, peekState, saveState, StateFileError } from './packs/state-file.ts';
 
 /**
  * The first screen (offline Stage 1210): the shelf of books on this table — the starter book the
@@ -92,6 +92,8 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   };
 
   let books: ShelfBook[] = [];
+  /** A state file chosen and read, waiting for the DM's «Загрузить». */
+  let waiting: string | null = null;
   let unfind: () => void = () => undefined;
   const paint = async () => {
     books = await listBooks();
@@ -118,11 +120,37 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     } else if (target.closest('[data-scan]')) {
       scanHero();
     } else if (remove) {
+      // Asked first (offline Stage 1460): the second press within a few seconds takes the book off.
+      if (remove.dataset['armed'] !== '1') {
+        remove.dataset['armed'] = '1';
+        const words = remove.querySelector('span');
+        const was = words?.textContent ?? '';
+        if (words) words.textContent = 'Нажмите ещё раз — книга сотрётся с устройства';
+        window.setTimeout(() => {
+          if (!remove.isConnected) return;
+          delete remove.dataset['armed'];
+          if (words) words.textContent = was;
+        }, 5000);
+        return;
+      }
       const id = remove.dataset['remove'] ?? '';
       void removeBook(id).then(async () => {
         tell('Книга убрана с этого устройства.');
         await paint();
       });
+    } else if (target.closest('[data-load-yes]') && waiting) {
+      const text = waiting;
+      waiting = null;
+      try {
+        const count = loadState(localStorage, text);
+        tell(`Состояние загружено: ${String(count)} записей.`);
+      } catch (error) {
+        tell(error instanceof StateFileError ? error.message : 'Файл не прочитался.');
+      }
+      paintKeep();
+    } else if (target.closest('[data-load-no]')) {
+      waiting = null;
+      tell('Состояние стола осталось как было.');
     } else if (target.closest('[data-save]')) {
       const day = new Date().toISOString().slice(0, 10);
       markSaved();
@@ -147,10 +175,14 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
           tell(error instanceof PackError ? error.message : 'Книга не добавилась.');
         });
     } else if (input.matches('[data-load]')) {
+      // Asked first (offline Stage 1460): a file's state takes the place of what the table has now.
       void file.text().then((text) => {
         try {
-          const count = loadState(localStorage, text);
-          tell(`Состояние загружено: ${String(count)} записей.`);
+          const { count, saved } = peekState(text);
+          waiting = text;
+          const day = saved ? ` от ${new Date(saved).toLocaleDateString('ru')}` : '';
+          note.innerHTML =
+            h`<span>В файле ${count} записей${day}. Они заменят состояние стола на этом устройстве: открытые страницы, бои, заметки.</span> <button type="button" class="cast is-quiet" data-load-yes>Загрузить</button> <button type="button" class="cast is-quiet" data-load-no>Оставить как есть</button>`.text;
         } catch (error) {
           tell(error instanceof StateFileError ? error.message : 'Файл не прочитался.');
         }

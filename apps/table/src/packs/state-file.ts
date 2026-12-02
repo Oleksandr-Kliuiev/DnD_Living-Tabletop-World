@@ -30,8 +30,8 @@ export function saveState(storage: Storage, now = new Date()): StateFile {
 
 export class StateFileError extends Error {}
 
-/** Writes a saved state back; answers how many entries it wrote. */
-export function loadState(storage: Storage, text: string): number {
+/** The entries of a state file this table would take: checked, with the keys and JSON values only. */
+function accepted(text: string): { entries: [string, string][]; saved: string | null } {
   if (text.length > LIMIT) throw new StateFileError('Файл состояния слишком большой.');
   let file: Partial<StateFile>;
   try {
@@ -42,7 +42,7 @@ export function loadState(storage: Storage, text: string): number {
   if (file.kind !== STATE_KIND || file.version !== 1 || typeof file.entries !== 'object') {
     throw new StateFileError('Это не файл состояния стола.');
   }
-  const accepted = Object.entries(file.entries ?? {}).filter(([key, value]) => {
+  const entries = Object.entries(file.entries ?? {}).filter(([key, value]) => {
     if (!key.startsWith(STATE_PREFIX) || typeof value !== 'string') return false;
     try {
       JSON.parse(value);
@@ -51,6 +51,18 @@ export function loadState(storage: Storage, text: string): number {
       return false;
     }
   });
-  for (const [key, value] of accepted) storage.setItem(key, value);
-  return accepted.length;
+  return { entries, saved: typeof file.saved === 'string' ? file.saved : null };
+}
+
+/** What a state file holds, before anything is written (offline Stage 1460): the DM is asked first. */
+export function peekState(text: string): { count: number; saved: string | null } {
+  const { entries, saved } = accepted(text);
+  return { count: entries.length, saved };
+}
+
+/** Writes a saved state back; answers how many entries it wrote. */
+export function loadState(storage: Storage, text: string): number {
+  const { entries } = accepted(text);
+  for (const [key, value] of entries) storage.setItem(key, value);
+  return entries.length;
 }

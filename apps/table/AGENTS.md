@@ -112,3 +112,10 @@ Safari on an iPhone or iPad; `heroat:<book>:<hero>` is when the player last chan
 Offline Stage 1450: the age a campaign is written for (`audience`, «12+») is in the pack and the
 shelf entry; the shelf shows it on the cover and narrows by the youngest player's age
 (`packs/families.ts` `ageOf`, `suitsAge`; the chips in `library-find.ts`); the title page says it.
+
+Offline Stage 1460 (ADR 0089): the DM's mistakes are taken back. `dm/fight-store.ts` keeps the
+steps of a fight (`remember` before each change of the DM's, `undo`); `dm/fight-mend.ts` holds the
+pure rules — a step back that keeps what the phones said (`stepBack`), an initiative typed
+(`setInitiative`), a hero joining again (`heroJoins`); `dm/fight-keys.ts` what a number typed on the
+keypad means. The shelf asks before a book is removed or a state file loaded (`peekState`).
+Journeys `tests/table/mend.spec.ts`.

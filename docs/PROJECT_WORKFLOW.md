@@ -11,8 +11,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   name and the level from the DM, 1500 the TV on another device. New campaign content (a
   one-evening adventure, a party of two) is put to the owner, not started. Merging and deploying
   stay the owner's.
-- Status: Stage 1450 on `claude/offline-1450-age-on-shelf` (`work-orders/OFFLINE_1450.md`,
-  `reports/OFFLINE_1450_COMPLETION.md`).
+- Status: Stage 1450 on `claude/offline-1450-age-on-shelf` (PR 155, `work-orders/OFFLINE_1450.md`,
+  `reports/OFFLINE_1450_COMPLETION.md`); Stage 1460 on `claude/offline-1460-fight-mistakes`,
+  stacked on it (ADR 0089, `reports/OFFLINE_1460_COMPLETION.md`).
 
 ## Request — the evening holds, 2026-12-02
 

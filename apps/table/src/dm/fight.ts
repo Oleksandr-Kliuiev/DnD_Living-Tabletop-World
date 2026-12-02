@@ -14,13 +14,12 @@ import { h, icon, raw } from '../html.ts';
 import { show, type FightState } from '../link.ts';
 import { parse, roll, type RollResult, type RollSpec } from '../roll.ts';
 import { dmText } from './cards.ts';
+import { initiative } from '../sheet.ts';
 import { critFrom } from '../player/subclass.ts';
 import {
   addCondition,
-  damage,
   delay,
   gridOf,
-  heal,
   isDown,
   join,
   keepHeroHp,
@@ -28,13 +27,23 @@ import {
   nextTurn,
   removeCondition,
   setConcentration,
-  setTemp,
   write,
 } from './fight-state.ts';
 import { fightSheet, foeBlocks } from './fight-sheet.ts';
 import { foeOf } from './fight-slip.ts';
-import { encounterOf, local, reset, save, start, type Local } from './fight-store.ts';
-import { focus, ui, type Attempt } from './fight-ui.ts';
+import { hurt, typed } from './fight-keys.ts';
+import { heroJoins } from './fight-mend.ts';
+import {
+  encounterOf,
+  local,
+  remember,
+  reset,
+  save,
+  start,
+  undo,
+  type Local,
+} from './fight-store.ts';
+import { focus, ui, type Attempt, type Keypad } from './fight-ui.ts';
 import { summary } from './fight-summary.ts';
 import { write as writeJournal } from './journal.ts';
 import type { SpreadView } from './leaves.ts';
@@ -207,17 +216,6 @@ function attempt(
   return state;
 }
 
-/** Damage applied with its concentration check said on the slip. */
-function hurt(state: FightState, target: string, amount: number, by?: string): FightState {
-  const result = damage(state, target, amount, by);
-  const t = fighter(result.state, target);
-  ui.notice =
-    result.concentration !== null && t
-      ? `${t.name} держит концентрацию: спасбросок Телосложения, Сл ${String(result.concentration)}`
-      : null;
-  return result.state;
-}
-
 /**
  * The fight's own presses. Returns `redraw` when the sheet changed, `page` when the leaf must be
  * drawn again (the fight ended or closed), false when the press was not the fight's.
@@ -233,7 +231,9 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
   const id = target.dataset['id'] ?? '';
   let state = found.state;
   const mode = ui.mode;
+  // Each step of the DM's can be taken back («Отменить», offline Stage 1460).
   const commit = (next: FightState) => {
+    remember(campaign, found);
     save(campaign, { ...found, state: next }, false);
   };
   switch (act) {
@@ -252,6 +252,18 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
       show(campaign.id, { kind: 'scene', place: encounter.location });
       ui.mode = { kind: 'idle' };
       return 'page';
+    }
+    case 'fight-resume':
+      // An ending pressed too early: the fight goes on as it was, on the TV too.
+      save(campaign, { ...found, ended: false }, true);
+      return 'page';
+    case 'fight-undo': {
+      const what = undo(campaign, encounter);
+      if (what === null) return false;
+      ui.mode = { kind: 'idle' };
+      ui.picked = null;
+      ui.notice = `Отменено: ${what}`;
+      return 'redraw';
     }
     case 'fight-end-ask':
       ui.mode = { kind: 'end' };
@@ -312,7 +324,7 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
       return 'redraw';
     }
     case 'fight-keypad': {
-      const purpose = target.dataset['purpose'] as 'damage' | 'heal' | 'temp' | 'attack' | 'hit';
+      const purpose = target.dataset['purpose'] as Keypad;
       ui.mode = {
         kind: 'keypad',
         target: id,
@@ -392,7 +404,16 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
         .flatMap((e) => Object.values(e.foes))
         .find((f) => f.key === key);
       const person = campaign.people.find((p) => p.key === key);
-      if (kind === 'foe' && foe) {
+      const hero = campaign.heroes.find((x) => x.key === key);
+      if (kind === 'hero' && hero) {
+        const bonus = initiative(hero.sheet);
+        state = heroJoins(
+          state,
+          hero,
+          cell,
+          roll(spec(`1к20+${String(bonus)}`, 'Инициатива')).total,
+        );
+      } else if (kind === 'foe' && foe) {
         const init = roll(
           spec(`1к20+${String(foe.statBlock.initiativeBonus)}`, 'Инициатива'),
         ).total;
@@ -413,52 +434,6 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
     }
     default:
       return false;
-  }
-}
-
-/** A number typed on the keypad, by what it was for. */
-function typed(
-  state: FightState,
-  mode: Extract<typeof ui.mode, { kind: 'keypad' }>,
-  n: number,
-): FightState {
-  switch (mode.purpose) {
-    case 'damage':
-      ui.mode = { kind: 'idle' };
-      ui.picked = mode.target;
-      return hurt(state, mode.target, n);
-    case 'heal':
-      ui.mode = { kind: 'idle' };
-      ui.picked = mode.target;
-      ui.notice = null;
-      return heal(state, mode.target, n);
-    case 'temp':
-      ui.mode = { kind: 'idle' };
-      ui.picked = mode.target;
-      return setTemp(state, mode.target, n);
-    case 'attack':
-      ui.mode = {
-        kind: 'target',
-        attacker: mode.target,
-        attack: null,
-        heard: { total: n, natural: null },
-      };
-      return state;
-    case 'hit': {
-      if (mode.attempt) {
-        ui.mode = { kind: 'result', attempt: { ...mode.attempt, damage: n } };
-        return state;
-      }
-      // A hero's damage without an attack on this sheet: its last target, or ask for one.
-      const last = ui.lastTarget.get(mode.target);
-      if (last && fighter(state, last)) {
-        ui.mode = { kind: 'idle' };
-        ui.picked = last;
-        return hurt(state, last, n, mode.target);
-      }
-      ui.mode = { kind: 'target', attacker: mode.target, attack: null, damage: n };
-      return state;
-    }
   }
 }
 
@@ -488,6 +463,7 @@ export function pick(campaign: Campaign, found: Local, id: string): boolean {
       }
       state = attempt(campaign, found, mode.attacker, id, mode.attack, mode.heard);
     }
+    remember(campaign, found);
     save(campaign, { ...found, state }, false);
     return true;
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { STATE_PREFIX } from '../html.ts';
-import { loadState, saveState, StateFileError } from './state-file.ts';
+import { loadState, peekState, saveState, StateFileError } from './state-file.ts';
 
 /** A `localStorage` stand-in. */
 function memory(initial: Record<string, string> = {}) {
@@ -32,6 +32,13 @@ describe('the table state file', () => {
       `${STATE_PREFIX}page:lighthouse`,
     ]);
     const to = memory();
+    // Looked at first, with nothing written: the DM is asked before the table's state is replaced.
+    expect(peekState(JSON.stringify(file))).toEqual({
+      count: 2,
+      saved: '2026-11-29T20:00:00.000Z',
+    });
+    expect(to.map.size).toBe(0);
+    expect(() => peekState('not json')).toThrow(StateFileError);
     expect(loadState(to, JSON.stringify(file))).toBe(2);
     expect(to.getItem(`${STATE_PREFIX}page:lighthouse`)).toBe('12');
   });
