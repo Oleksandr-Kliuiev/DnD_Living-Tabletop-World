@@ -2,6 +2,16 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — older TVs and iOS 15, 2026-12-02
+
+- Owner: «следующий этап?» (`reviews/OWNER_TABLE_OLDER_SCREENS_2026-12-02.json`): offline Stage
+  1620, finding 16, the last of queue 2 — the card, the shelf and the TV open in Safari 15.4 and
+  Chromium 94; the DM's book is led on a current browser. Queue 3 and finding 17 are not
+  authorized. Merging and deploying stay the owner's.
+- Status: Stage 1620 done on `claude/offline-1620-older-screens`, stacked on
+  `claude/offline-1610-evening-for-players` (ADR 0100, report
+  `reports/OFFLINE_1620_COMPLETION.md`). Not run on a real old engine. Not deployed.
+
 ## Request — the players' start and end of an evening, 2026-12-02
 
 - Owner: «Да, слить и дальше» to «Слить #172 и перейти к этапу 1610?»

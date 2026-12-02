@@ -158,7 +158,7 @@ export function renderView(campaign: Campaign, view: TvView): Html {
     }
     case 'fight': {
       const encounter = campaign.encounters.find((e) => e.key === view.fight.encounter);
-      return h`<div class="tv-layer tv-fight"><div class="tv-velvet"></div>
+      return h`<div class="tv-layer tv-fight ${view.fight.event ? 'has-event' : ''}"><div class="tv-velvet"></div>
         <div class="tv-fight-head"><span class="tv-eyebrow">Бой · раунд ${view.fight.round}</span><h2>${encounter?.title ?? ''}</h2></div>
         ${order(view.fight)}
         <div class="tv-board-wrap">${fightBoard(campaign, view.fight, false)}</div>

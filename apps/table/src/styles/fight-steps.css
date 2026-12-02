@@ -222,6 +222,7 @@
   text-align: center;
   animation: rise 0.6s ease-out both;
 }
-.tv-fight:has(.tv-fight-event) .tv-board-wrap {
+/* A class, not :has(): a TV's own browser of 2023 has none (offline Stage 1620). */
+.tv-fight.has-event .tv-board-wrap {
   inset: 16cqh 3cqw 8cqh;
 }
