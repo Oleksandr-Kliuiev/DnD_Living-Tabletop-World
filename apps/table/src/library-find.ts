@@ -1,18 +1,19 @@
 import { h, icon } from './html.ts';
-import { FAMILIES, familyOf } from './packs/families.ts';
+import { AGES, FAMILIES, familyOf, suitsAge } from './packs/families.ts';
 import { canKeepBooks, isKept, keepBookOffline } from './packs/keep-books.ts';
 import type { ShelfBook } from './packs/library.ts';
 
 /**
  * The library on the shelf (offline Stage 1330): with more than a handful of books, a search by
- * name, the five families of genres and the party sizes narrow the shelf; in a browser each book
+ * name, the five families of genres, the youngest player's age (offline Stage 1450) and the party
+ * sizes narrow the shelf; in a browser each book
  * says whether it is kept for play without a network, and keeps itself with one press.
  */
 const MANY = 6;
 
 /** What a tile carries for the filter. */
 export function findData(book: ShelfBook): string {
-  return h`data-family="${familyOf(book.genre ?? '')}" data-sizes="${(book.sizes ?? []).join(' ')}" data-words="${`${book.title} ${book.genre ?? ''}`.toLowerCase()}"`
+  return h`data-family="${familyOf(book.genre ?? '')}" data-audience="${book.audience ?? ''}" data-sizes="${(book.sizes ?? []).join(' ')}" data-words="${`${book.title} ${book.genre ?? ''}`.toLowerCase()}"`
     .text;
 }
 
@@ -20,6 +21,11 @@ export function findMarkup(books: readonly ShelfBook[]): string {
   if (books.length <= MANY) return '';
   const sizes = [...new Set(books.flatMap((b) => b.sizes ?? []))].sort((a, b) => a - b);
   const families = FAMILIES.filter((f) => books.some((b) => familyOf(b.genre ?? '') === f.id));
+  // Only the ages that narrow something: a shelf of adult books offers none.
+  const ages = AGES.filter(
+    (age) =>
+      books.some((b) => suitsAge(b.audience, age)) && books.some((b) => !suitsAge(b.audience, age)),
+  );
   return h`<div class="shelf-find" role="search">
     <label class="find-field">${icon('search')}<span class="sr-only">Найти книгу</span><input type="search" data-find placeholder="Найти книгу" autocomplete="off" /></label>
     <div class="find-chips" role="group" aria-label="Жанр">
@@ -28,6 +34,14 @@ export function findMarkup(books: readonly ShelfBook[]): string {
           h`<button type="button" data-family-pick="${f.id}" aria-pressed="false">${f.name}</button>`,
       )}
     </div>
+    ${
+      ages.length
+        ? h`<div class="find-chips" role="group" aria-label="Возраст младшего игрока"><span class="find-label">Игрокам от</span>${ages.map(
+            (age) =>
+              h`<button type="button" data-age-pick="${age}" aria-pressed="false">${age} лет</button>`,
+          )}</div>`
+        : ''
+    }
     ${
       sizes.length > 1
         ? h`<div class="find-chips" role="group" aria-label="Сколько игроков"><span class="find-label">Игроков</span>${sizes.map(
@@ -46,6 +60,7 @@ export function mountFind(root: HTMLElement): () => void {
   if (!find) return () => undefined;
   let family = '';
   let size = '';
+  let age = '';
   const apply = () => {
     const words = (find.querySelector<HTMLInputElement>('[data-find]')?.value ?? '')
       .trim()
@@ -56,6 +71,7 @@ export function mountFind(root: HTMLElement): () => void {
       const fits =
         (!family || tile.dataset['family'] === family) &&
         (!size || (tile.dataset['sizes'] ?? '').split(' ').includes(size)) &&
+        (!age || suitsAge(tile.dataset['audience'], Number(age))) &&
         (!words || (tile.dataset['words'] ?? '').includes(words));
       tile.hidden = !fits;
       if (fits) shown += 1;
@@ -67,13 +83,18 @@ export function mountFind(root: HTMLElement): () => void {
   };
   const onClick = (event: Event) => {
     const chip = (event.target as Element).closest<HTMLElement>(
-      '[data-family-pick], [data-size-pick]',
+      '[data-family-pick], [data-size-pick], [data-age-pick]',
     );
     if (!chip || !find.contains(chip)) return;
     if (chip.dataset['familyPick'] !== undefined) {
       family = chip.dataset['familyPick'];
       for (const b of find.querySelectorAll<HTMLElement>('[data-family-pick]'))
         b.setAttribute('aria-pressed', String(b === chip));
+    } else if (chip.dataset['agePick'] !== undefined) {
+      const picked = chip.dataset['agePick'];
+      age = age === picked ? '' : picked;
+      for (const b of find.querySelectorAll<HTMLElement>('[data-age-pick]'))
+        b.setAttribute('aria-pressed', String(b.dataset['agePick'] === age));
     } else {
       const picked = chip.dataset['sizePick'] ?? '';
       size = size === picked ? '' : picked;

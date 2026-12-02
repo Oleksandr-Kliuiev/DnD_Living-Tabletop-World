@@ -50,6 +50,7 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
           <b>${chosenLevel(campaign)}</b>
           <button type="button" data-act="level" data-delta="1" aria-label="Уровень выше" ${chosenLevel(campaign) >= MAX_LEVEL ? 'disabled' : ''}>${icon('plus')}</button>
         </dd></div>
+        ${fact('Возраст', campaign.audience)}
         ${fact('Длительность', brief.duration)}
       </dl>
       <h3>Перед первым вечером</h3>

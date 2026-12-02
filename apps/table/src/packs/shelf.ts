@@ -17,6 +17,8 @@ export interface ShelfEntry {
   readonly duration: string;
   /** The campaign's genre, for the library's filter (offline Stage 1330); '' in older packs. */
   readonly genre?: string;
+  /** The age the book is written for, as «12+» (offline Stage 1450); '' in older packs. */
+  readonly audience?: string;
   /** The party sizes the book is written for (offline Stage 1300). */
   readonly sizes?: readonly number[];
   readonly heroes: readonly { key: string; name: string; img: Picture | null }[];
@@ -31,6 +33,7 @@ export interface BookLike {
   readonly materials: Readonly<Record<string, string>>;
   readonly brief?: { readonly intent?: unknown; readonly duration?: unknown } | null;
   readonly genre?: string;
+  readonly audience?: string;
   readonly parties?: readonly { readonly size: number }[];
   readonly heroes: readonly { key: string; name: string; img: Picture | null }[];
 }
@@ -48,6 +51,7 @@ export function shelfOf(book: BookLike, version: string): ShelfEntry {
     intent: text(book.brief?.intent),
     duration: text(book.brief?.duration),
     genre: text(book.genre),
+    audience: text(book.audience),
     sizes: (book.parties ?? []).map((party) => party.size),
     heroes: book.heroes.map((hero) => ({ key: hero.key, name: hero.name, img: hero.img })),
   };

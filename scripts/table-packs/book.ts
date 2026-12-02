@@ -359,6 +359,8 @@ export async function buildBook(
       lettering: theme.lettering ?? 'serif',
       brief: edition.brief,
       genre: (shelfCard.genre as string | undefined) ?? '',
+      // The age the campaign is written for («8+»), for the shelf and the title page (Stage 1450).
+      audience: (shelfCard.audience as string | undefined) ?? '',
       world: {
         worldName: edition.world?.worldName,
         opening: edition.world?.opening,

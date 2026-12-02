@@ -86,6 +86,22 @@
   width: 16px;
   height: 16px;
 }
+/* The age the book is written for, on its cover (offline Stage 1450). */
+.shelf-age {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 40px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--cream) 55%, transparent);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 68%);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
 /* No network and the book was not kept: it will not open now (offline Stage 1440). */
 .book-keep .is-away {
   font-size: 0.85rem;
