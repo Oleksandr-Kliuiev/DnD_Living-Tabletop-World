@@ -84,3 +84,8 @@ Life Domain, Evoker) in `player/subclass.ts` — its features (joined in `featur
 line with the subclass for the card, the DM's hero page and the TV, a Champion's critical range
 (the card's throw note and the DM's fight via the heard d20 face), the edges on initiative,
 Athletics and death saves, Disciple of Life on Healing Word; journey `tests/table/subclass.spec.ts`.
+
+Offline Stage 1420 (ADR 0086): the path through the evenings on the contents page —
+`dm/path.ts` (rows from the ribbon, the DM's marks and the log; `played:<id>`, `found:<id>`),
+`dm/path-ui.ts` (the list, «сыгран», «Стол нашёл», the presses); styles `path.css`; journey
+`tests/table/path.spec.ts`.

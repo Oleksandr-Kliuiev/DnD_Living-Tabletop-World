@@ -76,6 +76,19 @@
   font-weight: 700;
   line-height: 1;
 }
+@media (max-width: 900px), (max-height: 500px) {
+  .bookmark .bm-glyph {
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 480px), (max-height: 500px) {
+  .bookmark .bm-glyph {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+}
 
 /* The table's sound in the TV's menu */
 .room-sounds {
