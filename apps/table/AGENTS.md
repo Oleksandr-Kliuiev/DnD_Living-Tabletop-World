@@ -78,3 +78,9 @@ Offline Stage 1400 (ADR 0084): the DM's conditions on heroes go from the fight t
 phones — the book's side `dm/tell-cards.ts` (called from `fight-store.ts` `save`), the card's
 `remote/conditions.ts` and `listenCards` in `remote/relay.ts`, kept as `fromDm` beside the player's
 marks (`player/ailments.ts`); journey `tests/table/dm-conditions.spec.ts`.
+
+Offline Stage 1410 (ADR 0085): the SRD subclass of each class from the 3rd level (Champion, Thief,
+Life Domain, Evoker) in `player/subclass.ts` — its features (joined in `features.ts`), the class
+line with the subclass for the card, the DM's hero page and the TV, a Champion's critical range
+(the card's throw note and the DM's fight via the heard d20 face), the edges on initiative,
+Athletics and death saves, Disciple of Life on Healing Word; journey `tests/table/subclass.spec.ts`.

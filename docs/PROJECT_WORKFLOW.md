@@ -2,6 +2,14 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — three more stages for the table, 2026-12-02
+
+- Owner: «дальше что по плану?», «выполняй 1-3» (`reviews/OWNER_TABLE_THREE_MORE_2026-12-02.json`):
+  offline 1410 (the SRD subclass on the card, ADR 0085), 1420 (the path through the evenings, ADR
+  0086), 1430 (printing to paper, ADR 0087), each its own pull request. Merging and deploying stay
+  the owner's.
+- Status: Stage 1410 on `claude/offline-1410-subclasses`, report `reports/OFFLINE_1410_COMPLETION.md`.
+
 ## Request — four more stages for the table, 2026-12-01
 
 - Owner: «в планаз было еще что-то? для игрока или мастера», «Следующий этап» and his choice of all
@@ -9,9 +17,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   0081), 1380 (log, last time, pace), 1390 (night page, type, TV sound), 1400 (the DM's conditions
   on the phone), each its own pull request. PR 143 merged (main 590336da) and deployed with the
   relay before them.
-- Status: Stage 1370 PR 144, 1380 PR 145, 1390 PR 146, each stacked on the one before; Stage 1400
-  on `claude/offline-1400-dm-conditions` stacked on 1390, report `reports/OFFLINE_1400_COMPLETION.md`.
-  The fix PR 147 (card condition classes) is on main's line and inside 1400.
+- Status: PRs 144–148 (with the fix PR 147) merged as main 6fb4d031 and deployed 2026-12-02 with the
+  relay's new routes; live-checked.
 
 ## Request — belongings, conditions and the pause, 2026-12-01
 

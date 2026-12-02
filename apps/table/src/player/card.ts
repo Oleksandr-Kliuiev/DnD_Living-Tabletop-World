@@ -28,6 +28,7 @@ import { conditionRow, itemsPanel, pursePanel } from './card-belongings.ts';
 import { d20Penalty, rollMode, speedOf } from './ailments.ts';
 import { keepAwake } from '../awake.ts';
 import { takeDamage, type Kept } from './hero-state.ts';
+import { athleteEdge, critNote, discipleBonus, keptD20, classLine, survivor } from './subclass.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
@@ -55,9 +56,7 @@ function tvToggle(campaign: Campaign): Html {
 
 function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number): Html {
   const s = hero.sheet;
-  const classes = s.classes
-    .map((c) => `${CLASSES[c.classId] ?? c.classId}, ${String(c.level)} уровень`)
-    .join(' · ');
+  const classes = classLine(s);
   const power = spellPower(s);
   const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
   return h`<div class="player-scroll">
@@ -127,7 +126,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
         if (!spell) return raw('');
         const healing =
           sp.id === 'healing-word'
-            ? h`<button type="button" class="roll-pill" data-p="roll" data-formula="1к4${signed(abilityMod(s, power.ability)).replace('−', '-')}" data-label="${spell.name}">Лечение 1к4${signed(abilityMod(s, power.ability))}</button>`
+            ? h`<button type="button" class="roll-pill" data-p="roll" data-formula="2к4${signed(abilityMod(s, power.ability) + discipleBonus(s, 1)).replace('−', '-')}" data-label="${spell.name}">Лечение 2к4${signed(abilityMod(s, power.ability) + discipleBonus(s, 1))}</button>`
             : '';
         return h`<article class="spell">${sp.art ? h`<img src="${sp.art.src}" alt="" />` : ''}<div><h3>${spell.name} <small>${spell.level} круг</small></h3><p>${spell.line}</p></div>${healing}</article>`;
       })}</div></section>`
@@ -268,7 +267,8 @@ export function mountPlayer(
     const { title, kind } = caption(spec.label);
     const who = kind ? `${hero.name} · ${kind}` : hero.name;
     const result = roll(spec);
-    void openThrow(root, { campaign: campaign.id, who, title, result });
+    const note = critNote(hero.sheet, spec.label, result);
+    void openThrow(root, { campaign: campaign.id, who, title, result, ...(note ? { note } : {}) });
     tellTable({ v: 1, campaign: campaign.id, who, title, result });
     return result;
   };
@@ -338,7 +338,7 @@ export function mountPlayer(
         throwRoll({
           ...parsed,
           modifier: parsed.modifier + d20Penalty(kept),
-          mode: rollMode(kept, kind, mode).mode,
+          mode: rollMode(kept, kind, mode, athleteEdge(hero.sheet, parsed.label)).mode,
         });
       } else {
         throwRoll(parsed);
@@ -350,12 +350,16 @@ export function mountPlayer(
       mode = mode === wanted ? null : wanted;
       paintMode();
     } else if (what === 'death') {
+      // A Champion of the 18th level (Survivor): with advantage, and 18 or more counts as 20.
+      const tough = survivor(hero.sheet);
       const result = throwRoll({
         label: 'Спасбросок: От смерти',
         dice: [{ sides: 20, count: 1 }],
         modifier: 0,
+        ...(tough ? { mode: 'advantage' as const } : {}),
       });
-      const d20 = result.dice[0]?.value ?? 1;
+      const face = keptD20(result) ?? 1;
+      const d20 = tough && face >= 18 ? 20 : face;
       const after = deathSave(kept.saves ?? NO_SAVES, d20);
       save(
         after.state === 'up'

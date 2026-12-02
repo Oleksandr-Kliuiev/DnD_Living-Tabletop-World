@@ -21,6 +21,8 @@ export interface ThrowRequest {
   /** The large line: what is rolled. */
   readonly title: string;
   readonly result: RollResult;
+  /** A line under the sum the rules add (offline Stage 1410: a Champion's critical hit). */
+  readonly note?: string;
 }
 
 /**
@@ -191,6 +193,13 @@ export async function openThrow(
   }
   const arithmetic = host.querySelector('.arithmetic');
   if (arithmetic) arithmetic.textContent = sum(request.result);
+  if (request.note) {
+    const note = document.createElement('span');
+    note.className = 'throw-note';
+    note.textContent = request.note;
+    if (total) total.dataset['crit'] = 'yes';
+    host.querySelector('.throw-receipt')?.append(note);
+  }
   host.classList.add('is-done');
   if (options.hold !== undefined) {
     holdTimer = window.setTimeout(() => {

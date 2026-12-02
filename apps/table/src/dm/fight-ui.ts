@@ -17,6 +17,8 @@ export interface Attempt {
   readonly ac: number;
   readonly cover: number;
   readonly outcome: Outcome;
+  /** The d20 face that made a Champion's hit critical (offline Stage 1410). */
+  readonly champion?: number;
   readonly mode: RollMode;
   readonly reasons: readonly string[];
   /** The damage rolled or typed, and whether it was applied. */
@@ -33,7 +35,12 @@ export type Mode =
       readonly kind: 'target';
       readonly attacker: string;
       readonly attack: number | null;
-      readonly heard?: { readonly total: number; readonly natural: 'twenty' | 'one' | null };
+      readonly heard?: {
+        readonly total: number;
+        readonly natural: 'twenty' | 'one' | null;
+        /** The d20's face, for a Champion's 19 (offline Stage 1410). */
+        readonly face?: number | null;
+      };
       /** The target for a hero's damage that came without an attack (`hit` damage). */
       readonly damage?: number;
       /** A target out of the attack's reach, waiting for «всё равно». */

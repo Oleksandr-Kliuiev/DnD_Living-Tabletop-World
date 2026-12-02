@@ -51,9 +51,15 @@ export function speedOf(kept: Kept, speedFt: number): number {
 const CHECKS_AT_DISADVANTAGE: readonly ConditionId[] = ['poisoned', 'frightened'];
 
 /** The mode of a roll from what the player chose and what the conditions give, with the reasons. */
-export function rollMode(kept: Kept, kind: RollKind, chosen: Mode): { mode: Mode; why: string[] } {
+export function rollMode(
+  kept: Kept,
+  kind: RollKind,
+  chosen: Mode,
+  /** An advantage the hero's features give this roll (a Champion's initiative, Stage 1410). */
+  edge = false,
+): { mode: Mode; why: string[] } {
   const why: string[] = [];
-  let adv = chosen === 'advantage';
+  let adv = chosen === 'advantage' || edge;
   let dis = chosen === 'disadvantage';
   for (const id of marked(kept)) {
     const rule = CONDITIONS[id];

@@ -4,7 +4,8 @@ import { h, paragraphs, raw, type Html } from '../html.ts';
 import { CONDITIONS } from '../fight/conditions.ts';
 import type { Cell } from '../fight/rules.ts';
 import type { FightState, TvView } from '../link.ts';
-import { CLASSES, evening } from '../words.ts';
+import { evening } from '../words.ts';
+import { classLine } from '../player/subclass.ts';
 
 /**
  * What the TV draws for each kind of moment the DM sends (docs/OFFLINE_TABLE_PLAN.md §3): only
@@ -89,10 +90,7 @@ function order(fight: FightState): Html {
   })}</ol>`;
 }
 
-const heroLine = (hero: Hero): string =>
-  hero.sheet.classes
-    .map((c) => `${CLASSES[c.classId] ?? c.classId}, ${String(c.level)} уровень`)
-    .join(' · ');
+const heroLine = (hero: Hero): string => classLine(hero.sheet);
 
 export function renderView(campaign: Campaign, view: TvView): Html {
   switch (view.kind) {

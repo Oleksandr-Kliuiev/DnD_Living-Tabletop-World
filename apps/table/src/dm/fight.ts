@@ -14,6 +14,7 @@ import { h, icon, raw } from '../html.ts';
 import { show, type FightState } from '../link.ts';
 import { parse, roll, type RollResult, type RollSpec } from '../roll.ts';
 import { dmText } from './cards.ts';
+import { critFrom } from '../player/subclass.ts';
 import {
   addCondition,
   damage,
@@ -114,7 +115,7 @@ function attempt(
   attackerId: string,
   targetId: string,
   attackIndex: number | null,
-  heard?: { total: number; natural: 'twenty' | 'one' | null },
+  heard?: { total: number; natural: 'twenty' | 'one' | null; face?: number | null },
 ): FightState {
   const encounter = encounterOf(campaign, found.state.encounter);
   let state = found.state;
@@ -159,6 +160,14 @@ function attempt(
   }
   const ac = (t.ac ?? 10) + cover;
   let verdict = outcome(total, natural, ac);
+  // A Champion's 19 (18 from the 15th level) is a critical hit too (offline Stage 1410).
+  const sheet =
+    a.kind === 'hero' ? campaign.heroes.find((hero) => hero.key === a.source)?.sheet : null;
+  const champion =
+    sheet && natural !== 'twenty' && heard?.face && heard.face >= critFrom(sheet)
+      ? heard.face
+      : null;
+  if (champion) verdict = 'critical';
   if (verdict === 'hit' && closeCritical(t.conditions ?? [], distance)) verdict = 'critical';
   const said =
     verdict === 'miss'
@@ -178,6 +187,7 @@ function attempt(
     ac,
     cover,
     outcome: verdict,
+    ...(champion ? { champion } : {}),
     // A hero rolled already: the reasons are said, the mode was the player's.
     mode: block ? reasoned.mode : null,
     reasons: block

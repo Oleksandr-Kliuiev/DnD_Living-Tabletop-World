@@ -3,7 +3,8 @@ import qrcode from 'qrcode-generator';
 import type { Campaign, Hero } from '../data.ts';
 import { esc, h, icon, paragraphs, raw, type Html } from '../html.ts';
 import { abilityMod, initiative, level, passivePerception } from '../sheet.ts';
-import { ABILITIES, ABILITY, CLASSES, signed } from '../words.ts';
+import { ABILITIES, ABILITY, signed } from '../words.ts';
+import { classLine } from '../player/subclass.ts';
 import { castButton, personCard, readAloud } from './cards.ts';
 import type { SpreadView } from './leaves.ts';
 import { heroAddress, nativeApp } from '../native.ts';
@@ -88,9 +89,7 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
   if (!hero)
     return h`<div class="blank-page"><p>Место для героя, которого игрок принесёт сам.</p></div>`;
   const s = hero.sheet;
-  const classes = s.classes
-    .map((c) => `${CLASSES[c.classId] ?? c.classId}, ${String(c.level)} уровень`)
-    .join(' · ');
+  const classes = classLine(s);
   return h`<article class="hero-page">
     <header class="person-head">
       ${hero.img ? h`<img class="person-face" src="${hero.img.thumb ?? hero.img.src}" alt="" />` : ''}

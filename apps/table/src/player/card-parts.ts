@@ -42,10 +42,11 @@ function actionButton(feature: Feature, all: readonly Feature[], kept: Kept): Ht
 export function featuresPanel(sheet: Sheet, kept: Kept): Html {
   const all = featuresAt(sheet);
   if (all.length === 0) return raw('');
-  return h`<section class="panel features" aria-label="Умения класса"><h2>Умения класса</h2>
+  const title = all.some((f) => f.from) ? 'Умения класса и подкласса' : 'Умения класса';
+  return h`<section class="panel features" aria-label="${title}"><h2>${title}</h2>
     <div class="feature-list">${all.map(
       (f) =>
-        h`<article class="feature" data-feature="${f.id}"><h3>${f.name}</h3><p>${f.text}</p>${usesRow(f, kept)}${actionButton(f, all, kept)}</article>`,
+        h`<article class="feature" data-feature="${f.id}"><h3>${f.name}${f.from ? h` <small class="feature-from">${f.from}</small>` : ''}</h3><p>${f.text}</p>${usesRow(f, kept)}${actionButton(f, all, kept)}</article>`,
     )}</div></section>`;
 }
 
