@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildBook } from '../table-packs/book.ts';
-import { BUILDS, chooseBuilds, convert, type Build } from '../table-packs/hero-builds.ts';
+import { BUILDS, CLASS, chooseBuilds, convert, type Build } from '../table-packs/hero-builds.ts';
 import { libraryBooks } from '../table-packs/sources.ts';
 
 /**
@@ -57,6 +57,7 @@ for (const spec of await libraryBooks(root)) {
         description: string;
         sheet: { classes: { classId: string }[] };
         weapons: { id: string }[];
+        spells: unknown[];
       }[];
       parties: { size: number; party: string[] }[];
     };
@@ -68,6 +69,8 @@ for (const spec of await libraryBooks(root)) {
       weapons: told.heroes[hero.key]?.weapons ?? hero.weapons.map((weapon) => weapon.id),
     }));
     if (listed.some((hero) => hero.classId === taking)) continue;
+    // A class that is its magic stays out of a book whose heroes cast nothing.
+    if (CLASS[taking].magicOnly && !made.heroes.some((hero) => hero.spells.length)) continue;
     const core = [...made.parties].sort((x, y) => x.size - y.size)[0]?.party ?? [];
     const change = convert(listed, taking, core);
     if (!change) continue;

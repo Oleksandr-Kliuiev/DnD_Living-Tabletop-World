@@ -29,7 +29,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `reports/OFFLINE_1634_COMPLETION.md`, PR 182); Stage 1635, the Ranger, done on
   `claude/offline-1635-ranger`, stacked on it (report `reports/OFFLINE_1635_COMPLETION.md`, PR
   183); Stage 1636, the Bard, done on `claude/offline-1636-bard`, stacked on it (report
-  `reports/OFFLINE_1636_COMPLETION.md`); the other three not begun. Not deployed.
+  `reports/OFFLINE_1636_COMPLETION.md`, PR 184); Stage 1637, the Druid, done on
+  `claude/offline-1637-druid`, stacked on it (report `reports/OFFLINE_1637_COMPLETION.md`); the
+  other two not begun. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 

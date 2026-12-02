@@ -51,7 +51,7 @@
     },
     "gero-is": {
       "gender": "m",
-      "build": "cleric-guardian",
+      "build": "druid-keeper",
       "shield": false,
       "weapons": [
         "quarterstaff"

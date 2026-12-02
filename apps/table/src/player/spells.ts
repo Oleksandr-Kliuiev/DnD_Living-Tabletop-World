@@ -1,5 +1,6 @@
 import type { Ability, Sheet } from '../data.ts';
 import { abilityMod, level, spellPower } from '../sheet.ts';
+import { potentSpellcasting } from './classes/druid.ts';
 import { MORE_SETS, MORE_SPELLS } from './spells-more.ts';
 import { discipleBonus } from './subclass.ts';
 
@@ -450,7 +451,9 @@ export function spellDice(sheet: Sheet, id: string): string | null {
   const count = spell.level === 0 ? d.count * cantripDice(level(sheet)) : d.count;
   // A Life cleric's healing with a slot gives more (Disciple of Life).
   const life = d.kind === 'heal' && spell.level > 0 ? discipleBonus(sheet, spell.level) : 0;
-  const plus = (d.plus ?? 0) + (d.mod ? abilityMod(sheet, power.ability) : 0) + life;
+  // A Druid's Potent Spellcasting adds to a cantrip's damage.
+  const potent = d.kind === 'damage' && spell.level === 0 ? potentSpellcasting(sheet) : 0;
+  const plus = (d.plus ?? 0) + (d.mod ? abilityMod(sheet, power.ability) : 0) + life + potent;
   const tail = plus === 0 ? '' : plus > 0 ? `+${String(plus)}` : `−${String(-plus)}`;
   return `${String(count)}к${String(d.sides)}${tail}`;
 }

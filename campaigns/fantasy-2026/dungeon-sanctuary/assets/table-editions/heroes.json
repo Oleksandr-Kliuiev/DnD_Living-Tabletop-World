@@ -32,7 +32,7 @@
     },
     "hero-fenna": {
       "gender": "f",
-      "build": "cleric-healer"
+      "build": "druid-keeper"
     }
   }
 }
