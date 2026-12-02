@@ -10,12 +10,12 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   fight stands on its own scene, 1520 the book shows what its pack already says, 1530 reading
   ahead is not playing, 1540 saving from the book, copies on the device and a word about an
   update. The other findings are not authorized. Merging and deploying stay the owner's.
-- Status: Stages 1510–1540 done, each on its own branch stacked on the one before
-  (`claude/offline-1510-fight-on-its-scene`, `claude/offline-1520-book-shows-what-it-knows`,
-  `claude/offline-1530-reading-ahead`, `claude/offline-1540-saving-and-updates`); ADRs 0093 and
-  0094; reports `reports/OFFLINE_1510_COMPLETION.md` … `reports/OFFLINE_1540_COMPLETION.md` (the
-  last holds the stack's validation and the layout audit). Not merged, not deployed; a deploy
-  needs the library built again (the packs change), no relay change.
+- Status: Stages 1510–1540 merged on the owner's «Да, слить и выложить» as PRs 162–165 in order
+  (main `8d9c90eb`, each with CI green) and deployed the same day: the static release
+  `/opt/ltw-table/releases/8d9c90eb` with the library built again; the relay untouched. ADRs 0093
+  and 0094; reports `reports/OFFLINE_1510_COMPLETION.md` … `reports/OFFLINE_1540_COMPLETION.md`
+  (the last holds the stack's validation, the layout audit and the deploy). Left of the seventeen
+  findings, none authorized: 1–4, 8–13, 15–17.
 
 ## Request — the rest of the weak places, 2026-12-02
 

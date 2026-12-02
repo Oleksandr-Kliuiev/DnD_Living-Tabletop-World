@@ -50,9 +50,25 @@ the stack's validation and layout audit.
   12 px. Screens looked at: the ending at 1440 and 390, the shelf at 766, the opening, the check
   and the fight's card at 766.
 
+## Merge and deploy, 2026-12-02
+
+On the owner's «Да, слить и выложить»: PRs 162, 163, 164 and 165 merged in order, each with its
+four checks green on GitHub (main `8d9c90eb`; the tree equals the top branch's). The client with
+all 53 books was built from that tree (`pnpm run table:library`, 536 MB) and laid beside the
+running release with hard links to it, then made current: `/opt/ltw-table/releases/8d9c90eb`
+(`2a368d8f` and older kept, 16 releases, 23 GB free), `docker compose restart`. The relay was not
+touched.
+
+Checked on https://ltw.vardahei.tech after the switch: the shelf's index lists 53 books; the
+starter book's first fight stands on the third scene and two more books («ash-testament»,
+«ember-crown») carry their fights on the scenes their triggers name and all four turns; 17
+journeys passed against the live site (the stack's `book-knows`, `journal`, `keeping` without the
+update's test, `path`, `room`, and `fight`, `find`, `how-to-play`, `levels` beside them).
+
 ## Not verified
 
-- A real update of the live site under an open page (the journey sends the worker's event itself).
+- A real update of the live site under an open page (the journey sends the worker's event
+  itself; this deploy was such an update, with no page of ours open to see it).
 - IndexedDB refused by a browser (a private window): the code answers with no copies; not tried.
 - Real phones, a real TV, an evening at a real table — as before.
 
