@@ -446,4 +446,12 @@
   .fsheet-tools .tool-tag {
     width: auto;
   }
+  /* The foot's three buttons on a phone: the quiet pair keeps its icons, the words go. */
+  .foot-tags .end-tag {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .foot-tags .end-tag span {
+    display: none;
+  }
 }

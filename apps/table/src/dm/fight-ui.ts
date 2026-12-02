@@ -26,7 +26,7 @@ export interface Attempt {
   readonly applied: boolean;
 }
 
-export type Keypad = 'damage' | 'heal' | 'temp' | 'attack' | 'hit';
+export type Keypad = 'damage' | 'heal' | 'temp' | 'attack' | 'hit' | 'init';
 
 export type Mode =
   | { readonly kind: 'idle' }

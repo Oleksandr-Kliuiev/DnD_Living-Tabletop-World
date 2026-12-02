@@ -98,7 +98,7 @@ export function figureSlip(
       <div><span>КД</span><b>${f.ac ?? '—'}</b></div>
       ${hpBlock(f)}
       <div><span>Скорость</span><b>${speed}<small> фт</small></b></div>
-      <div><span>Иниц.</span><b>${f.init}</b></div>
+      <div><span>Иниц.</span><button type="button" class="init-edit" data-act="fight-keypad" data-id="${f.id}" data-purpose="init" aria-label="Инициатива ${f.init}: изменить" title="Ввести инициативу, брошенную настоящим кубиком"><b>${f.init}</b>${icon('pen')}</button></div>
     </div>
     ${
       kept
@@ -234,6 +234,7 @@ const KEYPAD_TITLE: Readonly<Record<Keypad, string>> = {
   temp: 'Временные хиты',
   attack: 'Результат атаки',
   hit: 'Урон по цели',
+  init: 'Инициатива',
 };
 
 export function keypadSlip(
@@ -270,10 +271,23 @@ export function conditionsSlip(state: FightState, target: string, rounds: number
     )}</div>`;
 }
 
-export function joinSlip(campaign: Campaign): Html {
+export function joinSlip(campaign: Campaign, state: FightState): Html {
   const foes = bookFoes(campaign);
+  // Heroes taken out of the fight (by mistake, or back from elsewhere) can join again.
+  const away = campaign.heroes.filter(
+    (hero) => !state.fighters.some((f) => (f.source ?? f.id) === hero.key),
+  );
   return h`${back}<header class="slip-head"><div><span class="eyebrow">В бой вступает</span><h3>Добавить в бой</h3></div></header>
-    <p class="muted small">Инициатива бросится сама; фигура встанет у середины карты — перетащите её.</p>
+    <p class="muted small">Инициатива бросится сама (её можно поправить на карточке); фигура встанет у середины карты — перетащите её.</p>
+    ${
+      away.length
+        ? h`<h4 class="slip-sub">Герои не в бою</h4>
+    <ul class="join-list">${away.map(
+      (hero) =>
+        h`<li><button type="button" class="target-btn" data-act="fight-join" data-kind="hero" data-key="${hero.key}">${(hero.mini?.src ?? hero.img?.thumb) ? h`<img class="slip-face" src="${hero.mini?.src ?? hero.img?.thumb ?? ''}" alt="" />` : h`<span class="slip-face is-letter">${hero.name.slice(0, 1)}</span>`}<span>${hero.name}</span><small>КД ${hero.sheet.armorClass}</small></button></li>`,
+    )}</ul>`
+        : ''
+    }
     <h4 class="slip-sub">Существа книги</h4>
     <ul class="join-list">${foes.map(
       (foe) =>

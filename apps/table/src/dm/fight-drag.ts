@@ -1,6 +1,6 @@
 import type { Campaign } from '../data.ts';
 import { gridOf, moveFighter } from './fight-state.ts';
-import { encounterOf, local, save } from './fight-store.ts';
+import { encounterOf, local, remember, save } from './fight-store.ts';
 import { focus } from './fight-ui.ts';
 import { pick } from './fight.ts';
 
@@ -50,6 +50,8 @@ export function bindBoardDrag(
         return;
       }
       const p = place(e);
+      // A figure dropped on the wrong square: «Отменить» puts it back.
+      if (now.started) remember(campaign, now);
       save(campaign, { ...now, state: moveFighter(now.state, [w, hgt], id, p.cx, p.cy) }, false);
       redraw();
     };

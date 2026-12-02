@@ -196,6 +196,40 @@
 }
 .paper-btn:hover,
 .tool-tag:hover,
+.end-tag:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.end-tag:disabled:hover {
+  background: color-mix(in srgb, var(--paper-c) 70%, var(--accent));
+}
+/* The foot's quiet pair: the end and «Отменить» (offline Stage 1460). */
+.foot-tags {
+  display: inline-flex;
+  gap: 8px;
+}
+/* The initiative on a figure's slip is typed over when the table rolled real dice. */
+.init-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 6px 0 0;
+  border: 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.init-edit .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-soft);
+}
+.init-edit:hover {
+  border-bottom-color: var(--ink);
+}
 .end-tag:hover {
   background: var(--accent);
 }

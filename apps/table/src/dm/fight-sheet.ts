@@ -7,7 +7,7 @@ import { damageType, signed } from '../words.ts';
 import { castButton, dmText } from './cards.ts';
 import { isDown, isOut } from './fight-state.ts';
 import type { Local } from './fight-store.ts';
-import { forTv } from './fight-store.ts';
+import { canUndo, forTv } from './fight-store.ts';
 import {
   conditionsSlip,
   endSlip,
@@ -119,7 +119,7 @@ function slipOf(campaign: Campaign, encounter: Encounter, state: FightState, ui:
     case 'conditions':
       return conditionsSlip(state, mode.target, mode.rounds);
     case 'join':
-      return joinSlip(campaign);
+      return joinSlip(campaign, state);
     case 'log':
       return logSlip(state);
     case 'notes':
@@ -161,7 +161,8 @@ function summarySheet(campaign: Campaign, encounter: Encounter, state: FightStat
       <table class="summary-table"><thead><tr><th>Участник</th><th>Нанёс урона</th><th>Получил</th><th></th></tr></thead>
       <tbody>${s.lines.map((l) => h`<tr class="side-${l.side}"><td>${l.name}</td><td>${l.dealt}</td><td>${l.taken}</td><td>${l.fell ? 'пал' : ''}</td></tr>`)}</tbody></table>
       <p class="muted small">В книгах нет показателя опасности существ, поэтому опыт не считается: уровень героев мастер поднимает на закладке «Герои».</p>
-      <div class="slip-row"><button type="button" class="paper-btn is-primary" data-act="fight-close">Закрыть итог</button></div>
+      <div class="slip-row"><button type="button" class="paper-btn is-primary" data-act="fight-close">Закрыть итог</button>
+      <button type="button" class="paper-btn" data-act="fight-resume">Вернуться в бой</button></div>
       ${(state.log ?? []).length ? h`<section class="summary-log"><h4 class="slip-sub">Журнал боя</h4><ol class="fight-log">${[...(state.log ?? [])].reverse().map((l) => h`<li class="${l.public ? '' : 'is-private'}"><small>р. ${l.round}</small> ${l.text}</li>`)}</ol></section>` : ''}
     </div>
   </div>`;
@@ -190,7 +191,8 @@ export function fightSheet(campaign: Campaign, encounter: Encounter, found: Loca
       <aside class="slip" aria-label="Карточка">${slipOf(campaign, encounter, state, ui)}</aside>
     </div>
     <footer class="fsheet-foot">
-      <button type="button" class="end-tag" data-act="fight-end-ask">${icon('flag')}<span>Закончить бой</span></button>
+      <span class="foot-tags"><button type="button" class="end-tag" data-act="fight-end-ask" aria-label="Закончить бой">${icon('flag')}<span>Закончить бой</span></button>
+      <button type="button" class="end-tag undo-tag" data-act="fight-undo" aria-label="Отменить последнее действие" ${canUndo(campaign, encounter.key) ? '' : 'disabled'}>${icon('undo')}<span>Отменить</span></button></span>
       <p class="fsheet-event" aria-live="polite">${state.event ?? 'Фигуры двигаются пальцем; нажмите на фигуру, чтобы открыть её карточку.'}</p>
       <button type="button" class="primary next-turn" data-act="fight-next">${icon('next')}<span>Следующий ход</span></button>
     </footer>

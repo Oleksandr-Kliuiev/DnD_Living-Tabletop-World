@@ -1,5 +1,6 @@
 import { write } from './journal.ts';
 import { tellCards } from './tell-cards.ts';
+import { stepBack, whatWas } from './fight-mend.ts';
 import type { Campaign, Encounter } from '../data.ts';
 import { store } from '../html.ts';
 import { current, show, type FightState } from '../link.ts';
@@ -121,6 +122,7 @@ export function start(campaign: Campaign, encounter: Encounter): Local {
     );
   }
   const next = { started: true, state };
+  steps.delete(keyOf(campaign, encounter.key));
   save(campaign, next, true);
   write(campaign, 'fight', `Бой «${encounter.title}» начат`);
   return next;
@@ -128,6 +130,7 @@ export function start(campaign: Campaign, encounter: Encounter): Local {
 
 /** The DM closes the summary: the fight is ready to be played again. */
 export function reset(campaign: Campaign, encounter: Encounter): void {
+  steps.delete(keyOf(campaign, encounter.key));
   save(campaign, { started: false, state: freshFight(campaign, encounter) }, false);
 }
 
@@ -154,3 +157,34 @@ export function takeStatus(campaign: Campaign, status: HeroStatus): boolean {
 
 /** The status a hero's phone sent last, if any. */
 export const lastHeard = (hero: string): HeroStatus | undefined => heard.get(hero);
+
+/**
+ * The DM's steps of each fight, newest last (offline Stage 1460): what «Отменить» goes back to.
+ * Kept while the book is open; a reload starts with nothing to undo.
+ */
+const steps = new Map<string, FightState[]>();
+const MAX_STEPS = 40;
+
+/** Before a step of the DM's changes the fight: the state it can be undone to. */
+export function remember(campaign: Campaign, found: Local): void {
+  const key = keyOf(campaign, found.state.encounter);
+  const list = steps.get(key) ?? [];
+  if (list[list.length - 1] === found.state) return;
+  steps.set(key, [...list, found.state].slice(-MAX_STEPS));
+}
+
+export function canUndo(campaign: Campaign, encounter: string): boolean {
+  return (steps.get(keyOf(campaign, encounter))?.length ?? 0) > 0;
+}
+
+/** Takes the DM's last step back; answers what it was, or null with nothing to undo. */
+export function undo(campaign: Campaign, encounter: Encounter): string | null {
+  const key = keyOf(campaign, encounter.key);
+  const list = steps.get(key) ?? [];
+  const before = list[list.length - 1];
+  if (!before) return null;
+  const found = local(campaign, encounter);
+  steps.set(key, list.slice(0, -1));
+  save(campaign, { ...found, state: stepBack(before, found.state) }, false);
+  return whatWas(before, found.state) ?? 'последнее действие';
+}
