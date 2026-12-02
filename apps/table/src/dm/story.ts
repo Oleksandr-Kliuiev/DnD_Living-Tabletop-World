@@ -5,6 +5,8 @@ import { h, icon, paragraphs, raw } from '../html.ts';
 import { evening, plural } from '../words.ts';
 import { castButton, chip, dmText, minutes, plate, readAloud } from './cards.ts';
 import type { Leaf, SpreadView } from './leaves.ts';
+import { marksOf, pathNow } from './path.ts';
+import { pathList, playedButton } from './path-ui.ts';
 
 /**
  * The story's spreads (docs/OFFLINE_TABLE_PLAN.md §2): the title page, the contents, and for every
@@ -70,7 +72,11 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
   };
 }
 
-export function contentsSpread(campaign: Campaign, leaves: readonly Leaf[]): SpreadView {
+export function contentsSpread(
+  campaign: Campaign,
+  leaves: readonly Leaf[],
+  ribbonChapter: number | null,
+): SpreadView {
   const at = (test: (l: Leaf) => boolean) => leaves.findIndex(test);
   const parts: [string, string, number][] = [
     ['Мир', 'Карта и места', at((l) => l.kind === 'world')],
@@ -95,14 +101,18 @@ export function contentsSpread(campaign: Campaign, leaves: readonly Leaf[]): Spr
   return {
     head: 'Оглавление',
     left: h`<h2 class="page-title">Оглавление</h2>
-      <ol class="toc">${campaign.chapters.map((chapter) => {
-        const index = at((l) => l.kind === 'chapter' && l.chapter === chapter.number);
-        return h`<li><button type="button" data-act="go" data-to="${index}">
-          <span class="toc-num">${evening(chapter.number)}</span>
-          <span class="toc-title">${chapter.title}</span>
-          <span class="toc-meta">${campaign.places[chapter.place]?.name ?? ''} · ${chapter.pages.length} ${plural(chapter.pages.length, 'сцена', 'сцены', 'сцен')} · ≈${(chapterMinutes(chapter) / 60).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} ч</span>
-          <span class="toc-page">${index + 1}</span></button></li>`;
-      })}</ol>`,
+      ${pathList(
+        campaign,
+        leaves,
+        pathNow(campaign, ribbonChapter),
+        ribbonChapter !== null,
+        (n) => {
+          const chapter = chapterOf(campaign, n);
+          return chapter
+            ? `${campaign.places[chapter.place]?.name ?? ''} · ${String(chapter.pages.length)} ${plural(chapter.pages.length, 'сцена', 'сцены', 'сцен')} · ≈${(chapterMinutes(chapter) / 60).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} ч`
+            : '';
+        },
+      )}`,
     right: h`<h2 class="page-title">Части книги</h2>
       <ol class="toc parts">${parts.map(
         ([title, sub, index]) => h`<li><button type="button" data-act="go" data-to="${index}">
@@ -125,6 +135,7 @@ export function chapterSpread(campaign: Campaign, n: number, leaves: readonly Le
   const clues = campaign.clues.filter((c) => chapter.clues.includes(c.key));
   const handouts = campaign.handouts.filter((x) => chapter.handouts.includes(x.key));
   const fights = campaign.encounters.filter((e) => chapter.encounters.includes(e.key));
+  const found = marksOf(campaign).found;
   const sceneIndex = (page: number) =>
     leaves.findIndex((l) => l.kind === 'scene' && l.chapter === n && l.page === page);
   return {
@@ -143,7 +154,7 @@ export function chapterSpread(campaign: Campaign, n: number, leaves: readonly Le
       )}</ol></section>
       ${people.length ? h`<section><h3>Люди вечера</h3><div class="chips">${people.map((p) => chip(p))}</div></section>` : ''}
       ${fights.length ? h`<section><h3>Бой</h3>${fights.map((f) => h`<button type="button" class="line-button" data-act="go-fight" data-key="${f.key}">${icon('sword')}<span>${f.title}</span></button>`)}</section>` : ''}
-      ${clues.length ? h`<section><h3>Улики</h3><div class="chips">${clues.map((c) => h`<button type="button" class="tag" data-act="clue" data-key="${c.key}">${c.name}</button>`)}</div></section>` : ''}
+      ${clues.length ? h`<section><h3>Улики</h3><div class="chips">${clues.map((c) => h`<button type="button" class="tag${found.includes(c.key) ? ' is-found' : ''}" data-act="clue" data-key="${c.key}">${found.includes(c.key) ? icon('check') : ''}${c.name}</button>`)}</div></section>` : ''}
       ${handouts.length ? h`<section><h3>Раздатки</h3>${handouts.map((x) => h`<div class="line-button is-static">${icon('scroll')}<span>${x.title}</span>${castButton({ kind: 'handout', handout: x.key }, '', 'is-small')}</div>`)}</section>` : ''}
       <details class="dm-note"><summary>Что нужно знать мастеру</summary>${dmText(chapter.dmNote)}</details>
     </div>`,
@@ -162,6 +173,7 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
   const clues = campaign.clues.filter(
     (c) => chapter.clues.includes(c.key) && c.place === page.place,
   );
+  const found = marksOf(campaign).found;
   const handouts = campaign.handouts.filter((x) =>
     page.text.toLowerCase().includes(x.title.toLowerCase().slice(0, 14)),
   );
@@ -196,7 +208,7 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
         <div class="cast-row"><button type="button" class="primary" data-act="start-fight" data-key="${f.key}">${icon('sword')}<span>Начать бой</span></button>
         <button type="button" class="cast is-wide is-quiet" data-act="go-fight" data-key="${f.key}">${icon('book')}<span>Страница боя</span></button></div></section>`,
       )}
-      ${clues.length ? h`<section><h3>Улики здесь</h3><div class="chips">${clues.map((c) => h`<button type="button" class="tag" data-act="clue" data-key="${c.key}">${c.name}</button>`)}</div></section>` : ''}
+      ${clues.length ? h`<section><h3>Улики здесь</h3><div class="chips">${clues.map((c) => h`<button type="button" class="tag${found.includes(c.key) ? ' is-found' : ''}" data-act="clue" data-key="${c.key}">${found.includes(c.key) ? icon('check') : ''}${c.name}</button>`)}</div></section>` : ''}
       ${handouts.length ? h`<section><h3>Раздатка</h3>${handouts.map((x) => h`<div class="line-button is-static">${icon('scroll')}<span>${x.title}</span>${castButton({ kind: 'handout', handout: x.key }, '', 'is-small')}</div>`)}</section>` : ''}
     </div>`,
   };
@@ -217,7 +229,7 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
       <section class="close-evening"><h3>Закрыть вечер</h3>
         <p>Выведите заставку, спросите у стола, что запомнилось, и заложите ленту — в следующий раз книга откроется здесь.</p>
         <div class="cast-row">${castButton({ kind: 'cover' }, 'Заставка на ТВ', 'is-wide')}
-        <button type="button" class="cast is-wide is-quiet" data-act="ribbon">${icon('ribbon')}<span>Заложить ленту</span></button></div>
+        <button type="button" class="cast is-wide is-quiet" data-act="ribbon">${icon('ribbon')}<span>Заложить ленту</span></button>${playedButton(campaign, n)}</div>
         ${next >= 0 ? h`<button type="button" class="primary" data-act="go" data-to="${next}">${icon('book')}<span>${evening(n + 1)}</span></button>` : ''}
       </section>
     </div>`,

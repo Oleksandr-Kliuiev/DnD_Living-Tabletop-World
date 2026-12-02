@@ -349,6 +349,10 @@
   .running {
     padding: 8px 16px 0;
   }
+  .page.left .running {
+    /* The ribbon's tail hangs at the right of the running head: the words stop before it. */
+    padding-right: 56px;
+  }
   .face-switch {
     display: inline-flex;
     border: 1px solid var(--rule);
@@ -442,6 +446,36 @@
 /* Nine tabs do not fit a phone's width with their words: the icons stay, the names are their labels. */
 @media (max-width: 480px), (max-height: 500px) {
   .bookmark {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 6px 2px;
+  }
+  .bookmark span {
+    display: none;
+  }
+}
+/*
+ * In the bottom row the book's own five tools (contents, search, journal, night, type) keep their
+ * standard icons only, so the campaign's parts keep room for their names; the names stay for
+ * screen readers. A 766 px window cut «Оглавление» and laid «Ночь» over «Справочник» before.
+ */
+@media (max-width: 900px), (max-height: 500px) {
+  .bookmark.is-contents {
+    flex: 0 0 46px;
+  }
+  .bookmark.is-contents span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Thirteen tabs do not fit 760 px with their words: the icons stay, the names are their labels. */
+@media (max-width: 760px), (max-height: 500px) {
+  .bookmark,
+  .bookmark.is-contents {
     min-width: 0;
     flex: 1 1 0;
     padding: 6px 2px;

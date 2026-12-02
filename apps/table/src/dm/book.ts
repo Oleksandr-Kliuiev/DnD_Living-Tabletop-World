@@ -29,8 +29,9 @@ import { marginMarkup, openNoteEditor } from './margin.ts';
 import { showBigCode } from './big-code.ts';
 import { bindJournal, openJournal } from './journal-ui.ts';
 import { bindRoom } from './room.ts';
+import { pathAction } from './path-ui.ts';
 import { keepAwake } from '../awake.ts';
-import { cluesSpread, referenceSpread } from './notes.ts';
+import { cluesSpread, pickRumour, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
 import { Tray, trayMarkup } from './tray.ts';
 
@@ -78,8 +79,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
             ) => h`<button type="button" class="bookmark" data-act="part" data-part="${b.id}" title="${b.label}" aria-label="${b.label}">
             ${campaign.materials[b.material] ? h`<img src="${campaign.materials[b.material] ?? ''}" alt="" />` : ''}<span>${b.label}</span></button>`,
           )}
-          <button type="button" class="bookmark is-contents is-room" data-act="night" aria-pressed="false" title="Ночная страница: тёмная бумага для полутёмной комнаты">${icon('moon')}<span>Ночь</span></button>
-          <button type="button" class="bookmark is-contents is-room" data-act="type" aria-pressed="false" title="Крупный шрифт на страницах">${raw('<b class="bm-glyph" aria-hidden="true">Aa</b>')}<span>Шрифт</span></button></nav>
+          <button type="button" class="bookmark is-contents is-room" data-act="night" aria-pressed="false" aria-label="Ночь" title="Ночная страница: тёмная бумага для полутёмной комнаты">${icon('moon')}<span>Ночь</span></button>
+          <button type="button" class="bookmark is-contents is-room" data-act="type" aria-pressed="false" aria-label="Шрифт" title="Крупный шрифт на страницах">${raw('<b class="bm-glyph" aria-hidden="true">Aa</b>')}<span>Шрифт</span></button></nav>
       </div>
     </main>
     <div class="toasts" aria-live="polite"></div>
@@ -199,7 +200,11 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       case 'title':
         return titleSpread(campaign, leaves);
       case 'contents':
-        return contentsSpread(campaign, leaves);
+        return contentsSpread(
+          campaign,
+          leaves,
+          ribbon === null ? null : chapterOfLeaf(leafAt(ribbon)),
+        );
       case 'chapter':
         return chapterSpread(campaign, leaf.chapter, leaves);
       case 'scene':
@@ -295,6 +300,11 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     const target = (event.target as Element).closest<HTMLElement>('[data-act]');
     if (!target || !dm.contains(target)) return;
     const act = target.dataset['act'] ?? '';
+    // The path's marks (offline Stage 1420): the page redraws with them.
+    if (pathAction(campaign, act, target)) {
+      go(index);
+      return;
+    }
     if (act.startsWith('fight-')) {
       const done = fightAction(campaign, target);
       if (done === 'redraw') redrawFight();
@@ -430,14 +440,9 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
       case 'to-ribbon':
         if (ribbon !== null) go(ribbon);
         break;
-      case 'rumour': {
-        const items = dm.querySelectorAll<HTMLElement>('[data-rumour]');
-        const pick = items[Math.floor(Math.random() * items.length)];
-        for (const item of items) item.classList.remove('is-picked');
-        pick?.classList.add('is-picked');
-        pick?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      case 'rumour':
+        pickRumour(dm);
         break;
-      }
       case 'sound':
         setSound(!soundOn());
         target.setAttribute('aria-pressed', String(soundOn()));

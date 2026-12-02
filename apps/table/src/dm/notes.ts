@@ -2,6 +2,23 @@ import type { Campaign } from '../data.ts';
 import { h, icon, paragraphs } from '../html.ts';
 import { castButton } from './cards.ts';
 import type { SpreadView } from './leaves.ts';
+import { foundButton } from './path-ui.ts';
+
+/**
+ * How a clue is found, in words: the library's clues name a method (`inspect` for all 804 of them in
+ * 2026-12), which the book says in Russian; a sentence the campaign wrote stays as written, and a
+ * method the book does not know is not shown in English (offline Stage 1420).
+ */
+const METHODS: Readonly<Record<string, string>> = {
+  inspect: 'Осмотреть место.',
+  talk: 'Расспросить людей.',
+  search: 'Обыскать место.',
+};
+function discovery(value: string | undefined): string {
+  if (!value) return '';
+  if (/^[a-z-]+$/.test(value)) return METHODS[value] ?? '';
+  return value;
+}
 
 /** Clues and handouts; the reference at the back (rumours, people and places at hand, rules). */
 export function cluesSpread(campaign: Campaign): SpreadView {
@@ -11,9 +28,10 @@ export function cluesSpread(campaign: Campaign): SpreadView {
       <div class="clues">${campaign.clues.map(
         (clue) => h`<article class="clue" id="clue-${clue.key}">
           <h4>${clue.name}${clue.place ? h` <span class="muted">· ${campaign.places[clue.place]?.name ?? ''}</span>` : ''}</h4>
+          ${foundButton(campaign, clue.key)}
           ${clue.appearance ? h`<p><b>Что видно.</b> ${clue.appearance}</p>` : ''}
           ${clue.statement ? h`<p><b>Что это значит.</b> ${clue.statement}</p>` : ''}
-          ${clue.discovery ? h`<p><b>Как найти.</b> ${clue.discovery}</p>` : ''}
+          ${discovery(clue.discovery) ? h`<p><b>Как найти.</b> ${discovery(clue.discovery)}</p>` : ''}
           ${clue.fallback ? h`<p class="fail"><b>Если не нашли.</b> ${clue.fallback}</p>` : ''}
         </article>`,
       )}</div>`,
@@ -53,4 +71,13 @@ export function referenceSpread(campaign: Campaign): SpreadView {
         </dl>
       </section>`,
   };
+}
+
+/** «Случайный слух»: one of the reference's rumours, picked and brought into view. */
+export function pickRumour(dm: HTMLElement): void {
+  const items = dm.querySelectorAll<HTMLElement>('[data-rumour]');
+  const pick = items[Math.floor(Math.random() * items.length)];
+  for (const item of items) item.classList.remove('is-picked');
+  pick?.classList.add('is-picked');
+  pick?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }

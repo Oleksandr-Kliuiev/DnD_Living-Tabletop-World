@@ -22,6 +22,7 @@ import './styles/belongings.css';
 import './styles/find.css';
 import './styles/journal.css';
 import './styles/room.css';
+import './styles/path.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';

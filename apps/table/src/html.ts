@@ -90,6 +90,7 @@ export const store = {
 
 /** Small line icons drawn for the demo (stroke = currentColor). */
 const ICON_PATHS: Readonly<Record<string, string>> = {
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   tv: '<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/>',
   cast: '<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="m10 9 4 2-4 2z"/>',
   dice: '<path d="m12 2 8.5 5v10L12 22l-8.5-5V7z"/><path d="m12 2v20M3.5 7 12 12l8.5-5"/>',
