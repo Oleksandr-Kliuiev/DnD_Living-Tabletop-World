@@ -32,7 +32,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `reports/OFFLINE_1636_COMPLETION.md`, PR 184); Stage 1637, the Druid, done on
   `claude/offline-1637-druid`, stacked on it (report `reports/OFFLINE_1637_COMPLETION.md`, PR
   185); Stage 1638, the Sorcerer, done on `claude/offline-1638-sorcerer`, stacked on it (report
-  `reports/OFFLINE_1638_COMPLETION.md`); the Warlock not begun. Not deployed.
+  `reports/OFFLINE_1638_COMPLETION.md`, PR 186); Stage 1639, the Warlock, done on
+  `claude/offline-1639-warlock`, stacked on it (report `reports/OFFLINE_1639_COMPLETION.md`): all
+  eight classes are written. Not deployed.
 
 ## Request — older TVs and iOS 15, 2026-12-02
 

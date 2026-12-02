@@ -101,7 +101,8 @@ export function bindComfort(host: ComfortHost): {
     swap('.panel.items-panel', itemsPanel(host.items, kept).text);
     const speed = root.querySelector('.speed-now');
     if (speed) speed.textContent = String(speedOf(kept, sheet.speedFt));
-    for (const s of root.querySelectorAll<HTMLElement>('.slots .slot')) {
+    // The spell slots' marks (the features' own are painted anew with their panel).
+    for (const s of root.querySelectorAll<HTMLElement>('.spell-book .slot')) {
       const level = Number(s.dataset['level'] ?? 0);
       s.classList.toggle('is-spent', Number(s.dataset['i']) < (kept.slots[level] ?? 0));
     }

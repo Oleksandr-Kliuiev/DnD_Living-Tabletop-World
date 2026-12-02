@@ -101,6 +101,12 @@ function shortSheet(sheet: Sheet, kept: Kept, max: number): Html {
   const back = featuresAt(sheet).filter(
     (f) => f.uses && f.uses.recharge !== 'long' && (kept.uses?.[f.id] ?? 0) > 0,
   );
+  // A Warlock's Pact Magic slots come back with the Short Rest (offline Stage 1639).
+  const pact =
+    sheet.classes[0]?.classId === 'warlock' && kept.slots.some((spent) => spent > 0)
+      ? ['ячейки договора']
+      : [];
+  const returns = [...back.map((f) => f.name), ...pact];
   const recovery = featuresAt(sheet).find((f) => f.id === 'arcane-recovery');
   return shell(
     'Короткий отдых',
@@ -110,7 +116,7 @@ function shortSheet(sheet: Sheet, kept: Kept, max: number): Html {
       <button type="button" class="roll-pill" data-p="hit-die" ${why ? 'disabled' : ''}>Бросить кость хитов</button>
     </div>
     ${why ? h`<p class="sheet-hint">${why}.</p>` : h`<p class="sheet-hint">Час отдыха. Тратьте кости по одной, сколько нужно.</p>`}
-    ${back.length ? h`<p>В конце отдыха вернутся: ${back.map((f) => f.name).join(', ')}.</p>` : ''}
+    ${returns.length ? h`<p>В конце отдыха вернутся: ${returns.join(', ')}.</p>` : ''}
     ${recovery && usesLeft(kept, recovery.id, 1) > 0 && sheet.spellSlots.max.some((n) => n > 0) ? h`<p class="sheet-hint">${recovery.name}: ${recovery.text}</p>` : ''}
     <div class="sheet-actions">
       <button type="button" class="paper-btn is-quiet" data-p="sheet-close">Отмена</button>

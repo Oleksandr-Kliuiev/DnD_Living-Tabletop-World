@@ -277,3 +277,37 @@ export const SORCERER: Readonly<Record<string, Build>> = {
     signs: ['обаян', 'врождён', 'наслед', 'с рождения', 'от рождения', 'в крови'],
   },
 };
+
+/** The Warlock's (offline Stage 1639): light armour, Charisma for the pact's spells. */
+export const WARLOCK: Readonly<Record<string, Build>> = {
+  'warlock-hexer': {
+    classId: 'warlock',
+    abilities: a(8, 14, 14, 12, 10, 16),
+    skills: ['arcana', 'deception', 'intimidation'],
+    armor: 'leather',
+    shield: false,
+    weapons: ['dagger', 'light-crossbow'],
+    spells: ['eldritch-blast', 'hex'],
+    signs: ['прокля', 'сглаз', 'тен', 'шёпот', 'шепч', 'чёрн', 'договор', 'сделк', 'печат'],
+  },
+  'warlock-seeker': {
+    classId: 'warlock',
+    abilities: a(8, 14, 13, 14, 10, 16),
+    skills: ['arcana', 'history', 'investigation'],
+    armor: 'leather',
+    shield: false,
+    weapons: ['quarterstaff'],
+    spells: ['eldritch-blast', 'hellish-rebuke'],
+    signs: ['тайн', 'запрет', 'рукопис', 'свит', 'знак', 'символ', 'сон', 'сны', 'виден'],
+  },
+  'warlock-emissary': {
+    classId: 'warlock',
+    abilities: a(10, 14, 14, 10, 10, 16),
+    skills: ['deception', 'intimidation', 'religion'],
+    armor: 'studded-leather',
+    shield: false,
+    weapons: ['shortsword', 'dagger'],
+    spells: ['eldritch-blast', 'command'],
+    signs: ['долг', 'клятв', 'слуг', 'посланни', 'хозя', 'покровител', 'кольц', 'амулет', 'метк'],
+  },
+};

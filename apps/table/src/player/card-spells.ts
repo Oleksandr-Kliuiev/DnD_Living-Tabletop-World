@@ -58,7 +58,11 @@ export function spellsPanel(hero: Hero, kept: Kept): Html {
     .map((max, i) => ({ max, circle: i + 1 }))
     .filter(({ max, circle }) => max > 0 && !circles.includes(circle));
   return h`<section class="panel spell-book"><h2>Заклинания <small>атака ${signed(power.attack)} · Сл ${power.dc}</small></h2>
-    <p class="sheet-hint">Заговоры ячеек не тратят. Сотворили заклинание круга — отметьте ячейку этого круга; долгий отдых вернёт все.</p>
+    <p class="sheet-hint">${
+      s.classes[0]?.classId === 'warlock'
+        ? 'Заговоры ячеек не тратят. Ячейки договора — все одного круга: любое заклинание творится такой ячейкой и усиливается до её круга. Отметьте ячейку; короткий или долгий отдых вернёт все.'
+        : 'Заговоры ячеек не тратят. Сотворили заклинание круга — отметьте ячейку этого круга; долгий отдых вернёт все.'
+    }</p>
     ${circles.map(
       (circle) =>
         h`<div class="circle">${slotRow(s, kept, circle)}<div class="spells">${list
