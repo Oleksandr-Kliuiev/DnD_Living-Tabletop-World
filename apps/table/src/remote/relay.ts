@@ -6,6 +6,8 @@ import { readRemoteConditions, type RemoteConditions } from './conditions.ts';
 import type { Condition } from '../fight/conditions.ts';
 import { readRemoteKept, type RemoteKept } from './kept.ts';
 import { readRemoteTable, type RemoteTable } from './table.ts';
+import { readScreenRoll, readScreenState, type RemoteScreen } from './screen.ts';
+import type { TvState } from '../link.ts';
 
 /**
  * The table's side of the relay (ADR 0077): the DM's book listens to its room, a player's card posts
@@ -161,6 +163,49 @@ export function sendKept(room: string, message: RemoteKept): Promise<number | nu
 /** The book's copy of a hero back to the cards (ADR 0088): how many cards heard it. */
 export function sendRestore(room: string, message: RemoteKept): Promise<number | null> {
   return post(room, 'restore', message);
+}
+
+/** What the book shows, to the TVs on other devices (ADR 0092): how many screens heard it. */
+export function sendScreen(room: string, message: RemoteScreen): Promise<number | null> {
+  return post(room, 'screen', message);
+}
+
+/**
+ * A TV on another device listens on its room's screens' side (offline Stage 1500, ADR 0092).
+ * `link` says whether the stream is open. Returns the function that stops listening.
+ */
+export function listenScreen(
+  room: string,
+  campaign: string,
+  on: {
+    readonly state: (state: TvState) => void;
+    readonly roll: (roll: PublicRoll) => void;
+    readonly link?: (up: boolean) => void;
+  },
+): () => void {
+  const at = base();
+  if (!at || typeof EventSource === 'undefined') return () => undefined;
+  const source = new EventSource(`${at}${room}/tv`);
+  source.addEventListener('open', () => on.link?.(true));
+  source.addEventListener('error', () => on.link?.(false));
+  source.addEventListener('screen', (event: MessageEvent<string>) => {
+    try {
+      const m = JSON.parse(event.data) as Record<string, unknown> | null;
+      if (m?.['v'] !== 1 || m['campaign'] !== campaign) return;
+      if (m['type'] === 'state') {
+        const state = readScreenState(m['body'], campaign);
+        if (state) on.state(state);
+      } else if (m['type'] === 'roll') {
+        const roll = readScreenRoll(m['body'], campaign);
+        if (roll) on.roll(roll);
+      }
+    } catch {
+      // Not the book's screen: ignored.
+    }
+  });
+  return () => {
+    source.close();
+  };
 }
 
 /** The table's level and the heroes' names from the book to the cards (ADR 0091). */

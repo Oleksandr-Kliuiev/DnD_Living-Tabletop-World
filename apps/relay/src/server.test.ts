@@ -264,4 +264,41 @@ describe('the relay over HTTP', () => {
     book.res.destroy();
     card.res.destroy();
   });
+
+  it('passes what the book shows to a TV on another device only (ADR 0092)', async () => {
+    const book = await listen();
+    const card = await listen(`/relay/v1/rooms/${room}/cards`);
+    const tv = await listen(`/relay/v1/rooms/${room}/tv`);
+    const path = `/relay/v1/rooms/${room}/screen`;
+    const message = {
+      v: 1,
+      campaign: 'c',
+      type: 'state',
+      body: { campaign: 'c', view: { kind: 'cover' }, call: null, seq: 3 },
+      extra: 'no',
+    };
+    const heard = tv.next('screen');
+    const sent = await call('POST', path, JSON.stringify(message), { origin: ORIGIN });
+    expect(sent.text).toBe('{"heard":1}');
+    expect(JSON.parse(await heard)).toEqual({
+      v: 1,
+      campaign: 'c',
+      type: 'state',
+      body: message.body,
+    });
+    for (const wrong of [
+      { ...message, type: 'secret' },
+      { ...message, body: [1] },
+      { ...message, campaign: '' },
+    ])
+      expect((await call('POST', path, JSON.stringify(wrong), { origin: ORIGIN })).status).toBe(
+        400,
+      );
+    // A screen is not a book: a card's roll still counts one listener.
+    const posted = await call('POST', `/relay/v1/rooms/${room}/rolls`, roll, { origin: ORIGIN });
+    expect(posted.text).toBe('{"heard":1}');
+    book.res.destroy();
+    card.res.destroy();
+    tv.res.destroy();
+  });
 });

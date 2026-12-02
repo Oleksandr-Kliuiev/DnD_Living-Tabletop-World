@@ -17,8 +17,11 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-1470-spells`, stacked on 1460 (PR 157, ADR 0090,
   `reports/OFFLINE_1470_COMPLETION.md`); Stage 1480 on `claude/offline-1480-how-to-play`, stacked on
   1470 (PR 158, `reports/OFFLINE_1480_COMPLETION.md`); Stage 1490 on
-  `claude/offline-1490-hero-name-level`, stacked on 1480 (ADR 0091, the relay's `table` route,
-  `reports/OFFLINE_1490_COMPLETION.md`).
+  `claude/offline-1490-hero-name-level`, stacked on 1480 (PR 159, ADR 0091, the relay's `table`
+  route, `reports/OFFLINE_1490_COMPLETION.md`); Stage 1500 on `claude/offline-1500-tv-elsewhere`,
+  stacked on 1490 (ADR 0092, the relay's `tv` and `screen` routes,
+  `reports/OFFLINE_1500_COMPLETION.md`). The list is done but for the new campaign content put to
+  the owner.
 
 ## Request — the evening holds, 2026-12-02
 

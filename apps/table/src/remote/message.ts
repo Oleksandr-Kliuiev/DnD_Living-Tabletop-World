@@ -34,15 +34,9 @@ function die(value: unknown): DieResult | null {
     : { sides: sides as Sides, value: face };
 }
 
-/** The roll for the TV, or null when anything in it is not what a card sends. */
-export function readRemoteRoll(value: unknown, campaign: string): PublicRoll | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const m = value as Record<string, unknown>;
-  if (m['v'] !== 1 || m['campaign'] !== campaign) return null;
-  const who = text(m['who'], 120);
-  const title = text(m['title'], 120);
-  const r = m['result'];
-  if (!who || !title || typeof r !== 'object' || r === null) return null;
+/** A roll's result read anew: dice in range, the total and the natural 20 or 1 counted again. */
+export function readRollResult(r: unknown): RollResult | null {
+  if (typeof r !== 'object' || r === null) return null;
   const result = r as Record<string, unknown>;
   const id = result['id'];
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
@@ -68,18 +62,25 @@ export function readRemoteRoll(value: unknown, campaign: string): PublicRoll | n
   const total = counted.reduce((sum, d) => sum + d.value, 0) + modifier;
   const kept = counted.length === 1 && counted[0]?.sides === 20 ? counted[0].value : null;
   return {
-    campaign,
-    who,
-    title,
-    result: {
-      id: `remote-${id}`,
-      label,
-      formula,
-      dice: all,
-      modifier,
-      total,
-      natural: kept === 20 ? 'twenty' : kept === 1 ? 'one' : null,
-      mode,
-    },
+    id: `remote-${id}`,
+    label,
+    formula,
+    dice: all,
+    modifier,
+    total,
+    natural: kept === 20 ? 'twenty' : kept === 1 ? 'one' : null,
+    mode,
   };
+}
+
+/** The roll for the TV, or null when anything in it is not what a card sends. */
+export function readRemoteRoll(value: unknown, campaign: string): PublicRoll | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const m = value as Record<string, unknown>;
+  if (m['v'] !== 1 || m['campaign'] !== campaign) return null;
+  const who = text(m['who'], 120);
+  const title = text(m['title'], 120);
+  const result = readRollResult(m['result']);
+  if (!who || !title || !result) return null;
+  return { campaign, who, title, result };
 }

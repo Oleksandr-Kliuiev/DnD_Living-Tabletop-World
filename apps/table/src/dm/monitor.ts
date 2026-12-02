@@ -12,6 +12,7 @@ import {
 } from '../link.ts';
 import { renderView, viewLabel } from '../tv/views.ts';
 import { AMBIENCES, AMBIENCE_WORD } from '../ambience/kinds.ts';
+import { bindFarTv, openFarTv } from './tv-remote.ts';
 
 /**
  * The TV in the corner of the DM's book: a live miniature of what the table sees, whether a TV
@@ -30,6 +31,7 @@ export function monitorMarkup(): string {
       <p class="monitor-help monitor-phones-help" hidden></p>
       <button type="button" data-monitor="window">${icon('tv')}<span>Открыть окно телевизора</span></button>
       <button type="button" data-monitor="here">${icon('full')}<span>Телевизор в этой вкладке</span></button>
+      <button type="button" data-monitor="far">${icon('cast')}<span>Телевизор на другом устройстве</span></button>
       <hr />
       <button type="button" data-monitor="cover">${icon('book')}<span>Заставка кампании</span></button>
       <button type="button" data-monitor="map">${icon('map')}<span>Карта мира</span></button>
@@ -76,6 +78,8 @@ export function bindMonitor(
       ? 'Окно телевизора открыто и показывает то, что вы выводите.'
       : 'Окно телевизора не открыто. Откройте его здесь, или эту же страницу во второй вкладке с выбором «Телевизор».';
   };
+  // A TV on another device hears the book while the DM has it on (offline Stage 1500).
+  let stopFar = bindFarTv(campaign);
   paint(current());
   status();
   const timer = window.setInterval(status, 2000);
@@ -114,6 +118,11 @@ export function bindMonitor(
       });
     } else if (what === 'here') {
       hooks.openHere();
+    } else if (what === 'far') {
+      openFarTv(root, campaign, () => {
+        stopFar();
+        stopFar = bindFarTv(campaign);
+      });
     } else if (what === 'cover') {
       show(campaign.id, { kind: 'cover' });
     } else if (what === 'map') {
@@ -148,6 +157,7 @@ export function bindMonitor(
   return () => {
     window.clearInterval(timer);
     window.clearTimeout(rollTimer);
+    stopFar();
     document.removeEventListener('click', onClick);
     document.removeEventListener('keydown', onKey);
     offState();

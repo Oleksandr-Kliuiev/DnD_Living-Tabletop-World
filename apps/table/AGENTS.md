@@ -137,3 +137,9 @@ link; `dm/hero-name-ui.ts` is the slip on the hero's page; `party.ts` `atTable` 
 (`bookName` keeps the book's own). `dm/tell-table.ts` sends the level and the names to the cards
 (`remote/table.ts`, relay `table`); `player/card-table.ts` makes the card follow and show the
 level as the DM's. Journey `tests/table/hero-name.spec.ts`.
+
+Offline Stage 1500 (ADR 0092): a TV on another device. `dm/tv-remote.ts` is the DM's switch in the
+TV's menu, its slip with the screen's address, and the sending while on (`link.ts` `sendFar`);
+`remote/screen.ts` says what leaves — a fight without its log or numbers — and reads every field
+anew on the far screen; the TV route with a room listens (`remote/relay.ts` `listenScreen`,
+`link.ts` `fromFar`). Journey `tests/table/far-tv.spec.ts`.
