@@ -108,3 +108,7 @@ newer-wins rule), `dm/hero-copies.ts` (`herocopy:<book>:<hero>`, the hero's page
 копию»), `player/card-keep.ts` (the card's sending and taking back, the foot's line, the note on
 Safari on an iPhone or iPad; `heroat:<book>:<hero>` is when the player last changed the hero). Journeys
 `tests/table/holds.spec.ts`, `tests/table/hero-copy.spec.ts`.
+
+Offline Stage 1450: the age a campaign is written for (`audience`, «12+») is in the pack and the
+shelf entry; the shelf shows it on the cover and narrows by the youngest player's age
+(`packs/families.ts` `ageOf`, `suitsAge`; the chips in `library-find.ts`); the title page says it.

@@ -18,6 +18,8 @@ const GENRES = [
   'Морская авантюра',
 ];
 
+const AGES = ['21+', '21+', '16+', '8+', '16+', '21+', '18+', '12+', '14+'];
+
 async function asLibrary(page: Page): Promise<void> {
   await page.route('**/packs/index.json', async (route) => {
     const answer = await route.fetch();
@@ -28,6 +30,7 @@ async function asLibrary(page: Page): Promise<void> {
       title: i === 0 ? first?.['title'] : `Книга ${String(i)}`,
       genre,
       sizes: i % 2 ? [3, 4, 5] : [4, 5, 6, 7, 8],
+      audience: AGES[i],
     }));
     await route.fulfill({ json: books });
   });
@@ -57,6 +60,28 @@ test('the library narrows by name, family and party size', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Найти книгу' }).fill('книга 3');
   await expect(tiles).toHaveCount(1);
   await expect(tiles.first()).toContainText('Книга 3');
+});
+
+test('the shelf shows each book’s age and narrows to what suits the youngest player', async ({
+  page,
+}) => {
+  await asLibrary(page);
+  await page.goto('/');
+  const tiles = page.locator('.shelf-book:not([hidden])');
+  await expect(tiles).toHaveCount(9);
+  await expect(page.locator('.shelf-book[data-book="book-3"] .shelf-age')).toHaveText('8+');
+  const ages = page.getByRole('group', { name: 'Возраст младшего игрока' });
+  await ages.getByRole('button', { name: '8 лет' }).click();
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toContainText('Книга 3');
+  await ages.getByRole('button', { name: '12 лет' }).click();
+  await expect(tiles).toHaveCount(2);
+  await expect(page.locator('.find-count')).toHaveText('Книг: 2 из 9');
+  await ages.getByRole('button', { name: '16 лет' }).click();
+  await expect(tiles).toHaveCount(5);
+  // The same chip again lets every book back.
+  await ages.getByRole('button', { name: '16 лет' }).click();
+  await expect(tiles).toHaveCount(9);
 });
 
 test('a book is kept for play without a network with one press', async ({ page, browserName }) => {

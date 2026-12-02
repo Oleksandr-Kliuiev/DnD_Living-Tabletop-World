@@ -204,6 +204,8 @@ export interface Campaign {
     readonly exclude?: readonly string[];
   };
   readonly world: { readonly worldName?: string; readonly opening?: string };
+  /** The age the campaign is written for, as «12+» (offline Stage 1450); older packs have none. */
+  readonly audience?: string;
   readonly materials: Readonly<Record<string, string>>;
   /** The controls painted for this book (`dice-d20`, `skill-stealth` …), by path or address. */
   readonly ui: Readonly<Record<string, string>>;

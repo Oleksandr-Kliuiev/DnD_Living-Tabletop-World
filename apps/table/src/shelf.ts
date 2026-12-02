@@ -1,5 +1,6 @@
 import { dress } from './data.ts';
 import { h, icon, must, raw } from './html.ts';
+import { ageOf } from './packs/families.ts';
 import { PackError } from './packs/format.ts';
 import { addBook, listBooks, removeBook, type ShelfBook } from './packs/library.ts';
 import { findData, findMarkup, keepFromShelf, mountFind, paintKeeping } from './library-find.ts';
@@ -18,7 +19,7 @@ const playerOnly = () => nativeApp() === 'player';
 
 function bookTile(book: ShelfBook): string {
   return h`<article class="shelf-book" data-book="${book.id}" ${raw(findData(book))}>
-    <div class="shelf-cover">${book.cover ? h`<img src="${book.cover.thumb ?? book.cover.src}" alt="" />` : ''}<span class="shelf-title">${book.title}</span></div>
+    <div class="shelf-cover">${book.cover ? h`<img src="${book.cover.thumb ?? book.cover.src}" alt="" />` : ''}${ageOf(book.audience) === null ? '' : h`<span class="shelf-age" aria-label="Возраст ${book.audience ?? ''}">${ageOf(book.audience)}+</span>`}<span class="shelf-title">${book.title}</span></div>
     <div class="shelf-text"><p>${book.intent}</p><p class="muted">${book.duration.split('.')[0] ?? ''}</p></div>
     <div class="shelf-actions">
       ${

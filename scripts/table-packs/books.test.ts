@@ -47,6 +47,8 @@ describe('the library as table packs', () => {
     expect(Object.values(b.places).every((place) => place.name.length > 0)).toBe(true);
     expect(b.encounters.every((fight) => Object.keys(fight.foes).length > 0)).toBe(true);
     expect(b.cover).not.toBeNull();
+    // The age the campaign is written for, for the shelf (offline Stage 1450).
+    expect((book as { audience?: string }).audience).toMatch(/^\d{1,2}\+$/);
     // Every party size the campaign is written for (offline Stage 1300): that many heroes, each
     // with a sheet in the book, the same fights balanced for them, the default among them.
     expect(b.parties.length).toBeGreaterThanOrEqual(2);

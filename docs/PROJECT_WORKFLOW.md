@@ -2,6 +2,18 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — the rest of the weak places, 2026-12-02
+
+- Owner: «продолжаем работать над списком "Что мешает игре"»
+  (`reviews/OWNER_TABLE_WEAK_PLACES_2026-12-02.json`): the six weak places left by the readiness
+  check, each its own stage and pull request — offline 1450 the age on the shelf, 1460 mistakes in
+  a fight, 1470 spells for clerics and wizards, 1480 «Как играть» for newcomers, 1490 the hero's
+  name and the level from the DM, 1500 the TV on another device. New campaign content (a
+  one-evening adventure, a party of two) is put to the owner, not started. Merging and deploying
+  stay the owner's.
+- Status: Stage 1450 on `claude/offline-1450-age-on-shelf` (`work-orders/OFFLINE_1450.md`,
+  `reports/OFFLINE_1450_COMPLETION.md`).
+
 ## Request — the evening holds, 2026-12-02
 
 - Owner: a check that the table is ready for comfortable offline play with family and friends, then
