@@ -35,7 +35,7 @@
     },
     "yar-tray": {
       "gender": "m",
-      "build": "fighter-marksman",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"

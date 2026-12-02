@@ -2,6 +2,7 @@ import type { Sheet } from '../data.ts';
 import type { RollResult } from '../roll.ts';
 import { CLASSES } from '../words.ts';
 import { abilityMod } from '../sheet.ts';
+import { berserker } from './classes/barbarian.ts';
 import type { Feature } from './features.ts';
 
 /**
@@ -24,6 +25,7 @@ export const SUBCLASSES: Readonly<Record<string, Subclass>> = {
   rogue: { id: 'thief', name: 'Вор' },
   cleric: { id: 'life', name: 'Домен Жизни' },
   wizard: { id: 'evoker', name: 'Воплотитель' },
+  barbarian: { id: 'berserker', name: 'Путь берсерка' },
 };
 
 /** The subclass of a class at a level, or null below the 3rd level or for another class. */
@@ -230,6 +232,8 @@ export function subclassFeatures(classId: string, at: number, sheet: Sheet): Fea
         ? thief(at)
         : sub.id === 'life'
           ? life(at)
-          : evoker(at, sheet);
+          : sub.id === 'berserker'
+            ? berserker(at, sheet)
+            : evoker(at, sheet);
   return list.map((f) => ({ ...f, from: sub.name }));
 }

@@ -25,7 +25,7 @@
     },
     "roman-vek": {
       "gender": "m",
-      "build": "fighter-defender",
+      "build": "barbarian-bulwark",
       "weapons": [
         "quarterstaff"
       ]

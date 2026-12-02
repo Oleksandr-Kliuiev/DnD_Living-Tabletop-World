@@ -50,7 +50,7 @@
     },
     "mila": {
       "gender": "f",
-      "build": "fighter-striker",
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"

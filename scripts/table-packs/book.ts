@@ -58,6 +58,7 @@ const WEAPON_ART: Readonly<Record<string, string>> = {
   dagger: 'weapons/dagger',
   longbow: 'weapons/longbow',
   'light-crossbow': 'items/guard-crossbow',
+  spear: 'items/boar-spear',
 };
 /** A thing a hero already has that is the armour or the shield of the build. */
 const OWN_ARMOR =
@@ -281,7 +282,7 @@ export async function buildBook(
     const choice: BuildChoice | undefined = entry?.build
       ? { ...entry, build: entry.build }
       : undefined;
-    const sheet = sheetWith(e.sheet, choice);
+    const sheet = sheetWith(e.sheet, choice, plain);
     // A hero's things as the first edition with that hero gives them.
     const home =
       editions.find((x) => (x.edition.party as string[]).includes(key))?.edition ?? edition;

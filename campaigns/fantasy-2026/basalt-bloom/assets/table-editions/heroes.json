@@ -41,8 +41,7 @@
     },
     "domar-pack": {
       "gender": "m",
-      "build": "fighter-defender",
-      "shield": false,
+      "build": "barbarian-berserker",
       "weapons": [
         "longsword",
         "handaxe"

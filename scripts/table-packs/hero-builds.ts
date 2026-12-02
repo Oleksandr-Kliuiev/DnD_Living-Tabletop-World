@@ -71,11 +71,13 @@ export const ARMOR: Readonly<Record<string, Armor>> = {
 export const SHIELD = { bonus: 2, name: 'Щит', art: 'items/stag-shield' } as const;
 
 export interface Build {
-  readonly classId: 'fighter' | 'rogue' | 'cleric' | 'wizard';
+  readonly classId: 'fighter' | 'rogue' | 'cleric' | 'wizard' | 'barbarian';
   readonly abilities: Abilities;
   readonly skills: readonly string[];
   readonly expertise?: readonly string[];
   readonly armor: string | null;
+  /** Unarmored Defense: this ability's modifier beside Dexterity's, with no armour on. */
+  readonly unarmored?: Ability;
   readonly shield: boolean;
   readonly weapons: readonly string[];
   /** Words of a hero's description that call for this build (lower case, stems). */
@@ -92,7 +94,7 @@ const a = (str: number, dex: number, con: number, int: number, wis: number, cha:
 });
 
 /** Three builds a class, the first the one its heroes had before. */
-export const BUILDS: Readonly<Record<string, Build>> = {
+const FIRST_FOUR: Readonly<Record<string, Build>> = {
   'fighter-defender': {
     classId: 'fighter',
     abilities: a(16, 12, 16, 10, 12, 10),
@@ -206,7 +208,59 @@ export const BUILDS: Readonly<Record<string, Build>> = {
   },
 };
 
-const HIT_DIE: Readonly<Record<string, number>> = { fighter: 10, rogue: 8, cleric: 8, wizard: 6 };
+/** The Barbarian's (offline Stage 1632): no armour, Unarmored Defense by Constitution. */
+const BARBARIAN: Readonly<Record<string, Build>> = {
+  'barbarian-berserker': {
+    classId: 'barbarian',
+    abilities: a(16, 14, 16, 8, 12, 10),
+    skills: ['athletics', 'intimidation', 'survival', 'perception'],
+    armor: null,
+    unarmored: 'con',
+    shield: false,
+    weapons: ['battleaxe', 'handaxe'],
+    signs: ['ярост', 'гнев', 'силач', 'грузчи', 'носильщи', 'широкоплеч', 'кузн', 'молот', 'топор'],
+  },
+  'barbarian-bulwark': {
+    classId: 'barbarian',
+    abilities: a(16, 13, 16, 8, 12, 11),
+    skills: ['athletics', 'perception', 'insight', 'survival'],
+    armor: null,
+    unarmored: 'con',
+    shield: true,
+    weapons: ['warhammer', 'handaxe'],
+    signs: ['щит', 'защитни', 'страж', 'телохранител', 'упрям'],
+  },
+  'barbarian-wanderer': {
+    classId: 'barbarian',
+    abilities: a(16, 14, 15, 10, 13, 8),
+    skills: ['athletics', 'nature', 'survival', 'perception'],
+    armor: null,
+    unarmored: 'con',
+    shield: false,
+    weapons: ['spear', 'handaxe'],
+    signs: ['горец', 'горн', 'пастух', 'охотни', 'лес', 'звер', 'моряк', 'рыбак', 'копь', 'гарпун'],
+  },
+};
+
+export const BUILDS: Readonly<Record<string, Build>> = { ...FIRST_FOUR, ...BARBARIAN };
+
+/** What a class gives whatever the build: its hit die and saving throws; whether it casts spells. */
+export const CLASS: Readonly<
+  Record<
+    Build['classId'],
+    { readonly die: number; readonly saves: readonly Ability[]; readonly caster: boolean }
+  >
+> = {
+  fighter: { die: 10, saves: ['str', 'con'], caster: false },
+  rogue: { die: 8, saves: ['dex', 'int'], caster: false },
+  cleric: { die: 8, saves: ['wis', 'cha'], caster: true },
+  wizard: { die: 6, saves: ['int', 'wis'], caster: true },
+  barbarian: { die: 12, saves: ['str', 'con'], caster: false },
+};
+/** The class a hero of a new class is taken from: one the book has two of. */
+export const ORIGIN: Readonly<Partial<Record<Build['classId'], Build['classId']>>> = {
+  barbarian: 'fighter',
+};
 const mod = (score: number): number => Math.floor((score - 10) / 2);
 
 /** What a hero's entry beside the editions says of the build. */
@@ -221,9 +275,8 @@ export interface BuildChoice {
 export function armorClass(build: Build, shield: boolean): number {
   const armor = build.armor ? ARMOR[build.armor] : undefined;
   const dex = mod(build.abilities.dex);
-  const body = armor
-    ? armor.base + (armor.dex === null ? dex : Math.min(dex, armor.dex))
-    : 10 + dex;
+  const bare = 10 + dex + (build.unarmored ? mod(build.abilities[build.unarmored]) : 0);
+  const body = armor ? armor.base + (armor.dex === null ? dex : Math.min(dex, armor.dex)) : bare;
   return body + (shield ? SHIELD.bonus : 0);
 }
 
@@ -233,20 +286,42 @@ type Sheet = Record<string, unknown> & {
   skills: { proficient: string[]; expertise: string[] };
 };
 
-/** The edition's sheet with the build laid over it. A choice the rules do not know leaves it be. */
-export function sheetWith(sheet: Sheet, choice: BuildChoice | undefined): Sheet {
+/**
+ * The edition's sheet with the build laid over it; `plain` marks a book without arms. A build of
+ * another class makes the hero that class (offline Stage 1632): its hit die and saving throws,
+ * and no spells where the class has none. A choice the rules do not know leaves the sheet be.
+ */
+export function sheetWith(sheet: Sheet, choice: BuildChoice | undefined, plain = false): Sheet {
   const build = choice ? BUILDS[choice.build] : undefined;
   const first = sheet.classes[0];
-  if (!choice || !build || first?.classId !== build.classId) return sheet;
-  const die = HIT_DIE[build.classId] ?? 8;
-  const max = die + (first.level - 1) * (die / 2 + 1) + first.level * mod(build.abilities.con);
+  if (!choice || !build || !first) return sheet;
+  const rules = CLASS[build.classId];
+  const max =
+    rules.die + (first.level - 1) * (rules.die / 2 + 1) + first.level * mod(build.abilities.con);
+  const changed = first.classId !== build.classId;
   return {
     ...sheet,
+    ...(changed
+      ? {
+          classes: [{ ...first, classId: build.classId }, ...sheet.classes.slice(1)],
+          savingThrows: [...rules.saves],
+          ...(rules.caster
+            ? {}
+            : {
+                spellSlots: {
+                  max: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                  expended: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+                },
+                spellcasting: [],
+              }),
+        }
+      : {}),
     abilities: build.abilities,
     hitPoints: { max, current: max },
     armorClass: armorClass(build, choice.shield ?? build.shield),
     skills: { proficient: [...build.skills], expertise: [...(build.expertise ?? [])] },
     weapons: [...(choice.weapons ?? build.weapons)],
+    ...(plain ? { plain: true } : {}),
   };
 }
 
@@ -348,4 +423,46 @@ export function chooseBuilds(
       return choice ? [[hero.key, choice] as const] : [];
     }),
   );
+}
+
+/**
+ * The hero of a book who takes a new class (offline Stage 1632 on): one of the class it is taken
+ * from, when the book has two at least and one stays; not a hero of the book's smallest party
+ * (`core`), whose four trades a table of three or four keeps; the one whose description calls
+ * for the class most, the later in the book's order among equals. Null when the book has none
+ * to give.
+ */
+export function convert(
+  heroes: readonly {
+    readonly key: string;
+    readonly classId: string;
+    readonly description: string;
+    readonly weapons: readonly string[];
+  }[],
+  classId: Build['classId'],
+  core: readonly string[],
+): { key: string; choice: BuildChoice } | null {
+  const origin = ORIGIN[classId];
+  const from = heroes.filter((hero) => hero.classId === origin);
+  if (!origin || from.length < 2) return null;
+  const ids = Object.keys(BUILDS).filter((id) => BUILDS[id]?.classId === classId);
+  const score = (hero: { description: string }, id: string) =>
+    (BUILDS[id]?.signs ?? []).filter((s) => hero.description.toLowerCase().includes(s)).length;
+  const best = (hero: { description: string }) => Math.max(0, ...ids.map((id) => score(hero, id)));
+  const able = from.filter((hero) => !core.includes(hero.key));
+  const hero = [...able].reverse().sort((x, y) => best(y) - best(x))[0];
+  if (!hero) return null;
+  const build = [...ids].sort((x, y) => score(hero, y) - score(hero, x))[0];
+  if (!build) return null;
+  const arms = bearsArms(heroes.map((h) => h.description));
+  const shown = /щит/i.test(hero.description);
+  const has = BUILDS[build]?.shield ?? false;
+  return {
+    key: hero.key,
+    choice: {
+      build,
+      ...(shown && !has ? { shield: true } : !arms && has && !shown ? { shield: false } : {}),
+      ...(arms ? {} : { weapons: [...hero.weapons] }),
+    },
+  };
 }

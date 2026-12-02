@@ -65,6 +65,7 @@ export const WEAPONS: Readonly<
   dagger: { name: 'Кинжал', dice: '1к4', type: 'колющий', finesse: true },
   longbow: { name: 'Длинный лук', dice: '1к8', type: 'колющий', ranged: true },
   'light-crossbow': { name: 'Лёгкий арбалет', dice: '1к8', type: 'колющий', ranged: true },
+  spear: { name: 'Копьё', dice: '1к6', type: 'колющий' },
 };
 
 const DAMAGE: Readonly<Record<string, string>> = {

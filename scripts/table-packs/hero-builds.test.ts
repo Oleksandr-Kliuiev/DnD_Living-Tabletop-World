@@ -7,6 +7,7 @@ import {
   armorClass,
   bearsArms,
   chooseBuilds,
+  convert,
   gearOf,
   sheetWith,
 } from './hero-builds.ts';
@@ -38,7 +39,7 @@ describe('a hero’s build', () => {
   });
 
   it('gives each class three builds, and a class its armour', () => {
-    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard'])
+    for (const classId of ['fighter', 'rogue', 'cleric', 'wizard', 'barbarian'])
       expect(Object.values(BUILDS).filter((b) => b.classId === classId)).toHaveLength(3);
     const wears = (classId: string) =>
       new Set(
@@ -52,7 +53,9 @@ describe('a hero’s build', () => {
       Object.values(BUILDS)
         .filter((b) => b.shield)
         .map((b) => b.classId),
-    ).toEqual(['fighter', 'cleric', 'cleric']);
+    ).toEqual(['fighter', 'cleric', 'cleric', 'barbarian']);
+    // A Barbarian wears none: Constitution stands beside Dexterity.
+    expect([...wears('barbarian')]).toEqual([null]);
   });
 
   it('counts armour class by the rules', () => {
@@ -73,6 +76,10 @@ describe('a hero’s build', () => {
     expect(ac('cleric-guardian')).toBe(16);
     expect(ac('wizard-scholar')).toBe(12);
     expect(ac('wizard-sage')).toBe(11);
+    // Unarmored Defense: 10 + Dexterity + Constitution, and a shield on top.
+    expect(ac('barbarian-berserker')).toBe(15);
+    expect(ac('barbarian-bulwark')).toBe(16);
+    expect(ac('barbarian-wanderer')).toBe(14);
   });
 });
 
@@ -100,11 +107,32 @@ describe('the sheet a build makes', () => {
     expect(made).toMatchObject({ armorClass: 14, weapons: ['quarterstaff'] });
   });
 
-  it('leaves the sheet as it was for no build, an unknown one, or another class’s', () => {
+  it('leaves the sheet as it was for no build or an unknown one', () => {
     const own = sheet('fighter');
     expect(sheetWith(own, undefined)).toBe(own);
     expect(sheetWith(own, { build: 'fighter-dragon' })).toBe(own);
-    expect(sheetWith(own, { build: 'wizard-scholar' })).toBe(own);
+  });
+
+  it('makes a hero another class when the build is another class’s', () => {
+    const caster = {
+      ...sheet('fighter'),
+      spellSlots: { max: [4, 2, 0, 0, 0, 0, 0, 0, 0], expended: [1, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [{ source: 'cleric', ability: 'wis', spells: ['bless'] }],
+    };
+    const made = sheetWith(caster, { build: 'barbarian-berserker' }, true);
+    expect(made).toMatchObject({
+      classes: [{ classId: 'barbarian', level: 3 }],
+      savingThrows: ['str', 'con'],
+      // d12 at the first level, seven a level after, Constitution +3 a level.
+      hitPoints: { max: 35, current: 35 },
+      armorClass: 15,
+      weapons: ['battleaxe', 'handaxe'],
+      spellSlots: { max: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      spellcasting: [],
+      plain: true,
+    });
+    // A book of arms says nothing of plainness.
+    expect(sheetWith(sheet('fighter'), { build: 'fighter-striker' })).not.toHaveProperty('plain');
   });
 });
 
@@ -184,6 +212,59 @@ describe('builds chosen for a book’s heroes', () => {
       a: { build: 'fighter-striker', weapons: ['quarterstaff'] },
       b: { build: 'fighter-defender', weapons: ['longsword', 'handaxe'] },
       c: { build: 'cleric-healer', shield: false, weapons: ['quarterstaff'] },
+    });
+  });
+});
+
+describe('the hero of a book who takes a new class', () => {
+  const hero = (key: string, classId: string, description: string, weapons = ['longsword']) => ({
+    key,
+    classId,
+    description,
+    weapons,
+  });
+  const book = [
+    hero('a', 'fighter', 'Воин с круглым щитом и мечом.'),
+    hero('b', 'rogue', 'Плут с кинжалом.'),
+    hero('c', 'fighter', 'Тихий писарь при мече.'),
+    hero('d', 'fighter', 'Широкоплечий кузнец с молотом.'),
+  ];
+
+  it('is the one of the class it is taken from whose description calls for it most', () => {
+    expect(convert(book, 'barbarian', ['a', 'b'])).toEqual({
+      key: 'd',
+      choice: { build: 'barbarian-berserker' },
+    });
+  });
+
+  it('is never of the book’s smallest party, and the later among equals', () => {
+    // The smith is of the smallest party: the one with a shield fits the class next best.
+    expect(convert(book, 'barbarian', ['d', 'b'])).toEqual({
+      key: 'a',
+      choice: { build: 'barbarian-bulwark' },
+    });
+    const even = [
+      hero('a', 'fighter', 'Первый.'),
+      hero('b', 'fighter', 'Второй.'),
+      hero('c', 'fighter', 'Третий.'),
+    ];
+    expect(convert(even, 'barbarian', ['a'])?.key).toBe('c');
+  });
+
+  it('is nobody when the book has one of that class, or all of them in its smallest party', () => {
+    expect(convert(book.slice(0, 2), 'barbarian', [])).toBeNull();
+    expect(convert(book, 'barbarian', ['a', 'c', 'd'])).toBeNull();
+    expect(convert(book, 'fighter', [])).toBeNull();
+  });
+
+  it('keeps the weapons of a book without arms, and a shield where one is described', () => {
+    const civil = [
+      hero('a', 'fighter', 'Плотное пальто и трость.', ['quarterstaff']),
+      hero('b', 'fighter', 'Рабочий фартук и упрямый взгляд.', ['quarterstaff']),
+    ];
+    expect(convert(civil, 'barbarian', ['a'])).toEqual({
+      key: 'b',
+      choice: { build: 'barbarian-bulwark', shield: false, weapons: ['quarterstaff'] },
     });
   });
 });
