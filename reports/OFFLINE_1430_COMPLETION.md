@@ -36,3 +36,11 @@ Stage 1420 (PR 150).
 ## Not verified
 
 - A real printer (margins of a given printer driver); Safari's print dialog on an iPad.
+
+## After the deploy (2026-12-02)
+
+Measured on the live site in every one of the 53 books: at the books' own level every hero's sheet
+is one A4 page; at the 20th level four sheets ran 1–8 % over. Fix: a sheet with many words (above
+1,500 characters of features, spells and items) prints them a step smaller — measured at levels 3,
+10 and 20 in «Маяк» and «Карнавал»: at most 1009 of 1047 px. The print journey waits for the sheets
+(the live site opens a book more slowly) and checks the 20th level.
