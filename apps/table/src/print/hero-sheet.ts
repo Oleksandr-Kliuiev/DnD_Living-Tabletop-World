@@ -1,0 +1,103 @@
+import type { Campaign, Hero } from '../data.ts';
+import { h, raw, type Html } from '../html.ts';
+import { HIT_DIE } from '../levels.ts';
+import {
+  abilityMod,
+  initiative,
+  level,
+  passivePerception,
+  proficiency,
+  saveBonus,
+  skillBonus,
+  spellPower,
+  weaponRoll,
+} from '../sheet.ts';
+import { ABILITIES, ABILITY, SKILLS, SPELLS, WEAPONS, signed } from '../words.ts';
+import { heroLink, qr } from '../dm/atlas.ts';
+import { featuresAt, RECHARGE } from '../player/features.ts';
+import { classLine, discipleBonus } from '../player/subclass.ts';
+
+/**
+ * A hero's sheet on paper (offline Stage 1430, ADR 0087): one A4 page a hero, at the table's level,
+ * with the boxes a pencil fills in — hit points, temporary ones, uses of the features, spell slots,
+ * death saves, Hit Point Dice, coins — and the hero's QR code that opens the card on a phone. The
+ * numbers are the card's own (`sheet.ts`, `features.ts`, `subclass.ts`).
+ */
+const boxes = (n: number): Html =>
+  raw(Array.from({ length: n }, () => '<span class="box" aria-hidden="true"></span>').join(''));
+
+export function heroSheet(campaign: Campaign, hero: Hero): Html {
+  const s = hero.sheet;
+  const power = spellPower(s);
+  const features = featuresAt(s);
+  const die = HIT_DIE[s.classes[0]?.classId ?? ''] ?? 8;
+  const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
+  return h`<section class="print-page hero-sheet" aria-label="Лист героя: ${hero.name}">
+    <header class="ps-head">
+      ${hero.img ? h`<img class="ps-face" src="${hero.img.thumb ?? hero.img.src}" alt="" />` : ''}
+      <div class="ps-title"><span class="ps-eyebrow">${campaign.title}</span><h2>${hero.name}</h2>
+        <p>${classLine(s)}</p></div>
+      <figure class="ps-qr">${qr(heroLink(campaign, hero), `QR-код карточки героя ${hero.name}`)}<figcaption>Карточка на телефоне</figcaption></figure>
+    </header>
+    <div class="ps-vitals">
+      <div><b>${s.armorClass}</b><span>КД</span></div>
+      <div class="is-write"><b>${s.hitPoints.max}</b><span>хиты, максимум</span><i>сейчас</i></div>
+      <div class="is-write"><b>&nbsp;</b><span>временные хиты</span></div>
+      <div><b>${s.speedFt}</b><span>футов</span></div>
+      <div><b>${signed(initiative(s))}</b><span>инициатива</span></div>
+      <div><b>${signed(proficiency(s))}</b><span>бонус мастерства</span></div>
+      <div><b>${passivePerception(s)}</b><span>пасс. внимательность</span></div>
+    </div>
+    <div class="ps-cols">
+      <div class="ps-col">
+        <table class="ps-abilities"><thead><tr><th>Характеристика</th><th>Знач.</th><th>Мод.</th><th>Спас</th></tr></thead>
+          <tbody>${ABILITIES.map((a) => h`<tr><th>${ABILITY[a].name}</th><td>${s.abilities[a]}</td><td><b>${signed(abilityMod(s, a))}</b></td><td>${s.savingThrows.includes(a) ? '● ' : ''}${signed(saveBonus(s, a))}</td></tr>`)}</tbody></table>
+        <h3>Навыки <small>● владение · ◆ экспертиза</small></h3>
+        <ul class="ps-skills">${skills.map(([id, skill]) => {
+          const mark = s.skills.expertise.includes(id)
+            ? '◆'
+            : s.skills.proficient.includes(id)
+              ? '●'
+              : '';
+          return h`<li><span>${mark} ${skill.name} <small>${ABILITY[skill.ability].short}</small></span><b>${signed(skillBonus(s, id))}</b></li>`;
+        })}</ul>
+        <h3>Отдых и спасение</h3>
+        <p class="ps-line">Кости хитов (к${die}): ${boxes(level(s))}</p>
+        <p class="ps-line">Спасброски от смерти: успехи ${boxes(3)} провалы ${boxes(3)}</p>
+        <p class="ps-line">Героическое вдохновение ${boxes(1)}</p>
+        <p class="ps-line ps-coins">Монеты: зм <u></u> см <u></u> мм <u></u></p>
+      </div>
+      <div class="ps-col">
+        <h3>Атаки${(s.attacksPerAction ?? 1) > 1 ? h` <small>${s.attacksPerAction ?? 1} за действие «Атака»</small>` : ''}</h3>
+        <table class="ps-attacks"><tbody>${hero.weapons.map((w) => {
+          const r = weaponRoll(s, w.id);
+          const weapon = WEAPONS[w.id];
+          return r && weapon
+            ? h`<tr><th>${weapon.name}</th><td>${signed(r.attack)}</td><td>${r.damage} ${weapon.type}</td></tr>`
+            : '';
+        })}</tbody></table>
+        <h3>Умения</h3>
+        <ul class="ps-features">${features.map(
+          (f) =>
+            h`<li><b>${f.name}</b>${f.from ? h` <small>${f.from}</small>` : ''}. ${f.text}${f.uses ? h` <span class="ps-uses">${boxes(f.uses.max)} <small>${RECHARGE[f.uses.recharge]}</small></span>` : ''}</li>`,
+        )}</ul>
+        ${
+          power && hero.spells.length
+            ? h`<h3>Заклинания <small>атака ${signed(power.attack)} · Сл ${power.dc}</small></h3>
+          ${s.spellSlots.max.map((n, i) => (n > 0 ? h`<p class="ps-line">Ячейки ${i + 1} круга: ${boxes(n)}</p>` : ''))}
+          <ul class="ps-spells">${hero.spells.map((sp) => {
+            const spell = SPELLS[sp.id];
+            if (!spell) return '';
+            const heal =
+              sp.id === 'healing-word'
+                ? ` Лечение: 2к4${signed(abilityMod(s, power.ability) + discipleBonus(s, 1))}.`
+                : '';
+            return h`<li><b>${spell.name}</b> <small>${spell.level} круг</small>. ${spell.line}${heal}</li>`;
+          })}</ul>`
+            : ''
+        }
+        ${hero.items.length ? h`<h3>Снаряжение</h3><ul class="ps-items">${hero.items.map((item) => h`<li><b>${item.name}.</b>${item.description && item.description !== item.name ? h` ${item.description}` : ''}</li>`)}</ul>` : ''}
+      </div>
+    </div>
+  </section>`;
+}

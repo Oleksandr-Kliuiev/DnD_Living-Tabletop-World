@@ -68,6 +68,7 @@ export function titleSpread(campaign: Campaign, leaves: readonly Leaf[]): Spread
       </div>
       ${brief.tone ? h`<section><h3>Тон</h3>${paragraphs(brief.tone)}</section>` : ''}
       <button type="button" class="primary" data-act="go" data-to="${first}">${icon('book')}<span>Открыть ${evening(1).toLowerCase()}</span></button>
+      <a class="cast is-wide is-quiet print-link" href="#print-${campaign.id}">${icon('scroll')}<span>Напечатать листы героев и памятку</span></a>
     </div>`,
   };
 }

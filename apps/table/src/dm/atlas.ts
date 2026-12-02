@@ -65,7 +65,7 @@ export function heroLink(campaign: Campaign, hero: Hero): string {
   return heroAddress(relayAvailable() ? withRoom(fragment, tableRoom(campaign.id)) : fragment);
 }
 
-function qr(text: string, label: string): Html {
+export function qr(text: string, label: string): Html {
   // A sheet makes a long code: the lowest error correction keeps its squares large enough.
   const code = qrcode(0, text.length > 600 ? 'L' : 'M');
   code.addData(text, 'Byte');
@@ -106,7 +106,8 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
     <div class="handoff">
       <button type="button" class="qr-open" data-act="qr-big" data-name="${hero.name}" aria-label="Показать код героя ${hero.name} крупно">${qr(heroLink(campaign, hero), `QR-код героя ${hero.name}`)}<span>Показать крупно</span></button>
       <div><h4>Отдать игроку</h4><p>Игрок наводит камеру телефона на код — откроется карточка героя в стиле кампании, с кубиками${nativeApp() ? ' (в приложении LTW Player)' : ''}. Код несёт весь лист героя: телефону не нужны ни сеть, ни эта книга.${relayAvailable() ? ' Если у стола есть интернет, броски с телефона появятся на телевизоре.' : ''}</p>
-      <a class="cast is-wide is-quiet" href="#${relayAvailable() ? withRoom(`player-${campaign.id}-${hero.key}`, tableRoom(campaign.id)) : `player-${campaign.id}-${hero.key}`}">${icon('people')}<span>Открыть экран игрока</span></a></div>
+      <a class="cast is-wide is-quiet" href="#${relayAvailable() ? withRoom(`player-${campaign.id}-${hero.key}`, tableRoom(campaign.id)) : `player-${campaign.id}-${hero.key}`}">${icon('people')}<span>Открыть экран игрока</span></a>
+      <a class="cast is-wide is-quiet print-link" href="#print-${campaign.id}">${icon('scroll')}<span>Напечатать лист героя</span></a></div>
     </div>
   </article>`;
 }

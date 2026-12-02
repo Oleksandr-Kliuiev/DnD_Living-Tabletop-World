@@ -89,3 +89,9 @@ Offline Stage 1420 (ADR 0086): the path through the evenings on the contents pag
 `dm/path.ts` (rows from the ribbon, the DM's marks and the log; `played:<id>`, `found:<id>`),
 `dm/path-ui.ts` (the list, «сыгран», «Стол нашёл», the presses); styles `path.css`; journey
 `tests/table/path.spec.ts`.
+
+Offline Stage 1430 (ADR 0087): printing to paper — `#print-<book>` (`main.ts` route) mounts
+`print/print.ts` (the choice bar, kept as `print:<id>`), `print/hero-sheet.ts` (a hero an A4 page
+with boxes and the QR code), `print/dm-memo.ts` (the DM's memo, the handouts); styles `print.css`
+(`@page` A4, the bar screen-only, the sheets zoomed down on small screens); journey
+`tests/table/print.spec.ts`.
