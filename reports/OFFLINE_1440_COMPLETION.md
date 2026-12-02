@@ -94,4 +94,3 @@ https://ltw.vardahei.tech: the page serves the new build, the relay is healthy a
 (`holds.spec.ts`, `hero-copy.spec.ts`, the copy going through the real relay) and the fight, the
 phone's link, the card's comfort and belongings. Before the deploy the same run failed only on the
 new copy journey, as it should. Not checked: phones and Safari at a real table.
-
