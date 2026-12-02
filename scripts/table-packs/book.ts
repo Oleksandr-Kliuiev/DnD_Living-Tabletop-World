@@ -4,6 +4,7 @@ import { deflateRawSync } from 'node:zlib';
 
 import type { BookLike } from '../../apps/table/src/packs/shelf.ts';
 import { heroPayload } from '../../apps/table/src/player/hero-code.ts';
+import { sceneOfFight } from './fight-scene.ts';
 import { Pictures, type Picture } from './pictures.ts';
 import { firstPlace } from './places.ts';
 
@@ -328,10 +329,8 @@ export async function buildBook(
     for (const key of chapter.encounters as string[]) {
       const enc = encounters.find((e) => e.key === key);
       if (!enc) continue;
-      const target =
-        pages.find((p) => p.place === enc.location) ??
-        pages.find((p) => (p.text as string).toLowerCase().includes('бой')) ??
-        pages.at(-1);
+      // The scene the book's own words put the fight in (offline Stage 1510).
+      const target = pages[sceneOfFight(pages, enc, chapter.number as number).scene];
       if (target) (target.encounters ??= []).push(key);
     }
     return { ...chapter, pages };
