@@ -1,0 +1,114 @@
+import type { Ability, Campaign, Chapter, Check } from '../data.ts';
+import { h, icon, raw, type Html } from '../html.ts';
+import { chosenLevel } from '../party.ts';
+import { ABILITY, SKILLS } from '../words.ts';
+import { dmText } from './cards.ts';
+
+/**
+ * What a pack says of an evening and the book did not show before offline Stage 1520: the
+ * evening's length in the book's words, the level the book leads it at (with one press to bring
+ * the table there), its puzzle with hints, what the table gains, when a rest fits — and every way a
+ * scene's check can be made, each with its difficulty, where the book showed the first only.
+ */
+type Option = NonNullable<Check['options']>[number];
+
+const abilityName = (id: string | undefined): string | null =>
+  id && id in ABILITY ? ABILITY[id as Ability].name : null;
+
+/** A check's way as the table hears it: «Сила (Атлетика)», «Сила», «Спасбросок: Сила». */
+export function optionName(option: Option['check']): string | null {
+  if (option.kind === 'skill') {
+    const skill = SKILLS[option.skill ?? ''];
+    return skill ? `${ABILITY[skill.ability].name} (${skill.name})` : null;
+  }
+  const ability = abilityName(option.ability);
+  if (!ability) return null;
+  return option.kind === 'save' ? `Спасбросок: ${ability}` : ability;
+}
+
+/** What «Позвать к броску на ТВ» says, from the pressed button's own data. */
+export function callTitle(data: DOMStringMap): string | null {
+  return optionName({
+    kind: data['kind'] ?? 'skill',
+    ...(data['skill'] ? { skill: data['skill'] } : {}),
+    ...(data['ability'] ? { ability: data['ability'] } : {}),
+  });
+}
+
+const callData = (option: Option['check']): Html =>
+  h`data-act="call" data-kind="${option.kind}" ${option.skill ? h`data-skill="${option.skill}"` : ''} ${option.ability ? h`data-ability="${option.ability}"` : ''}`;
+
+/** The ways a check names, read anew: those the client can say aloud. */
+export const waysOf = (check: Check | null | undefined): readonly Option[] =>
+  (check?.options ?? []).filter((option) => optionName(option.check) !== null);
+
+/** One way: the wide button under the check, as before. Several: a row each, and a press on the row calls for that roll on the TV. */
+export function checkWays(check: Check): Html {
+  const ways = waysOf(check);
+  const [only] = ways;
+  if (!only) return raw('');
+  if (ways.length === 1)
+    return h`<button type="button" class="cast is-wide" ${callData(only.check)}>${icon('tv')}<span>Позвать к броску на ТВ</span></button>`;
+  return h`<ul class="check-ways" aria-label="Чем можно пройти проверку">${ways.map(
+    (way) =>
+      h`<li><button type="button" class="check-way" ${callData(way.check)} title="Позвать к броску на ТВ">
+        <span class="way-name">${optionName(way.check) ?? ''}</span>${way.dc ? h`<b class="dc">Сл&nbsp;${way.dc}</b>` : ''}
+        <span class="way-call">${icon('tv')}На ТВ</span></button></li>`,
+  )}</ul>`;
+}
+
+/** Under the evening's goal: its length and level by the book, and the press that raises the table. */
+export function eveningFacts(campaign: Campaign, chapter: Chapter): Html {
+  const level = chapter.level;
+  if (!chapter.duration && !level) return raw('');
+  const table = chosenLevel(campaign);
+  return h`<div class="evening-facts">
+    <p class="muted">${[
+      chapter.duration ? `Вечер по книге: ${chapter.duration}` : '',
+      level ? `Уровень героев по книге: ${String(level)}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')}</p>
+    ${
+      level && level > table
+        ? h`<div class="level-hint"><p>Книга ведёт этот вечер на ${level}-м уровне, а стол сейчас на ${table}-м.</p>
+        <button type="button" class="cast is-wide" data-act="level" data-to="${level}">${icon('plus')}<span>Поднять уровень стола до ${level}</span></button></div>`
+        : ''
+    }
+  </div>`;
+}
+
+export function puzzleCard(chapter: Chapter): Html {
+  const puzzle = chapter.puzzle;
+  if (!puzzle?.prompt) return raw('');
+  const hints = puzzle.hints ?? [];
+  return h`<section class="puzzle-card"><h3>${icon('dice')}Загадка вечера</h3>
+    ${dmText(puzzle.prompt)}
+    ${
+      hints.length || puzzle.solution
+        ? h`<details class="dm-note"><summary>Подсказки и разгадка</summary>
+        ${hints.length ? h`<ol class="hints">${hints.map((hint) => h`<li>${hint}</li>`)}</ol><p class="muted">Давайте по одной, когда стол застрял.</p>` : ''}
+        ${puzzle.solution ? h`<p><b>Разгадка.</b> ${puzzle.solution}</p>` : ''}</details>`
+        : ''
+    }
+  </section>`;
+}
+
+/** On the evening's ending: what the table gains, and when a rest fits. */
+export function gainsAndRest(chapter: Chapter): Html {
+  const reward = chapter.reward ?? [];
+  return h`${reward.length ? h`<section class="evening-reward"><h3>Что стол получает</h3><ul class="ticks">${reward.map((line) => h`<li>${line}</li>`)}</ul></section>` : ''}
+    ${chapter.rest ? h`<section class="evening-rest"><h3>Отдых</h3>${dmText(chapter.rest)}</section>` : ''}`;
+}
+
+/** The same texts for the book's search. */
+export const extrasText = (chapter: Chapter): string =>
+  [
+    chapter.puzzle?.prompt,
+    ...(chapter.puzzle?.hints ?? []),
+    chapter.puzzle?.solution,
+    ...(chapter.reward ?? []),
+    chapter.rest,
+  ]
+    .filter(Boolean)
+    .join(' ');

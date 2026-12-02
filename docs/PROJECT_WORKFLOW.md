@@ -10,8 +10,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   fight stands on its own scene, 1520 the book shows what its pack already says, 1530 reading
   ahead is not playing, 1540 saving from the book, copies on the device and a word about an
   update. The other findings are not authorized. Merging and deploying stay the owner's.
-- Status: Stage 1510 done on `claude/offline-1510-fight-on-its-scene`
-  (`reports/OFFLINE_1510_COMPLETION.md`); not merged.
+- Status: Stages 1510 and 1520 done on `claude/offline-1510-fight-on-its-scene` and
+  `claude/offline-1520-book-shows-what-it-knows` (`reports/OFFLINE_1510_COMPLETION.md`,
+  `reports/OFFLINE_1520_COMPLETION.md`); not merged.
 
 ## Request — the rest of the weak places, 2026-12-02
 

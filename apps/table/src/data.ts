@@ -50,7 +50,55 @@ export interface Chapter {
   readonly consequences?: readonly { readonly if: string; readonly then: string }[];
   readonly guide?: readonly { readonly title: string; readonly text: string }[];
   readonly detour?: { readonly choice: string; readonly result: string } | null;
+  /**
+   * What some books say of an evening and the book shows since offline Stage 1520: its length in
+   * the book's words, the level the book leads it at, a puzzle with hints, what the table gains,
+   * when a rest fits.
+   */
+  readonly duration?: string;
+  readonly level?: number;
+  readonly puzzle?: {
+    readonly prompt: string;
+    readonly solution?: string;
+    readonly hints?: readonly string[];
+  } | null;
+  readonly reward?: readonly string[];
+  readonly rest?: string;
   readonly pages: readonly Page[];
+}
+
+/** A step the book names after a turn of the story: what the table does next, and where. */
+export interface RouteStep {
+  readonly location?: string;
+  readonly choice: string;
+}
+
+/**
+ * The turns a book wrote beside its main road (offline Stage 1520): the decision the story leads
+ * to, what follows a refusal, a table that put the clues together early, a fight lost.
+ */
+export interface Routes {
+  readonly decision?: string;
+  readonly refusal?: {
+    readonly choice: string;
+    readonly ending: string;
+    readonly followup?: RouteStep;
+  };
+  readonly discovery?: {
+    readonly choice: string;
+    readonly clues?: readonly string[];
+    readonly inference?: string;
+    readonly ending: string;
+    readonly chapter?: number;
+    readonly followup?: RouteStep;
+  };
+  readonly defeat?: {
+    readonly cost: string;
+    readonly ending: string;
+    readonly chapter?: number;
+    readonly encounter?: string;
+    readonly followup?: RouteStep;
+  };
 }
 
 export interface Person {
@@ -227,6 +275,7 @@ export interface Campaign {
   }[];
   readonly defaultSize?: number;
   readonly chapters: readonly Chapter[];
+  readonly routes?: Routes | null;
   readonly clues: readonly Clue[];
   readonly handouts: readonly Handout[];
   readonly pocket?: {

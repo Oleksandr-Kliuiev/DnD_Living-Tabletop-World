@@ -143,3 +143,10 @@ TV's menu, its slip with the screen's address, and the sending while on (`link.t
 `remote/screen.ts` says what leaves — a fight without its log or numbers — and reads every field
 anew on the far screen; the TV route with a room listens (`remote/relay.ts` `listenScreen`,
 `link.ts` `fromFar`). Journey `tests/table/far-tv.spec.ts`.
+
+Offline Stages 1510–1520: a fight stands on the scene the book's words name
+(`scripts/table-packs/fight-scene.ts`), and the book shows what its pack already said — the turns
+beside the main road (`dm/forks.ts`: `routes`' refusal, defeat, discovery, decision) and an
+evening's own facts (`dm/evening-extras.ts`: length, level by the book with the press that raises
+the table, puzzle, gains, rest, every way of a check with its call). The words are the campaign's;
+the client adds labels. Journey `tests/table/book-knows.spec.ts`.
