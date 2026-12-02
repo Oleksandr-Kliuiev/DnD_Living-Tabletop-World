@@ -1,6 +1,15 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { Hub, readPause, readPost, readStatus, ROOM, type RelayEvent } from './hub.ts';
+import {
+  cardsOf,
+  Hub,
+  readConditions,
+  readPause,
+  readPost,
+  readStatus,
+  ROOM,
+  type RelayEvent,
+} from './hub.ts';
 
 /**
  * The relay's HTTP side (ADR 0077), behind the site's proxy at the same origin:
@@ -12,6 +21,9 @@ import { Hub, readPause, readPost, readStatus, ROOM, type RelayEvent } from './h
  * - `POST /relay/v1/rooms/<room>/status`: a card posts its hero's hit points and death saving
  *   throws (ADR 0078), the same way and under the same limits;
  * - `POST /relay/v1/rooms/<room>/pause`: a card asks the table for a pause, without a name (ADR 0080);
+ * - `GET /relay/v1/rooms/<room>/cards`: the players' cards listen (SSE) for what the book sends them;
+ * - `POST /relay/v1/rooms/<room>/conditions`: the book posts the heroes' conditions from its fight
+ *   to the cards (ADR 0084); the answer counts the cards that heard it;
  * - `GET /relay/healthz`.
  *
  * Nothing is written to disk and no roll is logged.
@@ -25,7 +37,7 @@ export interface RelayOptions {
   readonly pingMs?: number;
 }
 
-const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause)$/;
+const PATH = /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions)$/;
 
 function answer(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
@@ -120,12 +132,19 @@ export function createRelay(options: RelayOptions): Server {
       return;
     }
     const data =
-      kind === 'roll' ? readPost(text) : kind === 'status' ? readStatus(text) : readPause(text);
+      kind === 'roll'
+        ? readPost(text)
+        : kind === 'status'
+          ? readStatus(text)
+          : kind === 'pause'
+            ? readPause(text)
+            : readConditions(text);
     if (!data) {
       answer(res, 400, { error: 'shape' });
       return;
     }
-    const sent = hub.post(room, addressOf(req), data, kind);
+    // The heroes' conditions go to the cards' side of the room, everything else to the book's.
+    const sent = hub.post(kind === 'conditions' ? cardsOf(room) : room, addressOf(req), data, kind);
     if (!sent.ok) {
       answer(res, 429, { error: 'busy' });
       return;
@@ -153,6 +172,10 @@ export function createRelay(options: RelayOptions): Server {
       void post(req, res, room, 'status');
     } else if (match[2] === 'pause' && req.method === 'POST') {
       void post(req, res, room, 'pause');
+    } else if (match[2] === 'cards' && req.method === 'GET') {
+      listen(req, res, cardsOf(room));
+    } else if (match[2] === 'conditions' && req.method === 'POST') {
+      void post(req, res, room, 'conditions');
     } else {
       answer(res, 405, { error: 'method' });
     }

@@ -2,6 +2,8 @@ import type { HeroStatus } from '../dm/fight-state.ts';
 import type { PublicRoll } from '../link.ts';
 import { readRemoteRoll, type RemoteRoll } from './message.ts';
 import { readRemoteStatus, type RemoteStatus } from './status.ts';
+import { readRemoteConditions, type RemoteConditions } from './conditions.ts';
+import type { Condition } from '../fight/conditions.ts';
 
 /**
  * The table's side of the relay (ADR 0077): the DM's book listens to its room, a player's card posts
@@ -77,6 +79,40 @@ export function listenRoom(room: string, campaign: string, on: RoomHandlers): ()
   return () => {
     source.close();
   };
+}
+
+/**
+ * A card listens on its room's cards' side for its hero's conditions from the DM's fight
+ * (offline Stage 1400, ADR 0084). Returns the function that stops listening.
+ */
+export function listenCards(
+  room: string,
+  campaign: string,
+  hero: string,
+  take: (heard: {
+    readonly conditions: readonly Condition[];
+    readonly concentrating: boolean;
+  }) => void,
+): () => void {
+  const at = base();
+  if (!at || typeof EventSource === 'undefined') return () => undefined;
+  const source = new EventSource(`${at}${room}/cards`);
+  source.addEventListener('conditions', (event: MessageEvent<string>) => {
+    try {
+      const heard = readRemoteConditions(JSON.parse(event.data), campaign, hero);
+      if (heard) take(heard);
+    } catch {
+      // Not a message for the cards: ignored.
+    }
+  });
+  return () => {
+    source.close();
+  };
+}
+
+/** The heroes' conditions from the book to the cards (ADR 0084): how many cards heard them. */
+export function sendConditions(room: string, message: RemoteConditions): Promise<number | null> {
+  return post(room, 'conditions', message);
 }
 
 /** What became of a sent roll: how many books heard it, or null when it did not get through. */

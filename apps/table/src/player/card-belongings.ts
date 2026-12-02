@@ -1,7 +1,7 @@
 import { CONDITIONS } from '../fight/conditions.ts';
-import { h, icon, type Html } from '../html.ts';
+import { h, icon, raw, type Html } from '../html.ts';
 import type { Item } from '../data.ts';
-import { CARD_CONDITIONS, effectLine, exhaustionOf, MAX_EXHAUSTION } from './ailments.ts';
+import { CARD_CONDITIONS, effectLine, exhaustionOf, fromDm, MAX_EXHAUSTION } from './ailments.ts';
 import type { Kept } from './hero-state.ts';
 import { COINS, coinsOf, NAME_MAX, NOTE_MAX, worthGp, type Coin } from './purse.ts';
 
@@ -15,14 +15,28 @@ const gp = (n: number): string => n.toLocaleString('ru-RU', { maximumFractionDig
 
 /** The marked conditions as tags under the vitals, and what the card does with them. */
 export function conditionRow(kept: Kept): Html {
-  const marked = (kept.conditions ?? []).map((id) => CONDITIONS[id].name);
+  const dm = kept.fromDm?.conditions ?? [];
+  const dmIds = new Set(dm.map((c) => c.id));
+  const tags: { readonly name: string; readonly dm: boolean }[] = [
+    ...dm
+      .filter((c) => c.id !== 'exhaustion')
+      .map((c) => ({
+        name: `${CONDITIONS[c.id].name}${c.rounds === null ? '' : ` · ${String(c.rounds)} р.`}`,
+        dm: true,
+      })),
+    ...(kept.conditions ?? [])
+      .filter((id) => !dmIds.has(id))
+      .map((id) => ({ name: CONDITIONS[id].name, dm: false })),
+  ];
   const n = exhaustionOf(kept);
-  if (n > 0) marked.push(`Истощение ${String(n)}`);
-  if (kept.concentrating) marked.push('Концентрация');
+  if (n > 0) tags.push({ name: `Истощение ${String(n)}`, dm: dmIds.has('exhaustion') });
+  if (kept.concentrating || kept.fromDm?.concentrating)
+    tags.push({ name: 'Концентрация', dm: kept.fromDm?.concentrating === true });
   const line = effectLine(kept);
+  const words = tags.map((t) => (t.dm ? `${t.name} (от мастера)` : t.name));
   return h`<div class="cond-row">
-    <button type="button" class="cond-open" data-p="sheet" data-sheet="conditions" aria-label="Состояния: ${marked.length ? marked.join(', ') : 'нет'}">
-      ${marked.length ? marked.map((name) => h`<span class="cond-tag">${name}</span>`) : h`<span class="cond-none">Состояния</span>`}${icon('plus')}
+    <button type="button" class="cond-open" data-p="sheet" data-sheet="conditions" aria-label="Состояния: ${words.length ? words.join(', ') : 'нет'}">
+      ${tags.length ? tags.map((t) => h`<span class="cond-tag ${t.dm ? 'is-dm' : ''}" ${t.dm ? raw('title="Поставил мастер в бою"') : ''}>${t.name}</span>`) : h`<span class="cond-none">Состояния</span>`}${icon('plus')}
     </button>
     ${line ? h`<p class="cond-effect">${line}</p>` : ''}
   </div>`;
@@ -74,12 +88,17 @@ export function foundSheet(kept: Kept, id: string): Html {
 }
 
 export function conditionsSheet(kept: Kept): Html {
-  const marked = new Set(kept.conditions ?? []);
+  const dm = fromDm(kept);
+  const marked = new Set([
+    ...(kept.conditions ?? []),
+    ...[...dm].filter((id) => id !== 'exhaustion'),
+  ]);
   const n = exhaustionOf(kept);
-  return h`<p class="sheet-hint">Отмечайте то, что сказал мастер. Карточка сама добавит помеху или штраф к броскам.</p>
-    <div class="cond-chips">${CARD_CONDITIONS.map(
-      (id) =>
-        h`<button type="button" class="card-cond" data-p="cond" data-arg="${id}" aria-pressed="${String(marked.has(id))}" title="${CONDITIONS[id].line}">${CONDITIONS[id].name}</button>`,
+  return h`<p class="sheet-hint">Отмечайте то, что сказал мастер. Карточка сама добавит помеху или штраф к броскам.${dm.size ? ' Поставленное мастером в бою снимает мастер.' : ''}</p>
+    <div class="cond-chips">${CARD_CONDITIONS.map((id) =>
+      dm.has(id)
+        ? h`<button type="button" class="card-cond is-dm" aria-pressed="true" disabled title="Поставил мастер в бою">${CONDITIONS[id].name} <small>мастер</small></button>`
+        : h`<button type="button" class="card-cond" data-p="cond" data-arg="${id}" aria-pressed="${String(marked.has(id))}" title="${CONDITIONS[id].line}">${CONDITIONS[id].name}</button>`,
     )}</div>
     ${[...marked].length ? h`<ul class="card-cond-lines">${[...marked].map((id) => h`<li><b>${CONDITIONS[id].name}.</b> ${CONDITIONS[id].line}</li>`)}</ul>` : ''}
     <div class="cond-step" role="group" aria-label="Истощение">

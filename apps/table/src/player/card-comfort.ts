@@ -55,6 +55,8 @@ export interface ComfortHost {
 export function bindComfort(host: ComfortHost): {
   readonly press: (what: string, target: HTMLElement) => boolean;
   readonly paintHp: () => void;
+  /** Draws again what the kept state shows (after a change from outside: the DM's fight). */
+  readonly refresh: () => void;
   readonly close: () => void;
 } {
   const { root, sheet, max } = host;
@@ -276,6 +278,11 @@ export function bindComfort(host: ComfortHost): {
   return {
     press,
     paintHp,
+    refresh: () => {
+      paintHp();
+      paintParts();
+      if (open === 'conditions') paintSheet();
+    },
     close: () => {
       document.removeEventListener('keydown', onKey);
       open = null;

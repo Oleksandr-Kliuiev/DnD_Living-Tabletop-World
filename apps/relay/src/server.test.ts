@@ -52,9 +52,11 @@ function call(
   });
 }
 
-function listen(): Promise<{ res: IncomingMessage; next: (event: string) => Promise<string> }> {
+function listen(
+  path = `/relay/v1/rooms/${room}/events`,
+): Promise<{ res: IncomingMessage; next: (event: string) => Promise<string> }> {
   return new Promise((resolve, reject) => {
-    const req = request({ host: '127.0.0.1', port, path: `/relay/v1/rooms/${room}/events` });
+    const req = request({ host: '127.0.0.1', port, path });
     req.on('response', (res) => {
       res.setEncoding('utf8');
       let buffer = '';
@@ -155,5 +157,32 @@ describe('the relay over HTTP', () => {
     );
     expect((await call('POST', path, call1)).status).toBe(403);
     book.res.destroy();
+  });
+
+  it('passes the heroes’ conditions only to the cards’ side of the room (ADR 0084)', async () => {
+    const book = await listen();
+    const card = await listen(`/relay/v1/rooms/${room}/cards`);
+    const heard = card.next('conditions');
+    const message = JSON.stringify({
+      v: 1,
+      campaign: 'c',
+      heroes: [
+        { hero: 'finn', conditions: [{ id: 'poisoned', rounds: 2 }], concentrating: false, x: 1 },
+      ],
+    });
+    const path = `/relay/v1/rooms/${room}/conditions`;
+    expect((await call('POST', path, message, { origin: ORIGIN })).text).toBe('{"heard":1}');
+    expect(JSON.parse(await heard)).toEqual({
+      v: 1,
+      campaign: 'c',
+      heroes: [{ hero: 'finn', conditions: [{ id: 'poisoned', rounds: 2 }], concentrating: false }],
+    });
+    const wrong = message.replace('"poisoned"', '"<b>"');
+    expect((await call('POST', path, wrong, { origin: ORIGIN })).status).toBe(400);
+    // A roll still reaches the book alone: a card listening does not count as a book.
+    const posted = await call('POST', `/relay/v1/rooms/${room}/rolls`, roll, { origin: ORIGIN });
+    expect(posted.text).toBe('{"heard":1}');
+    book.res.destroy();
+    card.res.destroy();
   });
 });
