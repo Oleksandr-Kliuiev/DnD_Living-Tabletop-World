@@ -13,7 +13,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   stay the owner's.
 - Status: Stage 1450 on `claude/offline-1450-age-on-shelf` (PR 155, `work-orders/OFFLINE_1450.md`,
   `reports/OFFLINE_1450_COMPLETION.md`); Stage 1460 on `claude/offline-1460-fight-mistakes`,
-  stacked on it (ADR 0089, `reports/OFFLINE_1460_COMPLETION.md`).
+  stacked on it (PR 156, ADR 0089, `reports/OFFLINE_1460_COMPLETION.md`); Stage 1470 on
+  `claude/offline-1470-spells`, stacked on 1460 (ADR 0090, `reports/OFFLINE_1470_COMPLETION.md`).
 
 ## Request — the evening holds, 2026-12-02
 

@@ -296,6 +296,21 @@ body[data-screen='print'] {
   display: block;
   margin-top: 1px;
 }
+/* The slots of every circle on a line or two, each circle kept whole. */
+.ps-slots span {
+  display: inline-block;
+  margin-right: 3mm;
+  white-space: nowrap;
+}
+/* A circle's spells in one paragraph: name and what is rolled (offline Stage 1470). */
+.ps-circle {
+  font-size: 8.4pt;
+  line-height: 1.28;
+}
+.hero-sheet.is-dense .ps-circle {
+  font-size: 7.6pt;
+  line-height: 1.2;
+}
 .hero-sheet.is-dense :is(.ps-features li, .ps-spells li, .ps-items li) {
   margin-bottom: 1px;
   font-size: 7.6pt;

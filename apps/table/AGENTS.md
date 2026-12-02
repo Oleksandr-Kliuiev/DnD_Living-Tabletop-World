@@ -119,3 +119,9 @@ pure rules — a step back that keeps what the phones said (`stepBack`), an init
 (`setInitiative`), a hero joining again (`heroJoins`); `dm/fight-keys.ts` what a number typed on the
 keypad means. The shelf asks before a book is removed or a state file loaded (`peekState`).
 Journeys `tests/table/mend.spec.ts`.
+
+Offline Stage 1470 (ADR 0090): spells. `player/spells.ts` is the client's spell book — cantrips
+and circles 1–3 of the Cleric and the Wizard (2024 rules), each with what it rolls or asks —
+`spellsOf` (a hero's book spells and its class's set by level; none for a hero whose book gave
+none), `spellDice`; `player/card-spells.ts` draws «Заклинания» by circle with each circle's slots;
+styles `spells.css`; journey `tests/table/spells.spec.ts`.
