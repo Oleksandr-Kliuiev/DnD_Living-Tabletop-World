@@ -2,6 +2,17 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — at the table (queue 1), 2026-12-02
+
+- Owner: «Да, и предложи дальнейшие этапы», then «Да» to queue 1
+  (`reviews/OWNER_TABLE_AT_THE_TABLE_2026-12-02.json`): five stages, each its own pull request
+  stacked on the one before — offline 1550 a card says whose turn it is (finding 8), 1560 a
+  shorter card (9), 1570 the DM hands a player things and asks a phone for a roll (10), 1580 a rest
+  for all, damage to several, a hero's saving throw (11), 1590 handing the heroes out (12). Queues
+  2 and 3 and finding 17 are not authorized. Merging and deploying stay the owner's.
+- Status: Stage 1550 done on `claude/offline-1550-your-turn` (ADR 0095,
+  `reports/OFFLINE_1550_COMPLETION.md`); not merged.
+
 ## Request — the second readiness pass, 2026-12-02
 
 - Owner: «Давай может еще хорошенько подумаем, чего нам не хватает для комфортной игры», then

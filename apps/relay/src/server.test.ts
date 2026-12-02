@@ -232,6 +232,59 @@ describe('the relay over HTTP', () => {
     card.res.destroy();
   });
 
+  it('passes the book’s word to the cards only, by its envelope (ADR 0095)', async () => {
+    const book = await listen();
+    const card = await listen(`/relay/v1/rooms/${room}/cards`);
+    const path = `/relay/v1/rooms/${room}/tell`;
+    const message = {
+      v: 1,
+      campaign: 'c',
+      kind: 'turn',
+      body: { round: 2, at: 'finn', name: 'Финн' },
+      secret: 'no',
+    };
+    const heard = card.next('tell');
+    const sent = await call('POST', path, JSON.stringify(message), { origin: ORIGIN });
+    expect(sent.text).toBe('{"heard":1}');
+    expect(JSON.parse(await heard)).toEqual({
+      v: 1,
+      campaign: 'c',
+      kind: 'turn',
+      to: null,
+      body: { round: 2, at: 'finn', name: 'Финн' },
+    });
+    const one = card.next('tell');
+    await call('POST', path, JSON.stringify({ ...message, to: 'tess' }), { origin: ORIGIN });
+    expect(JSON.parse(await one)).toMatchObject({ to: 'tess' });
+    for (const wrong of [
+      { ...message, kind: 'Turn' },
+      { ...message, kind: 'x' },
+      { ...message, kind: 'a-very-long-kind-of-word' },
+      { ...message, to: '' },
+      { ...message, to: 7 },
+      { ...message, body: [1] },
+      { ...message, body: 'text' },
+      { ...message, campaign: '' },
+      { ...message, v: 2 },
+    ])
+      expect((await call('POST', path, JSON.stringify(wrong), { origin: ORIGIN })).status).toBe(
+        400,
+      );
+    // The ordinary body's limit holds, and the book's own side hears nothing of it.
+    const big = { ...message, body: { text: 'я'.repeat(3000) } };
+    expect((await call('POST', path, JSON.stringify(big), { origin: ORIGIN })).status).toBe(413);
+    let onBook = false;
+    void book.next('tell').then(() => {
+      onBook = true;
+    });
+    const last = card.next('tell');
+    await call('POST', path, JSON.stringify(message), { origin: ORIGIN });
+    await last;
+    expect(onBook).toBe(false);
+    book.res.destroy();
+    card.res.destroy();
+  });
+
   it('passes the table’s level and the heroes’ names to the cards only (ADR 0091)', async () => {
     const book = await listen();
     const card = await listen(`/relay/v1/rooms/${room}/cards`);
