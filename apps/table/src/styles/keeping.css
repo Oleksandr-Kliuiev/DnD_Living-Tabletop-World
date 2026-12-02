@@ -1,0 +1,79 @@
+/* Offline Stage 1540: saving from the book, the device's copies on the shelf, a word of an update. */
+.save-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 24%);
+}
+.save-card[data-unsaved='true'] {
+  border-color: var(--accent-ink);
+}
+.save-card h3,
+.save-card p {
+  margin: 0;
+}
+
+.shelf-copies-host {
+  flex-basis: 100%;
+}
+.shelf-copies {
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.shelf-copies summary {
+  min-height: 28px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+.shelf-copies p {
+  margin: 8px 0 10px;
+}
+.shelf-copies ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelf-copies li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.shelf-copies li span {
+  flex: 1 1 16rem;
+}
+.shelf-copies .cast {
+  min-height: 40px;
+}
+
+.keep-updated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 30%);
+}
+.keep-updated[hidden] {
+  display: none;
+}
+.keep-updated p {
+  flex: 1 1 22rem;
+  margin: 0;
+}
+
+/* A page that scrolls is reached by the keyboard (its arrows then scroll it); the ring is quiet. */
+.page-body:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}

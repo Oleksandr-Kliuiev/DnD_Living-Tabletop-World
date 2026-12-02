@@ -2,7 +2,7 @@ import { chooseLevel, chooseSize, chosenLevel } from '../party.ts';
 import { dress, type Campaign } from '../data.ts';
 import { DiceStage } from '../dice-stage.ts';
 import { setSound, soundOn } from '../sound.ts';
-import { h, icon, must, raw, store } from '../html.ts';
+import { h, icon, must, raw } from '../html.ts';
 import {
   current,
   onRoll,
@@ -29,10 +29,12 @@ import { openFind } from './find-ui.ts';
 import { marginMarkup, openNoteEditor } from './margin.ts';
 import { showBigCode } from './big-code.ts';
 import { bindJournal } from './journal-ui.ts';
+import { keepPlace, placeOf } from './place.ts';
 import { bindRoom } from './room.ts';
 import { pathAction } from './path-ui.ts';
 import { copyAction, heroCopies } from './hero-copies.ts';
 import { keepAwake } from '../awake.ts';
+import { saveStateToFile } from '../keep-file.ts';
 import { cluesSpread, pickRumour, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
 import { Tray, trayMarkup } from './tray.ts';
@@ -45,8 +47,8 @@ import { Tray, trayMarkup } from './tray.ts';
 export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   const leaves = leavesOf(campaign);
   const last = leaves.length - 1;
-  let index = Math.min(store.get(`page:${campaign.id}`, 0), last);
-  let ribbon = store.get<number | null>(`ribbon:${campaign.id}`, null);
+  let index = placeOf(campaign, leaves, 'page') ?? 0;
+  let ribbon = placeOf(campaign, leaves, 'ribbon');
 
   const faceSwitch = h`<span class="face-switch" role="group" aria-label="Страница"><button type="button" data-act="face" data-face="left">Читать</button><button type="button" data-act="face" data-face="right">Стол</button></span>`;
   // Everything the DM works with sits in the book: the running heads on the pages, the contents
@@ -58,12 +60,12 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         <div class="spread">
           <section class="page left">
             <header class="running"><a class="dm-home" href="#start" aria-label="К выбору книги">${icon('left')}<span>Полка</span></a><span class="dm-campaign">${campaign.title}</span><span class="dm-running is-narrow"></span></header>
-            <div class="page-body"></div>
+            <div class="page-body" tabindex="0" role="region" aria-label="Левая страница"></div>
             <footer class="folio"><button type="button" class="turn" data-act="prev" aria-label="Назад">${icon('left')}</button>${faceSwitch}<button type="button" class="folio-note" data-act="note" title="Заметка на полях этой страницы">${icon('pen')}<span>Заметка</span></button><span class="folio-n"></span></footer>
           </section>
           <section class="page right">
             <header class="running"><span class="dm-running"></span></header>
-            <div class="page-body"></div><div class="card-layer" hidden></div>
+            <div class="page-body" tabindex="0" role="region" aria-label="Правая страница"></div><div class="card-layer" hidden></div>
             <footer class="folio"><span class="folio-n"></span>${faceSwitch}<button type="button" class="turn" data-act="next" aria-label="Дальше">${icon('right')}</button></footer>
           </section>
           <div class="sheet-layer" hidden></div>
@@ -231,7 +233,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
 
   const go = (next: number, turn: 'forward' | 'back' | 'jump' = 'jump') => {
     index = Math.max(0, Math.min(last, next));
-    store.set(`page:${campaign.id}`, index);
+    keepPlace(campaign, leaves, 'page', index);
     const leaf = leafAt(index);
     const view = spreadOf(leaf);
     // The DM's note on this spread, at the top of the left page (offline Stage 1370).
@@ -335,6 +337,11 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
           target,
         );
         break;
+      case 'save-state':
+        saveStateToFile();
+        toast('Состояние стола сохранено в файл.');
+        go(index);
+        break;
       case 'journal':
         journal.open(target);
         break;
@@ -427,7 +434,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         break;
       case 'ribbon':
         ribbon = index;
-        store.set(`ribbon:${campaign.id}`, ribbon);
+        keepPlace(campaign, leaves, 'ribbon', ribbon);
         go(index);
         toast('Лента заложена: в следующий раз книга откроется здесь.');
         break;

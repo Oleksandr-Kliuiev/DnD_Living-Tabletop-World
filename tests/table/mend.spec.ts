@@ -140,4 +140,20 @@ test('the shelf asks before a book is removed or a state file loaded', async ({ 
   await note.getByRole('button', { name: 'Загрузить' }).click();
   await expect(note).toHaveText('Состояние загружено: 1 записей.');
   expect(await kept()).toBe('7');
+
+  // A table that holds something is kept among the device's copies before a file takes its place
+  // (offline Stage 1540).
+  await page.locator('input[data-load]').setInputFiles({
+    name: 'стол.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...file, entries: { 'ltw-table:page:lighthouse': '9' } })),
+  });
+  await note.getByRole('button', { name: 'Загрузить' }).click();
+  await expect(note).toHaveText(
+    'Состояние загружено: 1 записей. Прежнее осталось среди копий стола.',
+  );
+  expect(await kept()).toBe('9');
+  await expect(page.locator('.shelf-copies summary')).toContainText(': 1');
+  await page.locator('.shelf-copies summary').click();
+  await expect(page.locator('.shelf-copies li')).toContainText('перед загрузкой файла');
 });

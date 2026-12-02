@@ -10,9 +10,12 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   fight stands on its own scene, 1520 the book shows what its pack already says, 1530 reading
   ahead is not playing, 1540 saving from the book, copies on the device and a word about an
   update. The other findings are not authorized. Merging and deploying stay the owner's.
-- Status: Stages 1510–1530 done on `claude/offline-1510-fight-on-its-scene`,
-  `claude/offline-1520-book-shows-what-it-knows` and `claude/offline-1530-reading-ahead` (ADR 0093;
-  `reports/OFFLINE_1510_COMPLETION.md` … `reports/OFFLINE_1530_COMPLETION.md`); not merged.
+- Status: Stages 1510–1540 done, each on its own branch stacked on the one before
+  (`claude/offline-1510-fight-on-its-scene`, `claude/offline-1520-book-shows-what-it-knows`,
+  `claude/offline-1530-reading-ahead`, `claude/offline-1540-saving-and-updates`); ADRs 0093 and
+  0094; reports `reports/OFFLINE_1510_COMPLETION.md` … `reports/OFFLINE_1540_COMPLETION.md` (the
+  last holds the stack's validation and the layout audit). Not merged, not deployed; a deploy
+  needs the library built again (the packs change), no relay change.
 
 ## Request — the rest of the weak places, 2026-12-02
 

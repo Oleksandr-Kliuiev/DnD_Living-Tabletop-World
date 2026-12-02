@@ -1,6 +1,10 @@
 import type { Campaign } from '../data.ts';
 import { h, icon, must, store, type Html } from '../html.ts';
+import { unsaved } from '../keep.ts';
+import { saveStateToFile } from '../keep-file.ts';
 import { onRoll, onState } from '../link.ts';
+import { onUpdated, UPDATED_WORDS } from '../offline.ts';
+import { takeCopy } from '../packs/state-copies.ts';
 import { viewLabel } from '../tv/views.ts';
 import { leafKey, whereOf } from './find.ts';
 import {
@@ -62,6 +66,9 @@ function openJournal(
   changed: () => void = () => undefined,
 ): void {
   dm.querySelector('.journal-slip')?.closest('.book-overlay')?.remove();
+  // The slip takes the notices' place: «Вечер начат» under its header could not be pressed, and
+  // the slip itself ends an evening and takes one out.
+  for (const notice of dm.querySelectorAll('.toasts .toast')) notice.remove();
   const lines = journalOf(campaign);
   const all = evenings(lines).reverse();
   const last = lastEvening(lines);
@@ -201,6 +208,15 @@ export function bindJournal(
         },
       },
     );
+  // A newer version of the table took this page's place (offline Stage 1540): said once.
+  const offUpdated = onUpdated(() => {
+    toast(UPDATED_WORDS, {
+      label: 'Открыть заново',
+      run: () => {
+        location.reload();
+      },
+    });
+  });
   const offState = onState((state) => {
     if (state.campaign !== campaign.id) return;
     if (state.view.kind === 'cover' || state.view.kind === 'black') return;
@@ -218,6 +234,8 @@ export function bindJournal(
   // for a DM who was only trying the book.
   const offBegin = onEveningBegin((begun) => {
     if (begun.id !== campaign.id) return;
+    // The table as it was before the evening stays among the device's copies (offline Stage 1540).
+    void takeCopy('evening');
     const start = evenings(journalOf(campaign)).at(-1)?.[0]?.at;
     toast('Вечер начат: книга пишет журнал и считает время.', {
       label: 'Это проба',
@@ -249,7 +267,10 @@ export function bindJournal(
     press: (act, leaf) => {
       if (act === 'evening-end') {
         if (endEvening(campaign))
-          toast('Вечер закончен. Дальше книгу можно читать — в журнал это не попадёт.');
+          toast(
+            'Вечер закончен. Дальше книгу можно читать — в журнал это не попадёт.',
+            unsaved() ? { label: 'Сохранить в файл', run: saveStateToFile } : undefined,
+          );
         return;
       }
       const chapter = story(leaf);
@@ -262,6 +283,7 @@ export function bindJournal(
       offState();
       offRoll();
       offBegin();
+      offUpdated();
     },
   };
 }
