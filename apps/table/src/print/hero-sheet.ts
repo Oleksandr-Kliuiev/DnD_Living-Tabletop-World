@@ -1,4 +1,4 @@
-import type { Campaign, Hero } from '../data.ts';
+import type { Campaign, Hero, Sheet } from '../data.ts';
 import { h, raw, type Html } from '../html.ts';
 import { HIT_DIE } from '../levels.ts';
 import {
@@ -12,10 +12,11 @@ import {
   spellPower,
   weaponRoll,
 } from '../sheet.ts';
-import { ABILITIES, ABILITY, SKILLS, SPELLS, WEAPONS, signed } from '../words.ts';
+import { ABILITIES, ABILITY, SKILLS, WEAPONS, signed } from '../words.ts';
+import { circleName, spellDice, SPELLS, spellsOf } from '../player/spells.ts';
 import { heroLink, qr } from '../dm/atlas.ts';
 import { featuresAt, RECHARGE } from '../player/features.ts';
-import { classLine, discipleBonus } from '../player/subclass.ts';
+import { classLine } from '../player/subclass.ts';
 
 /**
  * A hero's sheet on paper (offline Stage 1430, ADR 0087): one A4 page a hero, at the table's level,
@@ -26,17 +27,36 @@ import { classLine, discipleBonus } from '../player/subclass.ts';
 const boxes = (n: number): Html =>
   raw(Array.from({ length: n }, () => '<span class="box" aria-hidden="true"></span>').join(''));
 
+/** A spell in a few words for paper: its name and what is rolled or saved. */
+function spellWords(
+  sheet: Sheet,
+  id: string,
+  power: { attack: number; dc: number } | null,
+): string {
+  const spell = SPELLS[id];
+  if (!spell || !power) return '';
+  const dice = spellDice(sheet, id);
+  const parts = [
+    ...(spell.attack ? [`атака ${signed(power.attack)}`] : []),
+    ...(spell.save ? [`спасбросок ${ABILITY[spell.save].short} Сл ${String(power.dc)}`] : []),
+    ...(dice ? [`${spell.dice?.kind === 'heal' ? 'лечение' : 'урон'} ${dice}`] : []),
+    ...(spell.concentration ? ['конц.'] : []),
+  ];
+  return parts.length ? `${spell.name} (${parts.join(', ')})` : spell.name;
+}
+
 export function heroSheet(campaign: Campaign, hero: Hero): Html {
   const s = hero.sheet;
   const power = spellPower(s);
   const features = featuresAt(s);
+  const spells = spellsOf(s, hero.spells);
   const die = HIT_DIE[s.classes[0]?.classId ?? ''] ?? 8;
   const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
   // A hero of a high level has many features: their words go a step smaller so the sheet stays
   // one page (at the 20th level a Fighter's ran 8 % over).
   const words =
     features.reduce((n, f) => n + f.name.length + f.text.length, 0) +
-    hero.spells.reduce((n, sp) => n + (SPELLS[sp.id]?.line.length ?? 0), 0) +
+    spells.reduce((n, sp) => n + spellWords(s, sp.id, power).length, 0) +
     hero.items.reduce((n, item) => n + item.description.length, 0);
   return h`<section class="print-page hero-sheet${words > 1500 ? ' is-dense' : ''}" aria-label="Лист героя: ${hero.name}">
     <header class="ps-head">
@@ -88,18 +108,16 @@ export function heroSheet(campaign: Campaign, hero: Hero): Html {
             h`<li><b>${f.name}</b>${f.from ? h` <small>${f.from}</small>` : ''}. ${f.text}${f.uses ? h` <span class="ps-uses">${boxes(f.uses.max)} <small>${RECHARGE[f.uses.recharge]}</small></span>` : ''}</li>`,
         )}</ul>
         ${
-          power && hero.spells.length
+          power && spells.length
             ? h`<h3>Заклинания <small>атака ${signed(power.attack)} · Сл ${power.dc}</small></h3>
-          ${s.spellSlots.max.map((n, i) => (n > 0 ? h`<p class="ps-line">Ячейки ${i + 1} круга: ${boxes(n)}</p>` : ''))}
-          <ul class="ps-spells">${hero.spells.map((sp) => {
-            const spell = SPELLS[sp.id];
-            if (!spell) return '';
-            const heal =
-              sp.id === 'healing-word'
-                ? ` Лечение: 2к4${signed(abilityMod(s, power.ability) + discipleBonus(s, 1))}.`
-                : '';
-            return h`<li><b>${spell.name}</b> <small>${spell.level} круг</small>. ${spell.line}${heal}</li>`;
-          })}</ul>`
+          <p class="ps-line ps-slots">Ячейки: ${s.spellSlots.max.map((n, i) => (n > 0 ? h`<span>${i + 1} кр. ${boxes(n)}</span>` : ''))}</p>
+          ${[...new Set(spells.map((sp) => SPELLS[sp.id]?.level ?? 0))].map(
+            (circle) =>
+              h`<p class="ps-line ps-circle"><b>${circleName(circle)}.</b> ${spells
+                .filter((sp) => (SPELLS[sp.id]?.level ?? 0) === circle)
+                .map((sp) => spellWords(s, sp.id, power))
+                .join('; ')}.</p>`,
+          )}`
             : ''
         }
         ${hero.items.length ? h`<h3>Снаряжение</h3><ul class="ps-items">${hero.items.map((item) => h`<li><b>${item.name}.</b>${item.description && item.description !== item.name ? h` ${item.description}` : ''}</li>`)}</ul>` : ''}

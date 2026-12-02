@@ -59,24 +59,6 @@ export const WEAPONS: Readonly<
   quarterstaff: { name: 'Боевой посох', dice: '1к6', type: 'дробящий' },
 };
 
-export const SPELLS: Readonly<Record<string, { name: string; level: number; line: string }>> = {
-  'healing-word': {
-    name: 'Лечащее слово',
-    level: 1,
-    line: 'Бонусное действие, 60 футов: существо восстанавливает 2к4 + модификатор хитов.',
-  },
-  'detect-magic': {
-    name: 'Обнаружение магии',
-    level: 1,
-    line: 'Ритуал, концентрация до 10 минут: чувствуете магию в 30 футах.',
-  },
-  'misty-step': {
-    name: 'Туманный шаг',
-    level: 2,
-    line: 'Бонусное действие: телепортация на 30 футов в видимое место.',
-  },
-};
-
 const DAMAGE: Readonly<Record<string, string>> = {
   piercing: 'колющий',
   slashing: 'рубящий',

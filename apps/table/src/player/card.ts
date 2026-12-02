@@ -11,10 +11,9 @@ import {
   proficiency,
   saveBonus,
   skillBonus,
-  spellPower,
   weaponRoll,
 } from '../sheet.ts';
-import { ABILITIES, ABILITY, CLASSES, SKILLS, SPELLS, WEAPONS, signed } from '../words.ts';
+import { ABILITIES, ABILITY, CLASSES, SKILLS, WEAPONS, signed } from '../words.ts';
 import { closeThrow, openThrow } from './throw.ts';
 import { atLevel, MAX_LEVEL } from '../levels.ts';
 import type { RemoteRoll } from '../remote/message.ts';
@@ -29,7 +28,8 @@ import { d20Penalty, rollMode, speedOf } from './ailments.ts';
 import { keepAwake } from '../awake.ts';
 import { takeDamage, type Kept } from './hero-state.ts';
 import { bindKeep } from './card-keep.ts';
-import { athleteEdge, critNote, discipleBonus, keptD20, classLine, survivor } from './subclass.ts';
+import { spellsPanel } from './card-spells.ts';
+import { athleteEdge, critNote, keptD20, classLine, survivor } from './subclass.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
@@ -58,7 +58,6 @@ function tvToggle(campaign: Campaign): Html {
 function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number): Html {
   const s = hero.sheet;
   const classes = classLine(s);
-  const power = spellPower(s);
   const skills = Object.entries(SKILLS).sort((a, b) => a[1].name.localeCompare(b[1].name, 'ru'));
   return h`<div class="player-scroll">
     <header class="player-top">
@@ -115,25 +114,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
       },
     )}</div></section>
     ${featuresPanel(s, kept)}
-    ${
-      hero.spells.length && power
-        ? h`<section class="panel"><h2>Заклинания <small>атака ${signed(power.attack)} · Сл ${power.dc}</small></h2>
-      <div class="slots">${s.spellSlots.max.map((max, level) =>
-        max > 0
-          ? h`<div class="slot-row"><span>${level + 1} круг</span>${Array.from({ length: max }, (_v, i) => h`<button type="button" class="slot ${i < (kept.slots[level] ?? 0) ? 'is-spent' : ''}" data-p="slot" data-level="${level}" data-i="${i}" aria-label="Ячейка ${level + 1} круга"></button>`)}</div>`
-          : raw(''),
-      )}</div>
-      <div class="spells">${hero.spells.map((sp) => {
-        const spell = SPELLS[sp.id];
-        if (!spell) return raw('');
-        const healing =
-          sp.id === 'healing-word'
-            ? h`<button type="button" class="roll-pill" data-p="roll" data-formula="2к4${signed(abilityMod(s, power.ability) + discipleBonus(s, 1)).replace('−', '-')}" data-label="${spell.name}">Лечение 2к4${signed(abilityMod(s, power.ability) + discipleBonus(s, 1))}</button>`
-            : '';
-        return h`<article class="spell">${sp.art ? h`<img src="${sp.art.src}" alt="" />` : ''}<div><h3>${spell.name} <small>${spell.level} круг</small></h3><p>${spell.line}</p></div>${healing}</article>`;
-      })}</div></section>`
-        : ''
-    }
+    ${spellsPanel(hero, kept)}
     ${restPanel(s, kept)}
     ${pursePanel(kept)}
     <section class="panel"><h2>Навыки</h2><ul class="skills">${skills.map(([id, skill]) => {
