@@ -11,6 +11,7 @@ import {
   type TvState,
 } from '../link.ts';
 import { renderView, viewLabel } from '../tv/views.ts';
+import { AMBIENCES, AMBIENCE_WORD } from '../ambience/kinds.ts';
 
 /**
  * The TV in the corner of the DM's book: a live miniature of what the table sees, whether a TV
@@ -34,6 +35,12 @@ export function monitorMarkup(): string {
       <button type="button" data-monitor="map">${icon('map')}<span>Карта мира</span></button>
       <button type="button" data-monitor="black">${icon('moon')}<span>Погасить экран</span></button>
       <button type="button" data-monitor="uncall">${icon('close')}<span>Убрать вызов к броску</span></button>
+      <hr />
+      <p class="monitor-help">Звук стола: играет с этого устройства, через телевизор, если звук идёт на него.</p>
+      <div class="room-sounds" role="group" aria-label="Звук стола">
+        <button type="button" data-act="ambience" data-arg="" aria-pressed="true">${icon('mute')}<span>Тишина</span></button>
+        ${AMBIENCES.map((a) => h`<button type="button" data-act="ambience" data-arg="${a}" aria-pressed="false">${icon('sound')}<span>${AMBIENCE_WORD[a]}</span></button>`)}
+      </div>
     </div>
   </div>`.text;
 }

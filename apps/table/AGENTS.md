@@ -68,3 +68,8 @@ Offline Stage 1380 (ADR 0082): the evening's log written by the book (`dm/journa
 «в прошлый раз» and the book's hooks (`dm/journal-ui.ts`), the pace on a scene (`dm/pace.ts`);
 fights and notes write to it (`fight-store.ts`, `fight.ts`, `margin.ts`). Styles `journal.css`;
 journeys `tests/table/journal.spec.ts`.
+
+Offline Stage 1390 (ADR 0083): the night page, the large type and the table's sound
+(`dm/room.ts`); the synthesized soundscapes of ADR 0059 in `ambience/` (`kinds.ts`, `schedule.ts`,
+`soundscapes.ts`, `player.ts`, tested through `fake-audio.ts`); styles `room.css`; journeys
+`tests/table/room.spec.ts`.

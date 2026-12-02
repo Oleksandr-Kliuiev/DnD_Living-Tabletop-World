@@ -28,6 +28,7 @@ import { openFind } from './find-ui.ts';
 import { marginMarkup, openNoteEditor } from './margin.ts';
 import { showBigCode } from './big-code.ts';
 import { bindJournal, openJournal } from './journal-ui.ts';
+import { bindRoom } from './room.ts';
 import { keepAwake } from '../awake.ts';
 import { cluesSpread, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
@@ -76,7 +77,9 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
               b,
             ) => h`<button type="button" class="bookmark" data-act="part" data-part="${b.id}" title="${b.label}" aria-label="${b.label}">
             ${campaign.materials[b.material] ? h`<img src="${campaign.materials[b.material] ?? ''}" alt="" />` : ''}<span>${b.label}</span></button>`,
-          )}</nav>
+          )}
+          <button type="button" class="bookmark is-contents is-room" data-act="night" aria-pressed="false" title="Ночная страница: тёмная бумага для полутёмной комнаты">${icon('moon')}<span>Ночь</span></button>
+          <button type="button" class="bookmark is-contents is-room" data-act="type" aria-pressed="false" title="Крупный шрифт на страницах">${raw('<b class="bm-glyph" aria-hidden="true">Aa</b>')}<span>Шрифт</span></button></nav>
       </div>
     </main>
     <div class="toasts" aria-live="polite"></div>
@@ -144,6 +147,8 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
   };
   // The players' phones on the TV's miniature (offline Stage 1350).
   const phones = bindPhones(dm, campaign, toast);
+  // The night page, the large type and the table's sound (offline Stage 1390).
+  cleanups.push(bindRoom(dm, campaign));
   const journal = bindJournal(campaign, toast, () => {
     openJournal(dm, campaign, leaves, null);
   });
