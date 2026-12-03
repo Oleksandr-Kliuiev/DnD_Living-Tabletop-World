@@ -45,6 +45,11 @@ Conditions use the glossary names (`Схвачен`, `Сбит с ног`, `Ис
   before, what people say about it. A player who listens learns something true about the world.
 - End on an open situation — someone speaks, something moves, a choice is in front of them.
 - Original prose per campaign in its own voice and genre; no secrets the heroes cannot know yet.
+- No direction to the DM inside a text the table's book frames as read aloud — the `opening` and
+  the evening's and each scene's `readAloud` («Прочтите вслух»): «Попросите…», «Спросите…»,
+  «Запишите…», «игроки» belong to the DM's text of the scene (`play`, `dmNote`). The audit refuses
+  them (`read-aloud-direction`). The book shows the evening's `ending` as the DM's text at its
+  close: its narration is read aloud, its round for the table is for the DM (§6.8 limits it).
 
 Length targets (Russian words), so the story is not cut short and still reads aloud in one breath:
 

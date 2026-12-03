@@ -3,7 +3,7 @@
  "title": "Пансион Медного Каньона",
  "genre": "Романтическая комедия псевдонимов и взрослой дружбы",
  "audience": "16+",
- "pitch": "На встрече бывших друзей в пансионе всякий узнаёт знакомое прозвище и совсем другого человека. Помогите разобраться с двумя Капитанами, четырьмя посетителями свидания и кольцом размером с браслет; к последнему фуникулёру каждый должен забрать свой багаж и выбрать собственное продолжение.",
+ "pitch": "На встрече бывших друзей в пансионе всякий узнаёт знакомое прозвище и совсем другого человека. Помогите разобраться с двумя Капитанами, четырьмя участниками свиданий и кольцом размером с браслет; к последнему фуникулёру каждый должен забрать свой багаж и выбрать собственное продолжение.",
  "tone": "Тёплый фарс с настоящей неловкостью: смеются над огромным плащом и буквальным исполнением метафоры, а не над возрастом, телом, отказом или неопытностью человека.",
  "duration": "8 сессий; 2 часа 40 минут: 10 минут открытия и повтора, три сцены по 40 минут, перерыв 15 минут, завершение 15 минут.",
  "cover": "campaigns/mixed-ages-2026/copper-canyon/illustrations/opening.webp",
@@ -14,40 +14,40 @@
    "players": 3,
    "label": "3 игрока",
    "file": "packages/3-players.json",
-   "digest": "54f94b7c0d1f27ab7dc23ecdc289c2710166bbfc128d3e374e618749e8a31734"
+   "digest": "2fdb1ef84dedee45b80f2fdd14418226596c0196faa6b32539349cb902bae1d8"
   },
   {
    "id": "4-players",
    "players": 4,
    "label": "4 игрока",
    "file": "packages/4-players.json",
-   "digest": "f29ecbad57eca9a21cc8743dd04f99ad9e21c4fa4dacdbc1a895991e22bd2164"
+   "digest": "d2faead8c5453ef5099afbba03ecc0eb5ccf82d59ecf514a688c718a11a1de52"
   },
   {
    "id": "5-players",
    "players": 5,
    "label": "5 игроков",
    "file": "packages/5-players.json",
-   "digest": "45b6a7b67430a0ae2a11bb6946528a1f7f99266135578622acf591d7badfeefc"
+   "digest": "26151779bda5034f97293e441709a90fa557d9f1105092140a207c2857ce1bb9"
   },
   {
    "id": "6-players",
    "players": 6,
    "label": "6 игроков",
    "file": "packages/6-players.json",
-   "digest": "14431da5995ab526537ae0194793bf1fab6919c16aa7dda3a4bcd9daea8f7e9a"
+   "digest": "a810c2be7731d2a215d38ecedf8e1428a2fa03753fc950ee9542d1af09d71ca9"
   },
   {
    "id": "7-players",
    "players": 7,
    "label": "7 игроков",
    "file": "packages/7-players.json",
-   "digest": "b8bef843e8ae3ffeb4f8091c7a1b30ddaa5fdcc0468d5ff44df359599e00bbf8"
+   "digest": "f81c2efcabbd1d50a73c7aacaead696c3ec99f121d634cbb99d146ac53419f04"
   }
  ],
  "book": {
   "file": "book.json",
-  "sha256": "52a74a68a7572dd3195fa03a3321b46275a34ee69d1e585ee151ebeaebe3a34d"
+  "sha256": "a848987d0f9633af2f5e0cfc41d117a15ca9fb17aec4273a0c45d206736f6fae"
  },
  "generator": "codex-cli imagegen",
  "pictures": [
