@@ -17,8 +17,15 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-1710-table-by-code`, stacked on it (ADR 0109, report
   `reports/OFFLINE_1710_COMPLETION.md`; the relay keeps tables' ciphertext); Stage 1720 on
   `claude/offline-1720-one-evening`, stacked on it (report `reports/OFFLINE_1720_COMPLETION.md`:
-  `broken-wheel`, «Ночь в «Сломанном колесе»», the library's 54th book, for one evening). Not
-  merged, not deployed.
+  `broken-wheel`, «Ночь в «Сломанном колесе»», the library's 54th book, for one evening). Merged on the owner's «Да» with PRs 191 and 192 below (PRs 191, 192, 195–198, 200; main
+  `40b3edda`, each with CI green) and deployed the same morning: the static release
+  `/opt/ltw-table/releases/40b3edda` with the library built again (54 books), and the relay's
+  `hub.ts`, `server.ts`, `main.ts`, `tables.ts` with its compose file (`RELAY_TABLES`, the folder
+  `/opt/ltw-relay/tables` owned by uid 1000; the old source kept as `src.bak-20261203-tables` and
+  `compose.yaml.bak-20261203`). Live: 54 books on the shelf, «Ночь в «Сломанном колесе»» opens as
+  the DM's book and a Bard's card, `#check` says all three screens will do, and 19 journeys of the
+  new stages passed against the site — a table put under a code and taken back on another device
+  among them (its test table removed from the server after).
 
 ## Request — what a device tells of an evening, 2026-12-03
 
@@ -28,7 +35,7 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   deploying stay the owner's.
 - Status: Stage 1660 done on `claude/offline-1660-evening-log` from main (ADR 0106, report
   `reports/OFFLINE_1660_COMPLETION.md`); Stage 1670 done on `claude/offline-1670-device-check`,
-  stacked on it (report `reports/OFFLINE_1670_COMPLETION.md`). Not merged, not deployed.
+  stacked on it (report `reports/OFFLINE_1670_COMPLETION.md`). Merged (PRs 191, 192) and deployed with release `40b3edda` — see the request above.
 
 ## Request — campaign texts after the critique, stages 1–3, 2026-12-03
 
