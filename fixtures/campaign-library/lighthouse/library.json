@@ -14,40 +14,40 @@
    "players": 4,
    "label": "4 игрока",
    "file": "packages/four-players.json",
-   "digest": "040008fef4290adbd16feda32451e57e41fdb1513d388abebc3e2d7b3539707c"
+   "digest": "dc3cb8d7a6f1c5a9552ec285f7cc7163aafbf28ec797ed8ae65fad268f06ed14"
   },
   {
    "id": "original-party",
    "players": 3,
    "label": "3 игрока · основной состав",
    "file": "packages/original-party.json",
-   "digest": "4217a6d2633965ff1a35ac4074bef3e330dab5377bab49e3da1f3468c0f22795"
+   "digest": "05dd3895c3b97893e114e2d281bfa773a85acf1dc07ad37270a35a8ab8b93d47"
   },
   {
    "id": "without-finn",
    "players": 3,
    "label": "3 игрока, без героя «Финн Меднолист»",
    "file": "packages/without-finn.json",
-   "digest": "7010a4b7e7ea8965a11a00120495fccf3e5028ab2da1854c2e2c7d957721454a"
+   "digest": "cce8c267f3ace62e70374f42070157f54935d054cd33efde98c30db14d4e4fa5"
   },
   {
    "id": "without-tess",
    "players": 3,
    "label": "3 игрока, без героя «Тэс Быстрый Стежок»",
    "file": "packages/without-tess.json",
-   "digest": "ee86cdeed1d18b661ef8aa2c37973e6d649c2710bd381df2aa87f04907d43290"
+   "digest": "0dffa40b9eadc9715a16ffea918d5f23991eb98c14d0f87ba3238e81057a117e"
   },
   {
    "id": "without-asya",
    "players": 3,
    "label": "3 игрока, без героя «Ася Вереск»",
    "file": "packages/without-asya.json",
-   "digest": "b7e10b84e7886c4132814c0093f46fe090c278270ab321dbc4023040b19d8494"
+   "digest": "632bda1cb6c98869afe4d6e809aca57701b7c90878aad06a32efc263d15d5ef4"
   }
  ],
  "book": {
   "file": "book.json",
-  "sha256": "ef26e5333aa10087a59d47d6161d2ed6c483ed7da9eed3c955c2807863fc81a5"
+  "sha256": "e26ac836e2463752ff9fa0f5db94405bfd0f9c275b25a9b3e54a24ebd384f505"
  },
  "generator": "codex-cli imagegen",
  "pictures": [
