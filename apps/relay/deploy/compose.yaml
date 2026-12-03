@@ -13,10 +13,13 @@ services:
     environment:
       RELAY_ORIGINS: ${RELAY_ORIGINS:?set RELAY_ORIGINS, e.g. https://ltw.vardahei.tech}
       PORT: '8080'
+      # Tables kept by a code (offline Stage 1710): ciphertext only, in ./tables owned by uid 1000.
+      RELAY_TABLES: /data/tables
     ports: ['${RELAY_PUBLISH:-127.0.0.1:18482}:8080']
     volumes:
       - ./src:/app/src:ro
       - ./package.json:/app/package.json:ro
+      - ./tables:/data/tables
     read_only: true
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']

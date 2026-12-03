@@ -13,7 +13,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   report `reports/OFFLINE_1680_COMPLETION.md`); Stage 1690 on `claude/offline-1690-casters`,
   stacked on it (ADR 0108, report `reports/OFFLINE_1690_COMPLETION.md`; the Druid's beast forms
   left out); Stage 1700 on `claude/offline-1700-class-journeys`, stacked on it (report
-  `reports/OFFLINE_1700_COMPLETION.md`: journeys for the four casting classes). Not merged, not
+  `reports/OFFLINE_1700_COMPLETION.md`: journeys for the four casting classes); Stage 1710 on
+  `claude/offline-1710-table-by-code`, stacked on it (ADR 0109, report
+  `reports/OFFLINE_1710_COMPLETION.md`; the relay keeps tables' ciphertext). Not merged, not
   deployed.
 
 ## Request — what a device tells of an evening, 2026-12-03
