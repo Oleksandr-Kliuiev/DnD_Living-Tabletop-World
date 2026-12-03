@@ -11,7 +11,7 @@ import {
   hitChance,
   type HeroLike,
   type Stats,
-} from './fight-balance.ts';
+} from './balance.ts';
 
 const hero = (
   classId: string,

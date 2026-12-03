@@ -239,6 +239,8 @@ export interface Encounter {
     readonly rounds: number;
     /** The share of the party's hit points it costs, in percent. */
     readonly loss: number;
+    /** Counted again on the device for the table's own heroes (offline Stage 1760). */
+    readonly recounted?: true;
   };
 }
 

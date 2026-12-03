@@ -38,6 +38,13 @@
    около 4 раундов, отнимет около трети хитов партии»), and that the fight will be lighter or
    harder when the table's level is not the evening's.
 
+**Amended by offline Stage 1760** (`reviews/OWNER_TABLE_COMFORT_2026-12-03.json`, item 6): the
+count moved into the client (`apps/table/src/fight/balance.ts`, the pack builder imports it). When
+the DM gives a hero another class at the table (ADR 0107), `atTable` counts the party's fights
+again for the heroes at the table, at each fight's own level and of its own kind, over the foes as
+the pack sized them (`fight-recount.ts`); for the book's own heroes this gives the pack's fights
+back within a few hit points. The fight's page says «Пересчитан под классы героев за этим столом».
+
 ## Consequences
 
 - Foes have several times the hit points the editions wrote (the starter book's keepers 56 where

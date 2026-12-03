@@ -1,5 +1,5 @@
-import { draconicHp, HIT_DIE } from '../../apps/table/src/levels.ts';
-import { WEAPONS } from '../../apps/table/src/words.ts';
+import { draconicHp, HIT_DIE } from '../levels.ts';
+import { WEAPONS } from '../words.ts';
 
 /**
  * A book's fights counted for the party that plays them (offline Stage 1640, ADR 0104). The

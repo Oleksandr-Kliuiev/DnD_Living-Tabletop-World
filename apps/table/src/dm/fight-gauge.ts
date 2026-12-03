@@ -6,8 +6,8 @@ import { plural } from '../words.ts';
 /**
  * What the book counted a fight to be (offline Stage 1640, ADR 0104): said to the DM before the
  * fight — for how many heroes of which level, how long, what it costs — and a foe's moves beside
- * its attacks. The count is the pack's (`scripts/table-packs/fight-balance.ts`); nothing here
- * changes a number.
+ * its attacks. The count is the pack's (`fight/balance.ts`), or the device's own for a party
+ * whose classes the DM changed (`fight-recount.ts`, offline Stage 1760).
  */
 export function gaugeLine(campaign: Campaign, encounter: Encounter): Html {
   const gauge = encounter.gauge;
@@ -23,7 +23,7 @@ export function gaugeLine(campaign: Campaign, encounter: Encounter): Html {
   return h`<p class="fight-gauge" data-kind="${gauge.kind}">${icon('sword')}<span><b>${gauge.kind === 'final' ? 'Финальный бой книги: трудный.' : 'Обычный бой.'}</b>
     Расчёт для ${gauge.heroes} ${plural(gauge.heroes, 'героя', 'героев', 'героев')} ${gauge.level}-го уровня: около ${rounds} ${plural(rounds, 'раунда', 'раундов', 'раундов')}, отнимет ${
       gauge.loss >= 50 ? 'больше половины' : gauge.loss >= 40 ? 'почти половину' : 'около трети'
-    } хитов партии. ${other}</span></p>`;
+    } хитов партии. ${gauge.recounted ? 'Пересчитан под классы героев за этим столом. ' : ''}${other}</span></p>`;
 }
 
 /** A foe's moves, under its attacks: on the fight's page and on the foe's slip. */
