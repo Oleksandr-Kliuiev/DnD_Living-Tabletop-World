@@ -15,6 +15,7 @@ import {
   tvOf,
   type RelayEvent,
 } from './hub.ts';
+import { MAX_TABLE_BODY, readSealed, TABLE_ID, type TableStore } from './tables.ts';
 
 /**
  * The relay's HTTP side (ADR 0077), behind the site's proxy at the same origin:
@@ -37,9 +38,11 @@ import {
  * - `GET /relay/v1/rooms/<room>/tv`: a TV on another device listens (SSE) for what the book shows;
  * - `POST /relay/v1/rooms/<room>/screen`: the book posts the screen's state or a roll for the table
  *   to those screens (ADR 0092; at most `MAX_KEPT_BODY` bytes);
- * - `GET /relay/healthz`.
+ * - `GET /relay/healthz`;
+ * - `PUT /relay/v1/tables/<id>`, `GET /relay/v1/tables/<id>`: a table kept by a code (offline
+ *   Stage 1710, ADR 0109), only when the relay is given a folder for them (`tables`).
  *
- * Nothing is written to disk and no roll is logged.
+ * No roll is logged; the only thing written to disk is a table's ciphertext.
  */
 export const MAX_BODY = 4096;
 /** A hero's kept state carries what the player wrote down (found things with notes). */
@@ -50,7 +53,11 @@ export interface RelayOptions {
   /** Origins a browser may post from (`https://ltw.vardahei.tech`). */
   readonly origins: readonly string[];
   readonly pingMs?: number;
+  /** Where tables kept by a code live; without it their routes answer 503. */
+  readonly tables?: TableStore;
 }
+
+const TABLE_PATH = /^\/relay\/v1\/tables\/([^/]+)$/;
 
 const PATH =
   /^\/relay\/v1\/rooms\/([^/]+)\/(events|rolls|status|pause|cards|conditions|kept|restore|table|tv|screen|tell)$/;
@@ -182,10 +189,59 @@ export function createRelay(options: RelayOptions): Server {
     answer(res, 200, { heard: sent.heard });
   };
 
+  /** A table kept by a code: its ciphertext put and taken back. */
+  const table = async (req: IncomingMessage, res: ServerResponse, id: string) => {
+    const store = options.tables;
+    if (!store) {
+      answer(res, 503, { error: 'off' });
+      return;
+    }
+    if (!TABLE_ID.test(id)) {
+      answer(res, 404, { error: 'not found' });
+      return;
+    }
+    if (req.method === 'GET') {
+      const sealed = await store.get(id);
+      if (sealed === null) answer(res, 404, { error: 'not found' });
+      else answer(res, 200, JSON.parse(sealed));
+      return;
+    }
+    if (req.method !== 'PUT') {
+      answer(res, 405, { error: 'method' });
+      return;
+    }
+    const origin = req.headers.origin;
+    if (!origin || !options.origins.includes(origin)) {
+      answer(res, 403, { error: 'origin' });
+      return;
+    }
+    const text = await readBody(req, MAX_TABLE_BODY);
+    if (text === null) {
+      answer(res, 413, { error: 'size' });
+      return;
+    }
+    const sealed = readSealed(text);
+    if (!sealed) {
+      answer(res, 400, { error: 'shape' });
+      return;
+    }
+    const kept = await store.put(id, sealed, addressOf(req));
+    if (kept === 'busy') answer(res, 429, { error: 'busy' });
+    else if (kept === 'full') answer(res, 507, { error: 'full' });
+    else answer(res, 200, { kept: true });
+  };
+
   return createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://relay');
     if (url.pathname === '/relay/healthz') {
       answer(res, 200, { ok: true, listeners: hub.listeners });
+      return;
+    }
+    const kept = TABLE_PATH.exec(url.pathname);
+    if (kept) {
+      void table(req, res, kept[1] ?? '').catch(() => {
+        answer(res, 500, { error: 'store' });
+      });
       return;
     }
     const match = PATH.exec(url.pathname);

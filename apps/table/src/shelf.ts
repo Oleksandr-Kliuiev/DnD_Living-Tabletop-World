@@ -15,6 +15,7 @@ import { copiesMarkup, copyPress } from './shelf-copies.ts';
 import { activeId } from './groups.ts';
 import { groupsButton, mountGroups, paintTile } from './shelf-groups.ts';
 import { diaryMarkup, mountDiary } from './diary/shelf-diary.ts';
+import { codeMarkup, mountCode } from './remote/shelf-code.ts';
 
 /**
  * The first screen (offline Stage 1210): the shelf of books on this table — the starter book the
@@ -87,6 +88,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
       <a class="cast is-wide" href="#check">${icon('check')}<span>Проверить это устройство</span></a>
       <p class="shelf-note muted" role="status" aria-live="polite"></p>
       <div class="shelf-copies-host"></div>
+      <div class="shelf-code-host">${raw(codeMarkup())}</div>
       <div class="shelf-diary-host">${raw(diaryMarkup())}</div>
     </section>
     <ol class="devices">
@@ -239,6 +241,8 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   app.addEventListener('change', onChange);
   // The evening's diary for a look afterwards (offline Stage 1660).
   const offDiary = mountDiary(must<HTMLElement>(app, '.shelf-diary-host'));
+  // The table kept by a code on the site's server (offline Stage 1710).
+  const offCode = mountCode(must<HTMLElement>(app, '.shelf-code-host'), paintKeep);
   paintKeep();
   // A newer version of the table took this page's place (offline Stage 1540).
   const offUpdated = onUpdated(() => {
@@ -258,6 +262,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     groups.stop();
     offUpdated();
     offDiary();
+    offCode();
     window.removeEventListener('online', onNetwork);
     window.removeEventListener('offline', onNetwork);
     app.removeEventListener('click', onClick);
