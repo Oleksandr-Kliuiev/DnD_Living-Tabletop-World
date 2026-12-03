@@ -10,7 +10,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   table kept by a code on the relay, 1720 a one-evening book; then the merge and the deployment.
   Items 8 and 9 are not authorized.
 - Status: Stage 1680 done on `claude/offline-1680-class-at-table`, stacked on 1670's (ADR 0107,
-  report `reports/OFFLINE_1680_COMPLETION.md`). Not merged, not deployed.
+  report `reports/OFFLINE_1680_COMPLETION.md`); Stage 1690 on `claude/offline-1690-casters`,
+  stacked on it (ADR 0108, report `reports/OFFLINE_1690_COMPLETION.md`; the Druid's beast forms
+  left out). Not merged, not deployed.
 
 ## Request — what a device tells of an evening, 2026-12-03
 
