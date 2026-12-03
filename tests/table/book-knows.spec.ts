@@ -85,10 +85,15 @@ test('a fight stands on its scene with what follows a defeat; a check shows ever
   await expect(fight).toContainText('Бой: Смотрители причала');
   const defeat = fight.locator('[data-fork="defeat"]');
   await defeat.locator('summary').click();
-  await expect(defeat).toContainText('Смотрители закрывают причал.');
+  await expect(defeat).toContainText('Смотрители выталкивают нас на безопасную площадь');
   await expect(defeat).toContainText('Следующий шаг стола.');
 
-  // The evening's ending carries the early discovery; the last evening's, the book's decision.
+  // The early discovery stands on the ending of the evening its clues are found by (the fourth);
+  // the last evening's ending carries the book's decision.
+  await page.locator('.dm [data-act="next"]').click();
+  await expect(dm.locator('[data-fork="discovery"]')).toHaveCount(0);
+  await openEvening(page, 'Вечер четвёртый');
+  await page.locator('.dm .scene-list button').last().click();
   await page.locator('.dm [data-act="next"]').click();
   await expect(dm.locator('[data-fork="discovery"]')).toContainText('Если стол сам сложит улики');
   await openEvening(page, 'Вечер двенадцатый');
@@ -100,6 +105,6 @@ test('a fight stands on its scene with what follows a defeat; a check shows ever
 
   // The search finds a turn by its words and opens its page.
   await page.locator('.bookmarks [data-act="search"]').click();
-  await page.locator('.find-slip input').fill('закрывают причал');
+  await page.locator('.find-slip input').fill('выталкивают нас на безопасную площадь');
   await expect(page.locator('.find-results li').first()).toContainText('если герои проиграют бой');
 });

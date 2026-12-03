@@ -24,6 +24,16 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `reports/OFFLINE_1660_COMPLETION.md`); Stage 1670 done on `claude/offline-1670-device-check`,
   stacked on it (report `reports/OFFLINE_1670_COMPLETION.md`). Not merged, not deployed.
 
+## Request — campaign texts after the critique, stages 1–3, 2026-12-03
+
+- Owner: «начни с 1-3 подряд» (`reviews/OWNER_CAMPAIGN_TEXT_STAGES_2026-12-03.json`), answering the
+  session's six stages; work order `work-orders/CAMPAIGN_TEXT_FIXES_2026-12-03.md`.
+- Status: done as three stacked pull requests, not merged: stage 1 the rehearsed routes of all 53
+  books (#193, `claude/campaign-routes`, audit checks in `scripts/campaign-text/routes.py`), stage 2
+  early secrets in six books (#194, `claude/campaign-leaks`), stage 3 the critics' language findings
+  and the read-aloud direction check (`claude/campaign-language`). Report
+  `reports/CAMPAIGN_TEXT_FIXES_2026-12-03.md`. Stages 4–6 wait for the owner.
+
 ## Request — critics over the campaigns' stories, 2026-11-30
 
 - Owner: «задача - запустить критиков для анализа сюжетов, сюжетный поворотов, описаний, диалогов,
