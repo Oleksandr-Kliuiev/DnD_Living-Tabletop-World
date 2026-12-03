@@ -87,3 +87,19 @@ export function classHeard(
   sayNext(stateKey, `Мастер дал герою класс: ${CLASSES[comes] ?? comes}.`);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
+
+/** The book's words to the card with the class taken first (offline Stage 1730). */
+export const withClassWord =
+  (
+    campaign: string,
+    hero: Hero,
+    stateKey: string,
+    others: (word: {
+      readonly kind: string;
+      readonly body: Readonly<Record<string, unknown>>;
+    }) => void,
+  ) =>
+  (word: { readonly kind: string; readonly body: Readonly<Record<string, unknown>> }): void => {
+    if (word.kind === 'class') classHeard(campaign, hero, word.body, stateKey);
+    else others(word);
+  };

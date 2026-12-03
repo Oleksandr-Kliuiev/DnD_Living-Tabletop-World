@@ -13,7 +13,7 @@ import {
 } from '../../apps/table/src/builds/builds.ts';
 import { OWN_ARMOR, OWN_SHIELD, SPELL_ART, WEAPON_ART } from './kit-art.ts';
 import { Pictures, type Picture } from './pictures.ts';
-import { balanced, type HeroLike } from './fight-balance.ts';
+import { balanced, type HeroLike } from '../../apps/table/src/fight/balance.ts';
 import { withLevels } from './level-plan.ts';
 import { firstPlace } from './places.ts';
 

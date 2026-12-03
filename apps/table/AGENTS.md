@@ -240,10 +240,10 @@ the number of players, never their names. There is no table of two.
 Offline Stages 1631–1650 (ADRs 0102–0104): the game inside the books is the pack builder's count.
 A hero's sheet comes from the build named beside the editions (`apps/table/src/builds/builds.ts`);
 every evening has a level (`level-plan.ts`); every fight of every party size is counted for its
-heroes and level (`fight-balance.ts`), which gives the foes their armour class, attack bonus, hit
-points, dice and the leader's moves, and the fight its `gauge`. The client only shows them
-(`dm/fight-gauge.ts`, `dm/evening-extras.ts` `levelUp`): no number of a hero or a foe is made in
-`apps/table`. A journey that needs a foe's hit points reads them from the page.
+heroes and level (`fight/balance.ts`, the pack builder imports it), which gives the foes their armour class, attack bonus, hit
+points, dice and the leader's moves, and the fight its `gauge`. The client shows them
+(`dm/fight-gauge.ts`, `dm/evening-extras.ts` `levelUp`) and, since Stage 1760, counts a fight
+again with the same code only when the DM gave a hero another class (`fight-recount.ts`). A journey that needs a foe's hit points reads them from the page.
 
 Offline Stage 1632 (ADR 0105): a class beyond the four. Each has its file under
 `player/classes/` — the class's features and its subclass's for levels 1 to 20, with names for a

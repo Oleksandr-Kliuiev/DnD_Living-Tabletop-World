@@ -1,4 +1,5 @@
 import type { Campaign, Encounter } from './data.ts';
+import { recounted, tableDiffers } from './fight-recount.ts';
 import { classed, hasMagic } from './hero-class.ts';
 import { givenName } from './hero-names.ts';
 import { store } from './html.ts';
@@ -136,10 +137,16 @@ export function atTable(
   const heroes = party ? roster.filter((hero) => who.includes(hero.key)) : roster;
   // A fight's seats go to the heroes at the table, whoever the book wrote it with.
   const keys = heroes.map((hero) => hero.key);
-  const encounters = (party?.encounters ?? campaign.encounters).map((fight) => ({
+  const written = (party?.encounters ?? campaign.encounters).map((fight) => ({
     ...fight,
     combatants: seated(fight.combatants, keys),
   }));
+  // A class the DM chose changes the party: its fights are counted again for the heroes at the
+  // table, at each fight's own level (offline Stage 1760).
+  const own = campaign.heroes
+    .filter((hero) => keys.includes(hero.key))
+    .map((hero) => classed(campaign, hero, magic));
+  const encounters = tableDiffers(own) ? recounted(written, own) : written;
   return { ...campaign, heroes, roster, encounters, magic };
 }
 
