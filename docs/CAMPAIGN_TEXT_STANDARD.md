@@ -166,3 +166,13 @@ the pocket) is shared by two campaigns; the audit reports it as `cross-campaign-
 
 Reference for §5 and §7: `dark-fantasy-2026/ash-tithe`, the scenes of evening 1 and its
 `source/pocket.json`.
+
+## 9. The rehearsed routes
+
+`source/table-routes.json` holds the turns beside a book's main road, shown to the DM in closed
+notes (`apps/table/src/dm/forks.ts`): the refusal on the first evening, the early discovery on the
+ending of its evening, the lost fight beside its encounter, the decision on the last evening, and
+a rehearsed choice and result per evening («Мелочь на обратный путь» on its ending). Every statement names only people, places, things,
+times and consequences the book has. The discovery stands on an evening by which all its clues are
+found; the lost fight on its encounter's evening; a follow-up place is a place of the book. The
+audit checks the references; `scripts/campaign-text/routes.py` sets them, `spread.py` the prose.
