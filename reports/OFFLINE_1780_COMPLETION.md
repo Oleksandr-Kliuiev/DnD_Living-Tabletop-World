@@ -1,7 +1,7 @@
 # Offline Stage 1780 — the one-evening book at the others' level: completion report
 
 Authority: `reviews/OWNER_TABLE_COMFORT_2026-12-03.json` (item 3), work order
-`work-orders/OFFLINE_1780.md`. Branch `claude/offline-1780-book-polish` on
+`work-orders/OFFLINE_1780.md`. Branch `claude/offline-1780-book-look` on
 `claude/offline-1770-beast-forms`.
 
 ## What changed
