@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Hero, Sheet } from './data.ts';
-import { buildFor, buildFromLink, buildToLink, unworn, withClass } from './hero-class.ts';
+import {
+  buildFor,
+  buildFromLink,
+  buildToLink,
+  readClassWord,
+  unworn,
+  withClass,
+} from './hero-class.ts';
 
 const sheet = (classId: string, more: Partial<Sheet> = {}): Sheet =>
   ({
@@ -98,5 +105,18 @@ describe('a class chosen at the table', () => {
     expect(unworn('Кожаная куртка. Средний доспех: КД 14 + Ловкость (до +2).')).toBe(
       'Кожаная куртка.',
     );
+  });
+});
+
+describe('the book’s word of a class', () => {
+  it('takes a build or the book’s own, with the book’s magic, and nothing else', () => {
+    expect(readClassWord({ build: 'bard-minstrel', magic: true })).toEqual({
+      build: 'bard-minstrel',
+      magic: true,
+    });
+    expect(readClassWord({ build: null, magic: false })).toEqual({ build: null, magic: false });
+    expect(readClassWord({ build: 'bard-nothing', magic: true })).toBeNull();
+    expect(readClassWord({ build: 'bard-minstrel' })).toBeNull();
+    expect(readClassWord({ build: 3, magic: true })).toBeNull();
   });
 });

@@ -2,6 +2,17 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — comfort at the table, 2026-12-03
+
+- Owner: «да и подготовь следующие этапы для комфортной игры», then «1,2,3,4,5,6»
+  (`reviews/OWNER_TABLE_COMFORT_2026-12-03.json`): offline Stages 1730 a class reaches an open
+  phone, 1740 the table saved to the server at an evening's end, 1750 the phones' diaries
+  gathered, 1760 the fights counted for the table's heroes, 1770 the Druid's beast forms, 1780 the
+  one-evening book brought to the others' level. Items 7–10 are not authorized. Merging and
+  deploying stay the owner's.
+- Status: Stage 1730 done on `claude/offline-1730-class-told` from main (ADR 0107 §5, report
+  `reports/OFFLINE_1730_COMPLETION.md`). Not merged, not deployed.
+
 ## Request — campaign texts, stage A (local fixes) and stage B (six weakest books), 2026-12-03
 
 - Owner: «Local fixes, then 6 weakest» (`reviews/OWNER_CAMPAIGN_TEXT_STAGES_AB_2026-12-03.json`);

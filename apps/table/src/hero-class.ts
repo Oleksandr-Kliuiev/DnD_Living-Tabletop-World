@@ -138,10 +138,24 @@ export function withClass(
   return { ...hero, sheet, weapons, spells, items, bookClass: hero.bookClass ?? from };
 }
 
-/** The hero as this table has it: the class the DM chose, or the book's own. */
+/**
+ * The class this device has for the hero: the DM's own choice where the DM chose (null for the
+ * book's own class), else what the book last told this phone, else undefined.
+ */
+export function classOnDevice(
+  campaign: string,
+  hero: string,
+): { readonly build: string | null; readonly magic?: boolean } | undefined {
+  const kept = store.get<unknown>(keyOf(campaign, hero), undefined);
+  if (kept === null) return { build: null };
+  if (typeof kept === 'string' && BUILDS[kept]) return { build: kept };
+  return heardClass(campaign, hero);
+}
+
+/** The hero as this table has it: the class the DM chose or told, or the book's own. */
 export function classed(campaign: Campaign, hero: Hero, magic = hasMagic(campaign)): Hero {
-  const build = chosenBuild(campaign.id, hero.key);
-  return build ? withClass(campaign, hero, build, magic) : hero;
+  const found = classOnDevice(campaign.id, hero.key);
+  return found?.build ? withClass(campaign, hero, found.build, found.magic ?? magic) : hero;
 }
 
 /**
@@ -155,4 +169,42 @@ export function buildFromLink(text: string | undefined): { build: string; magic:
   const found = /^([a-z]+-[a-z-]+?)(_n)?$/.exec(text ?? '');
   if (!found?.[1] || !BUILDS[found[1]]) return null;
   return { build: found[1], magic: !found[2] };
+}
+
+/**
+ * The book's word of a hero's class to its card (offline Stage 1730, ADR 0107): the build, or null
+ * for the book's own, and whether the book has magic. A word of another shape is not taken.
+ */
+export function readClassWord(
+  body: Readonly<Record<string, unknown>>,
+): { readonly build: string | null; readonly magic: boolean } | null {
+  const { build, magic } = body;
+  if (typeof magic !== 'boolean') return null;
+  if (build === null) return { build: null, magic };
+  return typeof build === 'string' && BUILDS[build] ? { build, magic } : null;
+}
+
+const heardKey = (campaign: string, hero: string) => `heardclass:${campaign}:${hero}`;
+
+/**
+ * The class the book last told this phone: a build, null for the book's own, or undefined when the
+ * book never told one — then the hero's link decides.
+ */
+export function heardClass(
+  campaign: string,
+  hero: string,
+): { readonly build: string | null; readonly magic: boolean } | undefined {
+  const kept = store.get<unknown>(heardKey(campaign, hero), undefined);
+  return kept && typeof kept === 'object'
+    ? (readClassWord(kept as Record<string, unknown>) ?? undefined)
+    : undefined;
+}
+
+/** Keeps the book's word on this phone. */
+export function hearClass(
+  campaign: string,
+  hero: string,
+  word: { readonly build: string | null; readonly magic: boolean },
+): void {
+  store.set(heardKey(campaign, hero), word);
 }

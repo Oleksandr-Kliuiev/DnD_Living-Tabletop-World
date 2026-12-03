@@ -31,7 +31,7 @@ import { bindKeep } from './card-keep.ts';
 import { thisDevice } from './device.ts';
 import { spellsPanel } from './card-spells.ts';
 import { helpChip } from './card-help.ts';
-import { levelLed, tableHeard } from './card-table.ts';
+import { classHeard, levelLed, tableHeard } from './card-table.ts';
 import { bindJumps, jumpsNav } from './card-jumps.ts';
 import { bindTell } from './card-tell.ts';
 import { givenName } from '../hero-names.ts';
@@ -358,7 +358,14 @@ export function mountPlayer(
             heard,
           );
         },
-        tell.heard,
+        (word) => {
+          // The class the DM gave this hero, heard while the card is open (offline Stage 1730).
+          if (word.kind === 'class') {
+            classHeard(campaign.id, hero, word.body, key);
+            return;
+          }
+          tell.heard(word);
+        },
       )
     : () => undefined;
   const paintHp = () => {

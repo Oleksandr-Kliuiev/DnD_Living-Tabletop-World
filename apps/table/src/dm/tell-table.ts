@@ -1,5 +1,6 @@
 import type { Campaign } from '../data.ts';
-import { relayAvailable, sendTable } from '../remote/relay.ts';
+import { classOnDevice, hasMagic } from '../hero-class.ts';
+import { relayAvailable, sendTable, sendTell } from '../remote/relay.ts';
 import { tableRoom } from '../remote/room.ts';
 import { level } from '../sheet.ts';
 
@@ -22,5 +23,20 @@ export function tellTable(campaign: Campaign, soon = 400): void {
       level: level(first.sheet),
       heroes: campaign.heroes.map((hero) => ({ hero: hero.key, name: hero.name })),
     });
+    // The heroes' classes as the table chose them, null for one given back its own (offline Stage
+    // 1680 carried a class in the QR code; Stage 1730 tells an open phone too). One message for the
+    // table, and none while the DM has chosen nothing: the relay counts a home's posts a minute.
+    const chosen = campaign.heroes.flatMap((hero) => {
+      const own = classOnDevice(campaign.id, hero.key);
+      return own ? [[hero.key, own.build] as const] : [];
+    });
+    if (chosen.length)
+      void sendTell(tableRoom(campaign.id), {
+        v: 1,
+        campaign: campaign.id,
+        kind: 'class',
+        to: null,
+        body: { classes: Object.fromEntries(chosen), magic: hasMagic(campaign) },
+      });
   }, soon);
 }
