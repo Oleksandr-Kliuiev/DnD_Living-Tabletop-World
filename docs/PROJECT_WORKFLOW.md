@@ -17,7 +17,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `reports/OFFLINE_1750_COMPLETION.md`); Stage 1760 on `claude/offline-1760-fights-recounted`,
   stacked on it (ADR 0104 amended, report `reports/OFFLINE_1760_COMPLETION.md`); Stage 1770 on
   `claude/offline-1770-beast-forms`, stacked on it (ADR 0108 §3, report
-  `reports/OFFLINE_1770_COMPLETION.md`). Not merged, not deployed.
+  `reports/OFFLINE_1770_COMPLETION.md`); Stage 1780 on `claude/offline-1780-book-polish`, stacked
+  on it (report `reports/OFFLINE_1780_COMPLETION.md`: `broken-wheel`'s own look and a critic's
+  reading). Not merged, not deployed.
 
 ## Request — campaign texts, stage A (local fixes) and stage B (six weakest books), 2026-12-03
 
