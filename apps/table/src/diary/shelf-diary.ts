@@ -17,7 +17,7 @@ function countLine(): string {
 }
 
 export function diaryMarkup(): string {
-  return h`<details class="shelf-copies shelf-diary"><summary>Дневник для разбора</summary>
+  return h`<details class="shelf-diary"><summary>Дневник для разбора</summary>
     <p class="muted">Это устройство записывает, какие страницы открывались, что нажимали и где случился сбой. Что вы печатаете в книге и карточках, не записывается — только заметки отсюда. Дневник хранится только здесь и никуда не отправляется: после вечера сохраните его в файл и перешлите тому, кто разбирает игру.</p>
     <p class="diary-count" role="status" aria-live="polite">${countLine()}</p>
     <div class="diary-acts">

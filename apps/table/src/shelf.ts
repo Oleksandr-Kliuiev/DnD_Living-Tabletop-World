@@ -86,7 +86,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
       <label class="cast is-wide file-button">${icon('flag')}<span>Загрузить состояние из файла</span><input type="file" accept=".json,application/json" data-load hidden /></label>
       <p class="shelf-note muted" role="status" aria-live="polite"></p>
       <div class="shelf-copies-host"></div>
-      <div class="shelf-copies-host shelf-diary-host">${raw(diaryMarkup())}</div>
+      <div class="shelf-diary-host">${raw(diaryMarkup())}</div>
     </section>
     <ol class="devices">
       <li><span class="device-icon">${icon('book')}</span><b>Книга мастера</b><span>Планшет или ноутбук: вся кампания — сценарий, описания, реплики, подсказки.</span></li>

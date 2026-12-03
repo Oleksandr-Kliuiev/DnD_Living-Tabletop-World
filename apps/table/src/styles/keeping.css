@@ -15,21 +15,26 @@
   margin: 0;
 }
 
-.shelf-copies-host {
+.shelf-copies-host,
+.shelf-diary-host {
   flex-basis: 100%;
 }
-.shelf-copies {
+/* The diary's block (offline Stage 1660) is drawn as the copies' is. */
+.shelf-copies,
+.shelf-diary {
   padding: 10px 14px;
   border: 1px solid var(--rule);
   border-radius: 10px;
 }
-.shelf-copies summary {
+.shelf-copies summary,
+.shelf-diary summary {
   min-height: 28px;
   cursor: pointer;
   font-family: var(--font-ui);
   font-weight: 700;
 }
-.shelf-copies p {
+.shelf-copies p,
+.shelf-diary p {
   margin: 8px 0 10px;
 }
 .shelf-copies ul {

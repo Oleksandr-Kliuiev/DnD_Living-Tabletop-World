@@ -26,6 +26,8 @@ main.
 
 - On the branch: format, lint, types, context budget (422 files, none over target), 535 unit
   tests. The full validation, journeys included, runs on the stack's top (Stage 1670's report).
+  Its first run caught the diary's block borrowing the copies' class: three journeys of the
+  copies found two blocks. The diary has its own class now, drawn the same.
 - New unit tests `diary/log.test.ts` (5): the newest entries kept, each on one short line; only
   entries of the right shape read back; a press in its own words, a hero's code never; the count
   of entries and failures; the file's kind and name.
