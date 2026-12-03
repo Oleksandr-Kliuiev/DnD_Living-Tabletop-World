@@ -6,9 +6,14 @@ links) are never touched. The series' builders are gone; `spread.py` carries a t
 the copies the table and the kept studio outputs hold.
 
 - `audit.py [slug]` — read-only findings: rules shorthand, internal keys, latin words, rules words
-  in player text, texts below the standard's minimum, scenes without NPC dialogue. Exits 1 while
+  in player text, directions to the DM inside a read-aloud text, texts below the standard's
+  minimum, scenes without NPC dialogue, the rehearsed routes' references. Exits 1 while
   anything is left. `exceptions.json` names the texts kept short or laid out on purpose (forms,
   charts, picture-card captions, battle setups), each with its reason; add one only with a reason.
+- `routes.py <series>/<slug> <refs.json> [--check]` — the references of the rehearsed table routes
+  (`source/table-routes.json`): sets the discovery's evening and clues, the lost fight's evening,
+  a follow-up place in the source and the book, and checks them; the audit runs the same checks
+  (`route-early-discovery`, `route-defeat-evening`, `route-unknown-*`, `route-book-copy`).
 - `fix_terms.py [--dry] [slug]` — deterministic rules-word and key fixes; run prettier after it.
 - `dump.py <series>/<slug> [--part …]` — a campaign's prose as addressed lines.
 - `apply.py <series>/<slug> <patch.json> [--force] [--check]` — replace addressed texts in the
