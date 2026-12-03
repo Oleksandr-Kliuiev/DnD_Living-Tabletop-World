@@ -1,4 +1,8 @@
+import { BUILDS } from '../builds/builds.ts';
+import type { Hero } from '../data.ts';
+import { hearClass, readClassWord } from '../hero-class.ts';
 import { giveName, givenName } from '../hero-names.ts';
+import { CLASSES } from '../words.ts';
 import { store } from '../html.ts';
 import { sayNext } from './card-keep.ts';
 
@@ -55,5 +59,31 @@ export function tableHeard(
   }
   sayNext(o.stateKey, said.join(' '));
   // The card is drawn again with the level and the name, as after its own level's change.
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
+/**
+ * The class the DM gave this hero, heard over the relay (offline Stage 1730, ADR 0107): kept, and
+ * when it is another class than the card shows, said once and the card drawn again with it.
+ */
+export function classHeard(
+  campaign: string,
+  hero: Hero,
+  body: Readonly<Record<string, unknown>>,
+  stateKey: string,
+): void {
+  // One word for the table: this hero's part of it, if the DM chose anything for it.
+  const classes = body['classes'];
+  if (typeof classes !== 'object' || classes === null || !(hero.key in classes)) return;
+  const word = readClassWord({
+    build: (classes as Record<string, unknown>)[hero.key],
+    magic: body['magic'],
+  });
+  if (!word) return;
+  const shown = hero.sheet.classes[0]?.classId ?? '';
+  const comes = word.build ? (BUILDS[word.build]?.classId ?? shown) : (hero.bookClass ?? shown);
+  hearClass(campaign, hero.key, word);
+  if (comes === shown) return;
+  sayNext(stateKey, `Мастер дал герою класс: ${CLASSES[comes] ?? comes}.`);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }

@@ -19,7 +19,13 @@
    `atTable` before the level, so the page, «Кто играет», the fight and the printed sheet follow.
 4. **A player's phone gets it in the hero's QR code**: the build's id after the group
    (`.<level>.<name>.<group>.<build>`), `_n` after it in a book without magic. The phone lays the
-   build over the code's sheet the same way. Not over the relay: a code shown again carries it.
+   build over the code's sheet the same way.
+5. **An open phone hears it** (offline Stage 1730): with the table's word (ADR 0091) the book tells
+   the cards the heroes' classes over the relay's `tell` — one message for the table (kind
+   `class`: each hero the DM chose for, its build or null, and the book's magic), and none while
+   the DM has chosen nothing, since the relay counts a home's posts a minute. The card keeps it (`heardclass:`), says «Мастер дал герою класс: …» once and is
+   drawn again with it; opened again by its code it takes what the book told over what the code
+   was shown with. On the DM's own device the DM's choice wins.
 
 ## Consequences
 

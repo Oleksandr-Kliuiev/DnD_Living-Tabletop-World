@@ -56,7 +56,7 @@ import { listenScreen } from './remote/relay.ts';
 import { note, startDiary } from './diary/diary.ts';
 import { placeWords } from './diary/log.ts';
 import { mountCheck } from './check/page.ts';
-import { buildFromLink, classed, withClass } from './hero-class.ts';
+import { buildFromLink, classed, classOnDevice, withClass } from './hero-class.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -97,9 +97,11 @@ async function openHeroCode(text: string, room: string | null): Promise<() => vo
     const code = await decodeHeroCode(sheetCode);
     const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
     const read = heroFromCode(code, book);
-    const chosen = buildFromLink(buildText);
-    const hero = chosen
-      ? withClass(read.campaign, read.hero, chosen.build, chosen.magic)
+    // What the book told this phone (offline Stage 1730) before what the code was shown with.
+    const told = classOnDevice(read.campaign.id, read.hero.key);
+    const chosen = told ?? buildFromLink(buildText);
+    const hero = chosen?.build
+      ? withClass(read.campaign, read.hero, chosen.build, chosen.magic ?? true)
       : read.hero;
     const group = /^[1-9]\d?$/.test(groupText ?? '') ? Number(groupText) : 0;
     const campaign = group
