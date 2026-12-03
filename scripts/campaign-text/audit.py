@@ -72,6 +72,12 @@ AGENCY = re.compile(
     r'\b[Вв]ы\s+(?:решаете|понимаете,|понимаете|чувствуете|боитесь|хотите|соглашаетесь|бросаетесь|'
     r'достаёте|нападаете|кричите|не можете|не в силах|невольно|улыбаетесь|вздрагиваете|'
     r'успокаиваетесь|радуетесь|сжимаете|отступаете|киваете|узнаёте в нём|вспоминаете)\b')
+# A direction to the DM inside a text the book frames as read aloud (stage 3 of the work order
+# CAMPAIGN_TEXT_FIXES_2026-12-03): it belongs to the DM's own text of the scene.
+DIRECTION = re.compile(
+    r'(?:^|[.!?…:;]\s+)(?:[Пп]опросите|[Сс]просите|[Пп]редложите|[Дд]айте|[Оо]тметьте|[Зз]апишите|'
+    r'[Пп]окажите|[Рр]аздайте|[Вв]ыдайте|[Пп]оложите|[Вв]ерните|[Уу]точните|[Зз]авершите|'
+    r'[Пп]усть\s+(?:каждый|игрок|игроки))\b|\b[Ии]грок(?:и|ов|ам|ами|у|а|ом|е)?\b')
 ABBREV = re.compile(r'(?<![\w.])(?:в|веч)\.\s?(?=\d)')
 LATIN_WORD = re.compile(r'(?<![\w/#.@-])[A-Za-z][A-Za-z]{2,}(?![\w/.@-])')
 KEBAB = re.compile(r'(?<![\w/#.@-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w/.@-])')
@@ -204,6 +210,9 @@ def audit(filter_: str | None = None, samples: int = 3):
                     m = AGENCY.search(unquoted)
                     if m:
                         add('player-agency', p, path, s, m)
+                    m = DIRECTION.search(unquoted)
+                    if m and p.name != 'table-guide.json':
+                        add('read-aloud-direction', p, path, s, m)
 
         def deep(rule, p, path, detail):
             if f'{p.name}{path}' in allowed and rule in allowed.get('$depth', []):
