@@ -32,6 +32,7 @@ import './styles/card-head.css';
 import './styles/hand.css';
 import './styles/groups.css';
 import './styles/told.css';
+import './styles/check.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
@@ -54,6 +55,7 @@ import { fromFar } from './link.ts';
 import { listenScreen } from './remote/relay.ts';
 import { note, startDiary } from './diary/diary.ts';
 import { placeWords } from './diary/log.ts';
+import { mountCheck } from './check/page.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -161,6 +163,13 @@ async function show(): Promise<void> {
   // A hero's QR code (offline Stage 1260): the whole sheet in the address, no book needed.
   // `~<room>` after the fragment: the table's room on the relay (ADR 0077).
   const { fragment, room } = splitRoom(location.hash);
+  // «Проверка устройства» (offline Stage 1670): what this browser can do for the table.
+  if (fragment === '#check') {
+    document.body.dataset['screen'] = 'check';
+    leave = mountCheck(app);
+    window.scrollTo(0, 0);
+    return;
+  }
   if (fragment.startsWith('#hero-')) {
     document.body.dataset['screen'] = 'player';
     leave = await openHeroCode(fragment.slice('#hero-'.length), room);

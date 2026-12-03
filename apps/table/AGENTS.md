@@ -263,3 +263,8 @@ opened, the presses (by the words on the control), the failures and its link to 
 its own key `ltw-diary` — never the table's `ltw-table:` prefix, so the state file and the copies
 do not carry it. Never write what was typed or a hero's code (`log.ts` `placeWords`,
 `pressWords`). A new kind of moment worth a look later is one `note(kind, words)`.
+
+Offline Stage 1670 (ADR 0106): «Проверка устройства», `#check`, `check/`. A probe tries the thing
+the table uses rather than trusting the browser's name, says what it means at the table in a line,
+and names the screens it matters for (`dm`, `tv`, `player`); `verdict.ts` judges the screens. A
+new thing the table comes to rely on gets its probe here.

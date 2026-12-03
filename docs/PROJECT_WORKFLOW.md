@@ -9,7 +9,8 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   and offline Stage 1670, a page that checks a device. Items 3–9 are not authorized. Merging and
   deploying stay the owner's.
 - Status: Stage 1660 done on `claude/offline-1660-evening-log` from main (ADR 0106, report
-  `reports/OFFLINE_1660_COMPLETION.md`). Not merged, not deployed.
+  `reports/OFFLINE_1660_COMPLETION.md`); Stage 1670 done on `claude/offline-1670-device-check`,
+  stacked on it (report `reports/OFFLINE_1670_COMPLETION.md`). Not merged, not deployed.
 
 ## Request — critics over the campaigns' stories, 2026-11-30
 
