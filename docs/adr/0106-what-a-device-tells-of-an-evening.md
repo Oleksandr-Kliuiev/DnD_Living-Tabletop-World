@@ -23,6 +23,16 @@
 4. **Nothing leaves the device by itself.** The shelf's «Дневник для разбора» saves it as a file
    (`дневник-<day>-<screen>.json`, kind `ltw-table-diary`, with the browser's own words, the
    screen, the language and the table's build) for the DM to send; it is cleared by two presses.
+5. **A page checks a device** (offline Stage 1670, `#check`, `apps/table/src/check/`): it tries
+   what the table uses — writing and reading back the page's memory, opening the books' database,
+   the space the browser gives, the offline worker, WebGL 2 for the dice, sound, the screen kept
+   awake, full screen, the channel to a TV window on the same device, the relay's answer, the new
+   styles the DM's book is drawn with — and says each in words with a mark that is also a word
+   («да», «с оговоркой», «нет»). The browser's version is held to the floor of ADR 0100.
+6. **Three verdicts**: the DM's book, the TV and a player's card each «Годится», «Годится с
+   оговорками» or «Не годится», by the probes that screen needs. The check goes to the diary as
+   one line, and the page saves the diary to a file, so a phone that never opens the shelf can send
+   both. It is reached from the shelf («Проверить это устройство») and from a card's «Как играть».
 
 ## Consequences
 
@@ -30,3 +40,6 @@
   and again, and the DM's own words of where it was hard.
 - A phone's diary is on the phone: a player saves it from the shelf of that phone.
 - A device whose storage is refused keeps the diary for the open page only.
+- The check stands in for trying the table on the family's own TV and phones, which the
+  automatic checks cannot reach: a browser that only pretends to have a thing is still caught
+  only at the table.
