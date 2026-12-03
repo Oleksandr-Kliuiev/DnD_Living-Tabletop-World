@@ -4,7 +4,7 @@
  "genre": "Детективный муниципальный нуар",
  "audience": "21+",
  "pitch": "За два дня до муниципального голосования жительнице Меррова сообщают, что она уехала. Её комната по-прежнему тёплая, работа ждёт утром, а возможность получить бюллетень уже поставлена под сомнение. Ещё восемь соседей оказались в таком же положении. Расследователям предстоит выяснить, кто превратил переход через двор в отъезд из города, и сохранить людям право самим решить, идти ли на участок.",
- "tone": "Мокрый камень, стыд за удобное молчание, достоинство без обязательной публичности. Оппоненты остаются людьми; политическая победа не заменяет личного выбора.",
+ "tone": "Мокрый камень, ночные дворы и вежливый посредник, который покупает тишину услугами. Стыд за удобное молчание, достоинство без обязательной публичности. Оппоненты остаются людьми; политическая победа не заменяет личного выбора.",
  "duration": "8 сессий; 140 минут: 10 минут вступления, три сцены по 35 минут, 10 минут перерыва и 15 минут завершения.",
  "cover": "campaigns/noir-2026/absent-voters/illustrations/opening.webp",
  "defaultVariant": "4-players",
@@ -14,47 +14,47 @@
    "players": 3,
    "label": "3 игрока",
    "file": "packages/3-players.json",
-   "digest": "164c24548bd71da09be862832047cee71d88431025783bba6582cfd9c55c45f0"
+   "digest": "98f1d36a89077a3e39ab35056d0526ae9f5214a7afa508497de308953077a54f"
   },
   {
    "id": "4-players",
    "players": 4,
    "label": "4 игрока",
    "file": "packages/4-players.json",
-   "digest": "884b4b1578c9cfe0009591fbfa9251c64fab7281ca1dc3a11f6d9840cc497089"
+   "digest": "2a3ad04e04d09e33e8ccf4141c373973c29b3798e36d058f70ba99e04e96f155"
   },
   {
    "id": "5-players",
    "players": 5,
    "label": "5 игроков",
    "file": "packages/5-players.json",
-   "digest": "83fed39f4d9c0737bdee4f4fffce44e628bd69859863bfdaaf8629a77288862f"
+   "digest": "115111395d1620b07dcf7fcf54fdeb8bbd9e6a985a82571b01f2f36411a34352"
   },
   {
    "id": "6-players",
    "players": 6,
    "label": "6 игроков",
    "file": "packages/6-players.json",
-   "digest": "9706224cbca1a80e12942b63c172c2ff22442a5461221672968fd158276a908c"
+   "digest": "c5a34a0a78948924a172f52923109845df6eb26d21f2a3f2a01e47eeb6868998"
   },
   {
    "id": "7-players",
    "players": 7,
    "label": "7 игроков",
    "file": "packages/7-players.json",
-   "digest": "a604424ff1526c31a600493cd4f67709d02db93bb97ae20aa5737791dfd4a1f3"
+   "digest": "0a4f1b53d0f91088bc60f708cb6e570a0003b1e45c7e59d1be936d1c3d7a64e0"
   },
   {
    "id": "8-players",
    "players": 8,
    "label": "8 игроков",
    "file": "packages/8-players.json",
-   "digest": "08808786d8607853ad203876557a74e8d568bd56c9ef42c5cdfe79e138082571"
+   "digest": "c466ddfaa8b310a136b7cd7debbf57b568030502bf6cfa417c52ad372c6b57e8"
   }
  ],
  "book": {
   "file": "book.json",
-  "sha256": "c523766b8a75620c2caa950f0db9b71adae2e799c2da908d7a227df4a3cf3d61"
+  "sha256": "8386efafbcb66853fac182186a71bcf91e43bc375b9bd508a5fda4f8732db722"
  },
  "generator": "codex-cli imagegen",
  "pictures": [
