@@ -15,21 +15,26 @@
   margin: 0;
 }
 
-.shelf-copies-host {
+.shelf-copies-host,
+.shelf-diary-host {
   flex-basis: 100%;
 }
-.shelf-copies {
+/* The diary's block (offline Stage 1660) is drawn as the copies' is. */
+.shelf-copies,
+.shelf-diary {
   padding: 10px 14px;
   border: 1px solid var(--rule);
   border-radius: 10px;
 }
-.shelf-copies summary {
+.shelf-copies summary,
+.shelf-diary summary {
   min-height: 28px;
   cursor: pointer;
   font-family: var(--font-ui);
   font-weight: 700;
 }
-.shelf-copies p {
+.shelf-copies p,
+.shelf-diary p {
   margin: 8px 0 10px;
 }
 .shelf-copies ul {
@@ -76,4 +81,59 @@
 .page-body:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: -2px;
+}
+
+/* The evening's diary on the shelf (offline Stage 1660): its count, its file, a note. */
+.shelf-diary .diary-count {
+  margin: 0 0 10px;
+}
+.diary-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shelf-diary .cast {
+  min-height: 40px;
+}
+.shelf-diary .cast[data-armed] {
+  border-color: var(--accent);
+}
+.diary-note {
+  display: grid;
+  gap: 4px;
+  max-width: 640px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.diary-note label {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.diary-note-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.diary-note input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--cream) 55%, transparent);
+  border-radius: 8px;
+  background: rgb(0 0 0 / 35%);
+  color: var(--cream);
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+}
+.diary-note input::placeholder {
+  color: color-mix(in srgb, var(--cream) 60%, transparent);
+}
+.diary-note input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }

@@ -3,6 +3,7 @@ import { h, must, raw, type Html } from '../html.ts';
 import { newId } from '../remote/hand.ts';
 import { relayAvailable, sendTell } from '../remote/relay.ts';
 import { tableRoom } from '../remote/room.ts';
+import { note } from '../diary/diary.ts';
 
 /**
  * The players' phones in the DM's book (offline Stage 1350): a badge on the TV's miniature with how
@@ -151,6 +152,7 @@ export function bindPhones(
         window.clearTimeout(lost);
         lost = 0;
         if (up === false && everUp) toast('Связь с телефонами игроков снова есть.');
+        if (up !== true) note('link', 'связь с телефонами есть');
         up = true;
         everUp = true;
         paint();
@@ -163,6 +165,7 @@ export function bindPhones(
         if (everUp)
           toast('Связь с телефонами игроков пропала: пусть называют броски и хиты вслух.');
         up = false;
+        note('link', 'связь с телефонами прервалась');
         paint();
       }, LOST_AFTER_MS);
     },

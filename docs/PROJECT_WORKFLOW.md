@@ -2,6 +2,15 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — what a device tells of an evening, 2026-12-03
+
+- Owner: «предложи следущие этапы улучшений…» and, of the nine the session proposed, «Делай 1 и 2»
+  (`reviews/OWNER_TABLE_DIARY_CHECK_2026-12-03.json`): offline Stage 1660, the evening's diary,
+  and offline Stage 1670, a page that checks a device. Items 3–9 are not authorized. Merging and
+  deploying stay the owner's.
+- Status: Stage 1660 done on `claude/offline-1660-evening-log` from main (ADR 0106, report
+  `reports/OFFLINE_1660_COMPLETION.md`). Not merged, not deployed.
+
 ## Request — campaign texts after the critique, stages 1–3, 2026-12-03
 
 - Owner: «начни с 1-3 подряд» (`reviews/OWNER_CAMPAIGN_TEXT_STAGES_2026-12-03.json`), answering the
