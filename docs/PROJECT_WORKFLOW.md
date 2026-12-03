@@ -2,6 +2,16 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — five more stages before the merge, 2026-12-03
+
+- Owner: «продолжить этапы, потом сливаем и выкладываем», «3–7», «Новая короткая книга»
+  (`reviews/OWNER_TABLE_MORE_STAGES_2026-12-03.json`): offline Stages 1680 a class chosen at the
+  table, 1690 the spellcasters' comforts, 1700 journeys for the four casting classes, 1710 the
+  table kept by a code on the relay, 1720 a one-evening book; then the merge and the deployment.
+  Items 8 and 9 are not authorized.
+- Status: Stage 1680 done on `claude/offline-1680-class-at-table`, stacked on 1670's (ADR 0107,
+  report `reports/OFFLINE_1680_COMPLETION.md`). Not merged, not deployed.
+
 ## Request — what a device tells of an evening, 2026-12-03
 
 - Owner: «предложи следущие этапы улучшений…» and, of the nine the session proposed, «Делай 1 и 2»

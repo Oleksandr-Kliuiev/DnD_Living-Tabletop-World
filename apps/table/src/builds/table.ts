@@ -1,8 +1,8 @@
 /**
  * The table of a hero's builds (offline Stages 1631–1633, ADRs 0102 and 0105): the armour a build
  * may wear, what a class gives whatever the build, and the builds of the first four classes. The
- * builds of the classes added since are in `hero-build-classes.ts`; what is done with a build —
- * the sheet, the gear, the choice — in `hero-builds.ts`.
+ * builds of the classes added since are in `classes.ts`; what is done with a build —
+ * the sheet, the gear, the choice — in `builds.ts` (offline Stage 1680: moved from `scripts/table-packs/` into the client, which applies a class chosen at the table).
  */
 export type Ability = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 export type Abilities = Readonly<Record<Ability, number>>;

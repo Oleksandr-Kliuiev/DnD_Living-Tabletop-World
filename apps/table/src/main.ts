@@ -56,6 +56,7 @@ import { listenScreen } from './remote/relay.ts';
 import { note, startDiary } from './diary/diary.ts';
 import { placeWords } from './diary/log.ts';
 import { mountCheck } from './check/page.ts';
+import { buildFromLink, classed, withClass } from './hero-class.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -91,11 +92,15 @@ async function openHeroCode(text: string, room: string | null): Promise<() => vo
     // `<code>.<level>` when the table has levelled up since the code was printed (offline Stage 1310).
     // After the level, the name the table gave the hero (offline Stage 1490).
     // Last, the book's group of players this code was shown for (offline Stage 1600).
-    const [sheetCode = '', levelText, nameText, groupText] = text.split('.');
+    // Last, the class the table chose (offline Stage 1680).
+    const [sheetCode = '', levelText, nameText, groupText, buildText] = text.split('.');
     const code = await decodeHeroCode(sheetCode);
     const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
     const read = heroFromCode(code, book);
-    const { hero } = read;
+    const chosen = buildFromLink(buildText);
+    const hero = chosen
+      ? withClass(read.campaign, read.hero, chosen.build, chosen.magic)
+      : read.hero;
     const group = /^[1-9]\d?$/.test(groupText ?? '') ? Number(groupText) : 0;
     const campaign = group
       ? { ...read.campaign, id: inGroup(read.campaign.id, group) }
@@ -219,7 +224,9 @@ async function show(): Promise<void> {
       tv.destroy();
     };
   } else {
-    const hero = campaign.heroes.find((x) => x.key === rest);
+    const found = campaign.heroes.find((x) => x.key === rest);
+    // The class the DM chose on this device (offline Stage 1680).
+    const hero = found ? classed(campaign, found) : undefined;
     if (room) joinRoom(campaign.id, room);
     if (hero)
       rememberHero({

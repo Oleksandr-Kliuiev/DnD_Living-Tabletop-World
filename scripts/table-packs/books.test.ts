@@ -7,7 +7,7 @@ import { pathsIn } from '../../apps/table/src/packs/paths.ts';
 import { WEAPONS } from '../../apps/table/src/words.ts';
 import { twoMenOneWoman } from '../../apps/table/src/who.ts';
 import { buildBook } from './book.ts';
-import { BUILDS } from './hero-builds.ts';
+import { BUILDS } from '../../apps/table/src/builds/builds.ts';
 import { libraryBooks } from './sources.ts';
 
 /**
