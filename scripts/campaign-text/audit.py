@@ -124,6 +124,7 @@ def collect_keys(obj, acc: set[str]):
 EXCEPTIONS = json.loads((Path(__file__).parent / 'exceptions.json').read_text('utf-8'))
 
 import depth  # noqa: E402  (its rules use the regexes above)
+import routes  # noqa: E402
 
 
 def audit(filter_: str | None = None, samples: int = 3):
@@ -216,6 +217,8 @@ def audit(filter_: str | None = None, samples: int = 3):
             for finding in depth.scene_findings(by_name):
                 deep(*finding)
             for finding in depth.formula_findings(by_name):
+                deep(*finding)
+            for finding in routes.route_findings(camp, d):
                 deep(*finding)
         for finding in depth.pocket_findings(camp, d, by_name):
             deep(*finding)
