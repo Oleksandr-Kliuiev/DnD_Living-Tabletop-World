@@ -19,7 +19,15 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   `claude/offline-1770-beast-forms`, stacked on it (ADR 0108 §3, report
   `reports/OFFLINE_1770_COMPLETION.md`); Stage 1780 on `claude/offline-1780-book-look`, stacked
   on it (report `reports/OFFLINE_1780_COMPLETION.md`: `broken-wheel`'s own look and a critic's
-  reading). Not merged, not deployed.
+  reading). Merged on the owner's «Да, слить и выложить» (PRs 204–209, main `a786dfa3`, each with CI
+  green; 209's first runs were cancelled by GitHub and run again) and deployed the same evening:
+  the static release `/opt/ltw-table/releases/a786dfa3` with the library built again, and the
+  relay's source (`src.bak-20261203-comfort` kept); its compose file and tables folder unchanged.
+  Item 7 done after it on his «Да, делай 7»: every journey run against the live site in Chromium
+  and in WebKit as an iPad — 232 passed, 9 skipped, 9 failed, all nine expectations of the
+  journeys' own build (a shelf of one or two books where the site has 54; a phone «without the
+  book» where the site ships it), none a fault of the product. The tables the journeys put on the
+  server were removed after.
 
 ## Request — campaign texts, stage A (local fixes) and stage B (six weakest books), 2026-12-03
 
