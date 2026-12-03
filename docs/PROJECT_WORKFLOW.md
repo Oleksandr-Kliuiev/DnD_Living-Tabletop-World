@@ -2,6 +2,15 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — campaign texts, stage A (local fixes) and stage B (six weakest books), 2026-12-03
+
+- Owner: «Local fixes, then 6 weakest» (`reviews/OWNER_CAMPAIGN_TEXT_STAGES_AB_2026-12-03.json`);
+  work order `work-orders/CAMPAIGN_TEXT_FIXES_AB_2026-12-03.md`.
+- Status: stage A (`claude/campaign-local-fixes`, #202) and stage B (`claude/campaign-weak-books`,
+  #203) merged on the owner's «Merge both»; not deployed. Report `reports/CAMPAIGN_TEXT_FIXES_AB_2026-12-03.md` with the six
+  books' scores before and after a fresh critique. The other 13 weak books and stages C and D wait
+  for the owner.
+
 ## Request — five more stages before the merge, 2026-12-03
 
 - Owner: «продолжить этапы, потом сливаем и выкладываем», «3–7», «Новая короткая книга»
@@ -34,7 +43,7 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 
 - Owner: «начни с 1-3 подряд» (`reviews/OWNER_CAMPAIGN_TEXT_STAGES_2026-12-03.json`), answering the
   session's six stages; work order `work-orders/CAMPAIGN_TEXT_FIXES_2026-12-03.md`.
-- Status: done as three stacked pull requests, not merged: stage 1 the rehearsed routes of all 53
+- Status: merged on «Merge all three» (main 475ec355), not deployed: stage 1 the rehearsed routes of all 53
   books (#193, `claude/campaign-routes`, audit checks in `scripts/campaign-text/routes.py`), stage 2
   early secrets in six books (#194, `claude/campaign-leaks`), stage 3 the critics' language findings
   and the read-aloud direction check (`claude/campaign-language`). Report
