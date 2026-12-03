@@ -257,3 +257,9 @@ adds to the sheet's own sums is in the sums — a Bard's Jack of All Trades in `
 Potent Spellcasting and a Warlock's Agonizing Blast in `spells.ts` `spellDice`, a Draconic
 Sorcerer's hit points in `levels.ts` `draconicHp`, a Warlock's slots back after a Short Rest in
 `hero-state.ts` `endShortRest`.
+
+Offline Stage 1660 (ADR 0106): the evening's diary, `diary/`. Every device writes down the pages
+opened, the presses (by the words on the control), the failures and its link to the phones under
+its own key `ltw-diary` — never the table's `ltw-table:` prefix, so the state file and the copies
+do not carry it. Never write what was typed or a hero's code (`log.ts` `placeWords`,
+`pressWords`). A new kind of moment worth a look later is one `note(kind, words)`.

@@ -14,6 +14,7 @@ import { loadState, peekState, StateFileError } from './packs/state-file.ts';
 import { copiesMarkup, copyPress } from './shelf-copies.ts';
 import { activeId } from './groups.ts';
 import { groupsButton, mountGroups, paintTile } from './shelf-groups.ts';
+import { diaryMarkup, mountDiary } from './diary/shelf-diary.ts';
 
 /**
  * The first screen (offline Stage 1210): the shelf of books on this table — the starter book the
@@ -85,6 +86,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
       <label class="cast is-wide file-button">${icon('flag')}<span>Загрузить состояние из файла</span><input type="file" accept=".json,application/json" data-load hidden /></label>
       <p class="shelf-note muted" role="status" aria-live="polite"></p>
       <div class="shelf-copies-host"></div>
+      <div class="shelf-copies-host shelf-diary-host">${raw(diaryMarkup())}</div>
     </section>
     <ol class="devices">
       <li><span class="device-icon">${icon('book')}</span><b>Книга мастера</b><span>Планшет или ноутбук: вся кампания — сценарий, описания, реплики, подсказки.</span></li>
@@ -234,6 +236,8 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
   window.addEventListener('offline', onNetwork);
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
+  // The evening's diary for a look afterwards (offline Stage 1660).
+  const offDiary = mountDiary(must<HTMLElement>(app, '.shelf-diary-host'));
   paintKeep();
   // A newer version of the table took this page's place (offline Stage 1540).
   const offUpdated = onUpdated(() => {
@@ -252,6 +256,7 @@ export async function mountShelf(app: HTMLElement): Promise<() => void> {
     unfind();
     groups.stop();
     offUpdated();
+    offDiary();
     window.removeEventListener('online', onNetwork);
     window.removeEventListener('offline', onNetwork);
     app.removeEventListener('click', onClick);

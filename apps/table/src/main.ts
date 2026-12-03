@@ -45,13 +45,15 @@ import { bookOf, enterGroup, groupName, groupOpen, inGroup } from './groups.ts';
 import { atTable, chosenLevel } from './party.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
-import { keepOffline } from './offline.ts';
+import { keepOffline, onUpdated } from './offline.ts';
 import { askToKeep } from './keep.ts';
 import { joinRoom, splitRoom } from './remote/room.ts';
 import { giveName, nameFromLink } from './hero-names.ts';
 import { rememberHero } from './my-heroes.ts';
 import { fromFar } from './link.ts';
 import { listenScreen } from './remote/relay.ts';
+import { note, startDiary } from './diary/diary.ts';
+import { placeWords } from './diary/log.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -134,7 +136,18 @@ function bookFailed(error: unknown, screen: string): void {
     h`<div class="loading is-error" role="alert"><p><b>Книга не открылась.</b></p><p>${why}</p>${how ? h`<p>${how}</p>` : ''}<p><a href="#start">К полке</a></p></div>`.text;
 }
 
+/** A page opened, in the evening's diary (offline Stage 1660): where, and how long it took. */
 async function render(): Promise<void> {
+  const began = performance.now();
+  const where = placeWords(location.hash);
+  await show();
+  note(
+    'open',
+    `${where} · ${document.body.dataset['screen'] ?? 'start'} · ${String(Math.round(performance.now() - began))} мс`,
+  );
+}
+
+async function show(): Promise<void> {
   leave?.();
   leave = null;
   // LTW DM's TV window loads `/display` until the DM opens a book (offline Stage 1230): a quiet
@@ -214,6 +227,10 @@ async function render(): Promise<void> {
   window.scrollTo(0, 0);
 }
 
+startDiary();
+onUpdated(() => {
+  note('updated', 'стол обновился, пока страница была открыта');
+});
 allowSound();
 keepOffline();
 void askToKeep();
