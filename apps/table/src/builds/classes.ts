@@ -1,4 +1,4 @@
-import { a, type Build } from './hero-build-table.ts';
+import { a, type Build } from './table.ts';
 
 /**
  * The builds of the classes beyond the first four (offline Stage 1632 on, ADR 0105), three a

@@ -1,4 +1,5 @@
 import type { Campaign, Encounter } from './data.ts';
+import { classed, hasMagic } from './hero-class.ts';
 import { givenName } from './hero-names.ts';
 import { store } from './html.ts';
 import { atLevel, MAX_LEVEL } from './levels.ts';
@@ -117,14 +118,19 @@ export function atTable(
   at = chosenLevel(campaign),
 ): Campaign {
   const party = campaign.parties?.find((p) => p.size === who.length);
-  const playing = (hero: Campaign['heroes'][number]) => ({
-    ...hero,
-    // The name the table gave the hero (offline Stage 1490); the book's own is kept beside it.
-    name: givenName(campaign.id, hero.key) ?? hero.name,
-    bookName: hero.bookName ?? hero.name,
-    sheet: atLevel(hero.sheet, at),
-    baseLevel: level(hero.sheet),
-  });
+  const magic = hasMagic(campaign);
+  // The class the DM chose for a hero (offline Stage 1680), before the level.
+  const playing = (written: Campaign['heroes'][number]) => {
+    const hero = classed(campaign, written, magic);
+    return {
+      ...hero,
+      // The name the table gave the hero (offline Stage 1490); the book's own is kept beside it.
+      name: givenName(campaign.id, hero.key) ?? hero.name,
+      bookName: hero.bookName ?? hero.name,
+      sheet: atLevel(hero.sheet, at),
+      baseLevel: level(hero.sheet),
+    };
+  };
   // Everyone the book has, for «Кто играет»; the party in the book's order.
   const roster = campaign.heroes.map(playing);
   const heroes = party ? roster.filter((hero) => who.includes(hero.key)) : roster;
@@ -134,7 +140,7 @@ export function atTable(
     ...fight,
     combatants: seated(fight.combatants, keys),
   }));
-  return { ...campaign, heroes, roster, encounters };
+  return { ...campaign, heroes, roster, encounters, magic };
 }
 
 /** The name the book itself gives a hero, whatever the table calls it. */

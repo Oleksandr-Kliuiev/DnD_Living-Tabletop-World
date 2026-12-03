@@ -1,4 +1,5 @@
 import { helpSheet } from './card-help.ts';
+import { FONT, fontControls } from './font-of-magic.ts';
 import type { Sheet } from '../data.ts';
 import { h, icon, raw, type Html } from '../html.ts';
 import { mod, signed } from '../words.ts';
@@ -47,7 +48,7 @@ export function featuresPanel(sheet: Sheet, kept: Kept): Html {
   return h`<section class="panel features" aria-label="${title}"><h2>${title}</h2>
     <div class="feature-list">${all.map(
       (f) =>
-        h`<article class="feature" data-feature="${f.id}"><h3>${f.name}${f.from ? h` <small class="feature-from">${f.from}</small>` : ''}</h3><p>${f.text}</p>${usesRow(f, kept)}${actionButton(f, all, kept)}</article>`,
+        h`<article class="feature" data-feature="${f.id}"><h3>${f.name}${f.from ? h` <small class="feature-from">${f.from}</small>` : ''}</h3><p>${f.text}</p>${usesRow(f, kept)}${f.id === FONT ? fontControls(sheet, kept) : ''}${actionButton(f, all, kept)}</article>`,
     )}</div></section>`;
 }
 

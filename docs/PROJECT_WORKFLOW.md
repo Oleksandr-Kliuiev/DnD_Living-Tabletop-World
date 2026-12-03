@@ -6,10 +6,38 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 
 - Owner: «Local fixes, then 6 weakest» (`reviews/OWNER_CAMPAIGN_TEXT_STAGES_AB_2026-12-03.json`);
   work order `work-orders/CAMPAIGN_TEXT_FIXES_AB_2026-12-03.md`.
-- Status: stage A on `claude/campaign-local-fixes` (#202), stage B on `claude/campaign-weak-books`
-  stacked on it; not merged. Report `reports/CAMPAIGN_TEXT_FIXES_AB_2026-12-03.md` with the six
+- Status: stage A (`claude/campaign-local-fixes`, #202) and stage B (`claude/campaign-weak-books`,
+  #203) merged on the owner's «Merge both»; not deployed. Report `reports/CAMPAIGN_TEXT_FIXES_AB_2026-12-03.md` with the six
   books' scores before and after a fresh critique. The other 13 weak books and stages C and D wait
   for the owner.
+
+## Request — five more stages before the merge, 2026-12-03
+
+- Owner: «продолжить этапы, потом сливаем и выкладываем», «3–7», «Новая короткая книга»
+  (`reviews/OWNER_TABLE_MORE_STAGES_2026-12-03.json`): offline Stages 1680 a class chosen at the
+  table, 1690 the spellcasters' comforts, 1700 journeys for the four casting classes, 1710 the
+  table kept by a code on the relay, 1720 a one-evening book; then the merge and the deployment.
+  Items 8 and 9 are not authorized.
+- Status: Stage 1680 done on `claude/offline-1680-class-at-table`, stacked on 1670's (ADR 0107,
+  report `reports/OFFLINE_1680_COMPLETION.md`); Stage 1690 on `claude/offline-1690-casters`,
+  stacked on it (ADR 0108, report `reports/OFFLINE_1690_COMPLETION.md`; the Druid's beast forms
+  left out); Stage 1700 on `claude/offline-1700-class-journeys`, stacked on it (report
+  `reports/OFFLINE_1700_COMPLETION.md`: journeys for the four casting classes); Stage 1710 on
+  `claude/offline-1710-table-by-code`, stacked on it (ADR 0109, report
+  `reports/OFFLINE_1710_COMPLETION.md`; the relay keeps tables' ciphertext); Stage 1720 on
+  `claude/offline-1720-one-evening`, stacked on it (report `reports/OFFLINE_1720_COMPLETION.md`:
+  `broken-wheel`, «Ночь в «Сломанном колесе»», the library's 54th book, for one evening). Not
+  merged, not deployed.
+
+## Request — what a device tells of an evening, 2026-12-03
+
+- Owner: «предложи следущие этапы улучшений…» and, of the nine the session proposed, «Делай 1 и 2»
+  (`reviews/OWNER_TABLE_DIARY_CHECK_2026-12-03.json`): offline Stage 1660, the evening's diary,
+  and offline Stage 1670, a page that checks a device. Items 3–9 are not authorized. Merging and
+  deploying stay the owner's.
+- Status: Stage 1660 done on `claude/offline-1660-evening-log` from main (ADR 0106, report
+  `reports/OFFLINE_1660_COMPLETION.md`); Stage 1670 done on `claude/offline-1670-device-check`,
+  stacked on it (report `reports/OFFLINE_1670_COMPLETION.md`). Not merged, not deployed.
 
 ## Request — campaign texts after the critique, stages 1–3, 2026-12-03
 

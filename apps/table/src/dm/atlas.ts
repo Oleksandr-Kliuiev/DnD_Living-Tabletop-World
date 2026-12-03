@@ -11,6 +11,8 @@ import { copyLine } from './hero-copies.ts';
 import { seatLine } from './phones.ts';
 import type { SpreadView } from './leaves.ts';
 import { heroAddress, nativeApp } from '../native.ts';
+import { buildToLink, chosenBuild, hasMagic } from '../hero-class.ts';
+import { classButton } from './hero-class-ui.ts';
 import { groupOf } from '../groups.ts';
 import { nameToLink } from '../hero-names.ts';
 import { relayAvailable } from '../remote/relay.ts';
@@ -68,10 +70,13 @@ export function heroLink(campaign: Campaign, hero: Hero): string {
   const named = hero.bookName !== undefined && hero.bookName !== hero.name;
   // Last, the book's group of players (`.3.<name>.2`, offline Stage 1600): an empty part is skipped.
   const group = groupOf(campaign.id);
+  // Last of all, the class the table chose (`.3..2.bard-minstrel`, offline Stage 1680).
+  const build = chosenBuild(campaign.id, hero.key);
   const parts = [
     named || at > (hero.baseLevel ?? at) ? String(at) : '',
     named ? nameToLink(hero.name) : '',
     group ? String(group) : '',
+    build ? buildToLink(build, hasMagic(campaign)) : '',
   ];
   while (parts.length && !parts[parts.length - 1]) parts.pop();
   const suffix = hero.code ? parts.map((part) => `.${part}`).join('') : '';
@@ -109,7 +114,7 @@ function heroPage(campaign: Campaign, hero: Hero | undefined): Html {
     <header class="person-head">
       ${hero.img ? h`<img class="person-face" src="${hero.img.thumb ?? hero.img.src}" alt="" />` : ''}
       <div><span class="eyebrow">${classes}</span><h3>${hero.name}</h3>
-      <div class="person-casts">${castButton({ kind: 'portrait', person: hero.key }, 'Представить на ТВ')}<button type="button" class="cast is-quiet name-edit" data-act="hero-rename" data-hero="${hero.key}" aria-label="Имя героя: изменить" title="Дать герою имя, которое выбрал игрок">${icon('pen')}<span>Имя</span></button>${canHand() ? h`<button type="button" class="cast is-quiet hand-open" data-act="hero-hand" data-hero="${hero.key}" title="Находка, монеты, записка или раздатка — на телефон игрока">${icon('scroll')}<span>Передать</span></button>` : ''}</div></div>
+      <div class="person-casts">${castButton({ kind: 'portrait', person: hero.key }, 'Представить на ТВ')}<button type="button" class="cast is-quiet name-edit" data-act="hero-rename" data-hero="${hero.key}" aria-label="Имя героя: изменить" title="Дать герою имя, которое выбрал игрок">${icon('pen')}<span>Имя</span></button>${raw(classButton(hero.key))}${canHand() ? h`<button type="button" class="cast is-quiet hand-open" data-act="hero-hand" data-hero="${hero.key}" title="Находка, монеты, записка или раздатка — на телефон игрока">${icon('scroll')}<span>Передать</span></button>` : ''}</div></div>
     </header>
     <div class="hero-stats">
       <span><b>${s.armorClass}</b>КД</span><span><b>${s.hitPoints.max}</b>хиты</span>

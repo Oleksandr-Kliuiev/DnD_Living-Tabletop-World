@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SKILLS, WEAPONS } from '../../apps/table/src/words.ts';
+import { SKILLS, WEAPONS } from '../words.ts';
 import {
   ARMOR,
   BUILDS,
@@ -11,7 +11,7 @@ import {
   convert,
   gearOf,
   sheetWith,
-} from './hero-builds.ts';
+} from './builds.ts';
 
 const sheet = (classId: string, level = 3) => ({
   classes: [{ classId, level }],

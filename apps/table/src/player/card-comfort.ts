@@ -1,4 +1,5 @@
 import type { Sheet } from '../data.ts';
+import { pointsToSlot, slotToPoints } from './font-of-magic.ts';
 import { must } from '../html.ts';
 import type { RollResult } from '../roll.ts';
 import { mod, signed } from '../words.ts';
@@ -236,6 +237,16 @@ export function bindComfort(host: ComfortHost): {
         // back up to it.
         const nextLeft = i < left ? i : i + 1;
         change(markUse(kept, id, feature.uses.max - nextLeft));
+        return true;
+      }
+      // The Sorcerer's points to a slot and back (offline Stage 1690).
+      case 'font': {
+        const circle = Number(target.dataset['circle'] ?? 0);
+        const next =
+          target.dataset['dir'] === 'points'
+            ? slotToPoints(sheet, kept, circle)
+            : pointsToSlot(sheet, kept, circle);
+        if (next) change(next);
         return true;
       }
       case 'feature': {

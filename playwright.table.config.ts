@@ -35,7 +35,13 @@ export default defineConfig({
     {
       // Players' rolls on the TV (ADR 0077): the relay the preview proxies `/relay` to.
       command: 'node apps/relay/src/main.ts',
-      env: { RELAY_ORIGINS: 'http://127.0.0.1:4620', PORT: '4621', HOST: '127.0.0.1' },
+      env: {
+        RELAY_ORIGINS: 'http://127.0.0.1:4620',
+        PORT: '4621',
+        HOST: '127.0.0.1',
+        // Tables kept by a code (offline Stage 1710), in a folder the journeys may lose.
+        RELAY_TABLES: 'test-results/relay-tables',
+      },
       url: 'http://127.0.0.1:4621/relay/healthz',
       reuseExistingServer: !process.env['CI'],
       timeout: 30_000,

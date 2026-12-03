@@ -4,6 +4,7 @@ import { spellPower } from '../sheet.ts';
 import { ABILITY, signed } from '../words.ts';
 import type { Kept } from './hero-state.ts';
 import { CAST, circleName, spellDice, SPELLS, spellsOf } from './spells.ts';
+import { upcastRolls } from './upcast.ts';
 
 /**
  * The spells on the hero's card (offline Stage 1470, ADR 0090): by circle, the cantrips first; each
@@ -42,6 +43,10 @@ function spellCard(sheet: Sheet, entry: Hero['spells'][number] | { readonly id: 
       ${spell.attack ? h`<button type="button" class="roll-pill" data-p="roll" data-formula="1к20${signed(power.attack).replace('−', '-')}" data-label="${spell.name}: атака" data-d20="1">Атака ${signed(power.attack)}</button>` : ''}
       ${spell.save ? h`<span class="spell-save">Спасбросок: ${ABILITY[spell.save].name} · Сл ${power.dc}</span>` : ''}
       ${dice && spell.dice ? h`<button type="button" class="roll-pill ${spell.dice.kind === 'damage' ? 'is-damage' : ''}" data-p="roll" data-formula="${dice.replace('−', '-')}" data-label="${spell.dice.kind === 'damage' ? `${spell.name}: урон` : spell.name}">${spell.dice.kind === 'damage' ? 'Урон' : 'Лечение'} ${dice}${each}</button>` : ''}
+      ${upcastRolls(sheet, entry.id).map(
+        ([circle, roll]) =>
+          h`<button type="button" class="roll-pill is-quiet upcast" data-p="roll" data-formula="${roll.replace('−', '-')}" data-label="${spell.name}: ячейкой ${String(circle)}-го круга">Ячейкой ${String(circle)}-го: ${roll}</button>`,
+      )}
     </div>`
         : ''
     }</article>`;

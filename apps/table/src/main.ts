@@ -32,6 +32,7 @@ import './styles/card-head.css';
 import './styles/hand.css';
 import './styles/groups.css';
 import './styles/told.css';
+import './styles/check.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
@@ -45,13 +46,17 @@ import { bookOf, enterGroup, groupName, groupOpen, inGroup } from './groups.ts';
 import { atTable, chosenLevel } from './party.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
-import { keepOffline } from './offline.ts';
+import { keepOffline, onUpdated } from './offline.ts';
 import { askToKeep } from './keep.ts';
 import { joinRoom, splitRoom } from './remote/room.ts';
 import { giveName, nameFromLink } from './hero-names.ts';
 import { rememberHero } from './my-heroes.ts';
 import { fromFar } from './link.ts';
 import { listenScreen } from './remote/relay.ts';
+import { note, startDiary } from './diary/diary.ts';
+import { placeWords } from './diary/log.ts';
+import { mountCheck } from './check/page.ts';
+import { buildFromLink, classed, withClass } from './hero-class.ts';
 
 /**
  * The local client (offline Stages 1210-1260, docs/OFFLINE_TABLE_PLAN.md): the shelf, then the
@@ -87,11 +92,15 @@ async function openHeroCode(text: string, room: string | null): Promise<() => vo
     // `<code>.<level>` when the table has levelled up since the code was printed (offline Stage 1310).
     // After the level, the name the table gave the hero (offline Stage 1490).
     // Last, the book's group of players this code was shown for (offline Stage 1600).
-    const [sheetCode = '', levelText, nameText, groupText] = text.split('.');
+    // Last, the class the table chose (offline Stage 1680).
+    const [sheetCode = '', levelText, nameText, groupText, buildText] = text.split('.');
     const code = await decodeHeroCode(sheetCode);
     const book = (await bookIds()).includes(code.book.id) ? await openBook(code.book.id) : null;
     const read = heroFromCode(code, book);
-    const { hero } = read;
+    const chosen = buildFromLink(buildText);
+    const hero = chosen
+      ? withClass(read.campaign, read.hero, chosen.build, chosen.magic)
+      : read.hero;
     const group = /^[1-9]\d?$/.test(groupText ?? '') ? Number(groupText) : 0;
     const campaign = group
       ? { ...read.campaign, id: inGroup(read.campaign.id, group) }
@@ -134,7 +143,18 @@ function bookFailed(error: unknown, screen: string): void {
     h`<div class="loading is-error" role="alert"><p><b>Книга не открылась.</b></p><p>${why}</p>${how ? h`<p>${how}</p>` : ''}<p><a href="#start">К полке</a></p></div>`.text;
 }
 
+/** A page opened, in the evening's diary (offline Stage 1660): where, and how long it took. */
 async function render(): Promise<void> {
+  const began = performance.now();
+  const where = placeWords(location.hash);
+  await show();
+  note(
+    'open',
+    `${where} · ${document.body.dataset['screen'] ?? 'start'} · ${String(Math.round(performance.now() - began))} мс`,
+  );
+}
+
+async function show(): Promise<void> {
   leave?.();
   leave = null;
   // LTW DM's TV window loads `/display` until the DM opens a book (offline Stage 1230): a quiet
@@ -148,6 +168,13 @@ async function render(): Promise<void> {
   // A hero's QR code (offline Stage 1260): the whole sheet in the address, no book needed.
   // `~<room>` after the fragment: the table's room on the relay (ADR 0077).
   const { fragment, room } = splitRoom(location.hash);
+  // «Проверка устройства» (offline Stage 1670): what this browser can do for the table.
+  if (fragment === '#check') {
+    document.body.dataset['screen'] = 'check';
+    leave = mountCheck(app);
+    window.scrollTo(0, 0);
+    return;
+  }
   if (fragment.startsWith('#hero-')) {
     document.body.dataset['screen'] = 'player';
     leave = await openHeroCode(fragment.slice('#hero-'.length), room);
@@ -197,7 +224,9 @@ async function render(): Promise<void> {
       tv.destroy();
     };
   } else {
-    const hero = campaign.heroes.find((x) => x.key === rest);
+    const found = campaign.heroes.find((x) => x.key === rest);
+    // The class the DM chose on this device (offline Stage 1680).
+    const hero = found ? classed(campaign, found) : undefined;
     if (room) joinRoom(campaign.id, room);
     if (hero)
       rememberHero({
@@ -214,6 +243,10 @@ async function render(): Promise<void> {
   window.scrollTo(0, 0);
 }
 
+startDiary();
+onUpdated(() => {
+  note('updated', 'стол обновился, пока страница была открыта');
+});
 allowSound();
 keepOffline();
 void askToKeep();

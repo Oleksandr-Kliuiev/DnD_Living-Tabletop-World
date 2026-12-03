@@ -238,7 +238,7 @@ comes from `campaigns/<book>/assets/table-editions/heroes.json` through the pack
 the number of players, never their names. There is no table of two.
 
 Offline Stages 1631–1650 (ADRs 0102–0104): the game inside the books is the pack builder's count.
-A hero's sheet comes from the build named beside the editions (`scripts/table-packs/hero-builds.ts`);
+A hero's sheet comes from the build named beside the editions (`apps/table/src/builds/builds.ts`);
 every evening has a level (`level-plan.ts`); every fight of every party size is counted for its
 heroes and level (`fight-balance.ts`), which gives the foes their armour class, attack bonus, hit
 points, dice and the leader's moves, and the fight its `gauge`. The client only shows them
@@ -250,10 +250,25 @@ Offline Stage 1632 (ADR 0105): a class beyond the four. Each has its file under
 book without arms (`sheet.plain`) where the rules' own are not the book's tone — and is wired into
 `features.ts` `featuresAt`, `subclass.ts` `SUBCLASSES` and, for a second attack, `levels.ts`
 `attacksAt`. Its builds, hit die and saving throws are the pack builder's
-(`scripts/table-packs/hero-builds.ts`, `hero-build-table.ts`, `hero-build-classes.ts`). All eight
+(`builds/builds.ts`, `builds/table.ts`, `builds/classes.ts`). All eight
 are written (Stages 1632–1639): Barbarian, Monk, Paladin, Ranger, Bard, Druid, Sorcerer, Warlock.
 A class that casts has its spells and its set by level in `player/spells-more.ts`; what a class
 adds to the sheet's own sums is in the sums — a Bard's Jack of All Trades in `sheet.ts`, a Druid's
 Potent Spellcasting and a Warlock's Agonizing Blast in `spells.ts` `spellDice`, a Draconic
 Sorcerer's hit points in `levels.ts` `draconicHp`, a Warlock's slots back after a Short Rest in
 `hero-state.ts` `endShortRest`.
+
+Offline Stage 1660 (ADR 0106): the evening's diary, `diary/`. Every device writes down the pages
+opened, the presses (by the words on the control), the failures and its link to the phones under
+its own key `ltw-diary` — never the table's `ltw-table:` prefix, so the state file and the copies
+do not carry it. Never write what was typed or a hero's code (`log.ts` `placeWords`,
+`pressWords`). A new kind of moment worth a look later is one `note(kind, words)`.
+
+Offline Stage 1670 (ADR 0106): «Проверка устройства», `#check`, `check/`. A probe tries the thing
+the table uses rather than trusting the browser's name, says what it means at the table in a line,
+and names the screens it matters for (`dm`, `tv`, `player`); `verdict.ts` judges the screens. A
+new thing the table comes to rely on gets its probe here.
+
+Offline Stage 1680 (ADR 0107): the builds live in `builds/` (the pack's builder imports them), and
+`hero-class.ts` lays a build the DM chose over the pack's sheet. A view of the DM's device that
+shows a hero takes it through `atTable` (or `classed`), never `campaign.heroes` as the pack wrote it.
