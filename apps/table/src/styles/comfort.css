@@ -381,3 +381,55 @@
   font-size: 0.9rem;
   color: var(--ink-soft);
 }
+
+/* The Druid's beast forms (offline Stage 1770): one card a beast, its attacks rolled as a spell's. */
+.beast-forms {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.beast-forms > h3 {
+  margin: 0;
+}
+.beast-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.beast {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.beast h4 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+}
+.beast h4 small {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.beast p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.beast-line {
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+.beast-attack {
+  display: grid;
+  gap: 4px;
+}
+.beast-attack > span {
+  font-size: 0.92rem;
+}
