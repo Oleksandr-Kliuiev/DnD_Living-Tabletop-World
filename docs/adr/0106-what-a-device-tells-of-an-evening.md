@@ -33,6 +33,11 @@
    оговорками» or «Не годится», by the probes that screen needs. The check goes to the diary as
    one line, and the page saves the diary to a file, so a phone that never opens the shelf can send
    both. It is reached from the shelf («Проверить это устройство») and from a card's «Как играть».
+7. **The phones' diaries gathered** (offline Stage 1750): in the journal's slip the DM asks every
+   card for its diary (the `tell` kind `diary`, with a one-time code); a card says what the diary
+   holds and sends it only on the player's «Отправить», sealed with the code and the hero's key, to
+   the server's store of tables (ADR 0109); the book counts what came for three minutes and saves
+   one file (`дневники-<day>.json`, kind `ltw-table-diaries`) with its own diary and the phones'.
 
 ## Consequences
 

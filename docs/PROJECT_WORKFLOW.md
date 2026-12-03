@@ -12,7 +12,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   deploying stay the owner's.
 - Status: Stage 1730 done on `claude/offline-1730-class-told` from main (ADR 0107 §5, report
   `reports/OFFLINE_1730_COMPLETION.md`); Stage 1740 on `claude/offline-1740-autosave`, stacked on
-  it (ADR 0109 §5, report `reports/OFFLINE_1740_COMPLETION.md`). Not merged, not deployed.
+  it (ADR 0109 §5, report `reports/OFFLINE_1740_COMPLETION.md`); Stage 1750 on
+  `claude/offline-1750-phone-diaries`, stacked on it (ADR 0106 §7, report
+  `reports/OFFLINE_1750_COMPLETION.md`). Not merged, not deployed.
 
 ## Request — campaign texts, stage A (local fixes) and stage B (six weakest books), 2026-12-03
 
