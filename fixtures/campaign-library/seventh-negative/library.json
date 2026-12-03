@@ -14,47 +14,47 @@
    "players": 3,
    "label": "3 игрока",
    "file": "packages/3-players.json",
-   "digest": "a34256ba5bc0dc8479e6f802485db27a26c65fea87ffc232b318258591083a7e"
+   "digest": "81616f0b259a2b1ac430b452184c7656ee5e737cefbd1d1dfe376f12a16f8354"
   },
   {
    "id": "4-players",
    "players": 4,
    "label": "4 игрока",
    "file": "packages/4-players.json",
-   "digest": "e2c785781e485839300c8d186793af95de128aae17faefc5036a4cff5455b57d"
+   "digest": "6270b471ec07c5630548feef2c1157ed8ad7e05a1ddbe46f9a8f1ed41d760903"
   },
   {
    "id": "5-players",
    "players": 5,
    "label": "5 игроков",
    "file": "packages/5-players.json",
-   "digest": "77941f5e63cd5b8dbe22e2f9424a9807bb83cabaf4fbfe55aad4c8a79b51ded7"
+   "digest": "f20caab3048dca2fdeed06b24c416b0c7ed8256935643f91c11e8437e22f9256"
   },
   {
    "id": "6-players",
    "players": 6,
    "label": "6 игроков",
    "file": "packages/6-players.json",
-   "digest": "d6ba98cc56ab784838b5991d371009705db6b7cff79d858db852766cef505d37"
+   "digest": "082e3f164b0c5cc04fe192c07deef92c1d91e339ce0e3a86b361b4ec82c7f3bf"
   },
   {
    "id": "7-players",
    "players": 7,
    "label": "7 игроков",
    "file": "packages/7-players.json",
-   "digest": "9d743156df78ce5ddfad419c15667da87955c86b122ad7e9daccff711d327a4f"
+   "digest": "53579440514da8e0b540b647cea214486abbb6f7518f4fa43403c641641486aa"
   },
   {
    "id": "8-players",
    "players": 8,
    "label": "8 игроков",
    "file": "packages/8-players.json",
-   "digest": "701ce38da2720841dcddf741d016e88d4a117a3a490b40947efafa0a0128c2f1"
+   "digest": "444dc9b058e95d9259d4ff930511dec6e14926fd46220fab43c32825e0f3df70"
   }
  ],
  "book": {
   "file": "book.json",
-  "sha256": "3060778c411a964aeab6641714ced5e9ad6dfc05dba49c09b0f7e8345c151a31"
+  "sha256": "121ef218801d0d4f36199569f1078dc2f7121b70f112c952fb4e28166a621297"
  },
  "generator": "codex-cli imagegen",
  "pictures": [
