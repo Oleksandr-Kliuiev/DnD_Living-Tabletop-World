@@ -29,7 +29,7 @@ Authority: `reviews/OWNER_TABLE_MORE_STAGES_2026-12-03.json` (item 5), work orde
 
 ## Checks
 
-- The full validation on this branch (see below), with the library's test over all 54 books.
+- `pnpm run validate` on this branch: format, lint, types, context budget (446 files, none over target), 559 unit tests (the library's test over all 54 books among them), the build, the floor, 229 journeys passed and 9 skipped.
 - The pack built (`node scripts/table-packs/build.ts --books broken-wheel`: 103 files, 5.8 MB).
 - The book opened in a browser at 766 px from its file: the shelf's card, the title page with «Кто
   играет», the evening's story, the heroes, the people, a fight's page, a Bard's card and the TV.
