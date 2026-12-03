@@ -8,7 +8,12 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   развилок всех кампаний проекта», then «Fix the nine» (`reviews/OWNER_CAMPAIGN_CRITICS_2026-11-30.json`).
   Analysis of all 55 books, then the nine critical findings fixed in the texts; the rest of the
   report's plan is not authorized.
-- Status: done on `claude/campaign-story-critique`, not committed until the owner says. Report
+- Status: merged on the owner's «Надо. Давай» and «Сливай и выкладывай» (PR 188, main `e31497ad`,
+  CI 4/4) and deployed 2026-12-03 on his answer «Весь main»: static release
+  `/opt/ltw-table/releases/e31497ad`. Another session had put main `60159ec4` and the relay's
+  current source on the VPS minutes earlier; this release differs from it in seven books'
+  `book.json` and `packs/index.json` only, so the relay was not touched. Live: 53 books on the
+  shelf, the repaired texts in the seven books, no console errors. Report
   `reports/CAMPAIGN_STORY_CRITIQUE_2026-11-30.md` (scores, the library's repetitions, the plan, a
   page per book under `reports/evidence/campaign-story-critique-2026-11-30/`). The nine findings
   are fixed in eight books (basalt-bloom, dragon-retirement, copper-canyon, museum-midnight,

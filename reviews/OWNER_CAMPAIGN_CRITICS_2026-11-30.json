@@ -5,7 +5,10 @@
   "words": [
     "задача - запустить критиков для анализа сюжетов, сюжетный поворотов, описаний, диалогов, развилок всех кампаний проекта.",
     "продолжаем работу с критиками",
-    "Fix the nine"
+    "Fix the nine",
+    "Надо. Давай",
+    "Сливай и выкладывай",
+    "Что выкладывать: «Весь main»"
   ],
-  "decision": "Critics over the plot, twists, descriptions, dialogue and branches of every campaign are authorized (analysis only), and after their report the nine critical findings are to be fixed in the texts. Nothing else of the report's plan is authorized: the rebuilt table routes, the leaks, the passive antagonists, the repeated twists, the heroes' personal lines and the style pass wait for the owner's word. Committing, merging and deploying stay the owner's."
+  "decision": "Critics over the plot, twists, descriptions, dialogue and branches of every campaign are authorized (analysis only), and after their report the nine critical findings are to be fixed in the texts. Nothing else of the report's plan is authorized: the rebuilt table routes, the leaks, the passive antagonists, the repeated twists, the heroes' personal lines and the style pass wait for the owner's word. Committing, merging and deploying stay the owner's. Later, 2026-12-02 and 2026-12-03: he told the session to commit and open the pull request (188), then to merge and deploy it; asked whether to deploy the text fixes alone on the live release or all of main with its 22 undeployed pull requests and the relay, he chose all of main."
 }
