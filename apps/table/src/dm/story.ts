@@ -1,4 +1,6 @@
 import { MAX_LEVEL } from '../levels.ts';
+import { canKeepByCode, codeWords, myCode } from '../remote/table-code.ts';
+import { serverSaved } from './evening-save.ts';
 import { baseLevel, chosenLevel, partySizes } from '../party.ts';
 import { groupWords, type Campaign, type Chapter } from '../data.ts';
 import { h, icon, paragraphs, raw, store } from '../html.ts';
@@ -249,6 +251,16 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
  * On an evening's ending: the table's state saved to a file without going to the shelf (offline
  * Stage 1540), with what the file is for and when it was last made.
  */
+/** The server's copy (offline Stage 1740): saved by itself at the evening's end where there is a code. */
+function serverLine() {
+  if (!canKeepByCode()) return '';
+  const code = myCode();
+  if (!code)
+    return h`<p class="muted">Стол можно хранить и на сервере сайта под кодом: на полке — «Стол на сервере». Тогда в конце вечера он сохранится туда сам.</p>`;
+  const at = serverSaved();
+  return h`<p class="muted">Копия на сервере под кодом <b class="table-code">${codeWords(code)}</b> сохраняется сама, когда вы заканчиваете вечер.${at ? ` Последняя — ${new Date(at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.` : ''}</p>`;
+}
+
 function saveCard() {
   const saved = store.get<number>('meta:saved', 0);
   const last = saved
@@ -257,6 +269,7 @@ function saveCard() {
   return h`<section class="save-card" data-unsaved="${String(unsaved())}"><h3>Сохранить стол</h3>
     <p>${unsaved() ? 'Стол изменился с последнего сохранения. ' : 'Стол сохранён. '}${last} Файл вернёт страницы, бои, журнал и копии героев, если браузер сотрёт данные или вы смените устройство.</p>
     <div class="cast-row"><button type="button" class="cast is-wide" data-act="save-state">${icon('flag')}<span>Сохранить состояние в файл</span></button></div>
+    ${serverLine()}
   </section>`;
 }
 

@@ -22,6 +22,10 @@
    (`RELAY_TABLES`); one file a table, at most 2 MB, written aside and renamed; a table not put again
    for 180 days dropped; 2000 tables at most; 30 puts an hour from an address; a put only from the
    site's origin.
+5. **Saved by itself at an evening's end** (offline Stage 1740): a table that has a code is put on
+   the server again when the DM ends the evening, and the book says so in a notice; the save card
+   says the code and when the last copy was made, or, with no code yet, where to make one. A table
+   without a code is offered the file, as before.
 
 ## Consequences
 

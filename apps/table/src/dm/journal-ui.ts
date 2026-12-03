@@ -1,7 +1,5 @@
 import type { Campaign } from '../data.ts';
 import { h, icon, must, store, type Html } from '../html.ts';
-import { unsaved } from '../keep.ts';
-import { saveStateToFile } from '../keep-file.ts';
 import { onRoll, onState } from '../link.ts';
 import { onUpdated, UPDATED_WORDS } from '../offline.ts';
 import { takeCopy } from '../packs/state-copies.ts';
@@ -23,6 +21,7 @@ import {
   type EveningSummary,
 } from './journal.ts';
 import type { Leaf } from './leaves.ts';
+import { afterEvening } from './evening-save.ts';
 import { paceMarkup, paceOf } from './pace.ts';
 import { toldLast, toldTonight, type Told } from './told.ts';
 
@@ -75,6 +74,8 @@ function openJournal(
   opener: HTMLElement | null,
   /** The book draws its page again: the log changed under it. */
   changed: () => void = () => undefined,
+  /** The book's word in a toast (offline Stage 1740: the evening's end saves the table). */
+  toast: (text: string, action?: { label: string; run: () => void }) => void = () => undefined,
 ): void {
   dm.querySelector('.journal-slip')?.closest('.book-overlay')?.remove();
   // The slip takes the notices' place: «Вечер начат» under its header could not be pressed, and
@@ -130,10 +131,10 @@ function openJournal(
       return;
     }
     if (target.closest('[data-journal="end"]')) {
-      endEvening(campaign);
+      if (endEvening(campaign)) afterEvening(toast);
       close(false);
       changed();
-      openJournal(dm, campaign, leaves, opener, changed);
+      openJournal(dm, campaign, leaves, opener, changed, toast);
       return;
     }
     const drop = target.closest<HTMLElement>('[data-journal="drop"]');
@@ -147,7 +148,7 @@ function openJournal(
       dropEvening(campaign, Number(drop.dataset['start']));
       close(false);
       changed();
-      openJournal(dm, campaign, leaves, opener, changed);
+      openJournal(dm, campaign, leaves, opener, changed, toast);
       return;
     }
     if (target === layer || target.closest('[data-journal="close"]')) close();
@@ -208,7 +209,7 @@ export function bindJournal(
   redraw: () => void,
 ): BookJournal {
   const open = (opener: HTMLElement | null) => {
-    openJournal(dm, campaign, leaves, opener, redraw);
+    openJournal(dm, campaign, leaves, opener, redraw, toast);
   };
   // «В прошлый раз» when the book opens on a new evening.
   const lines = journalOf(campaign);
@@ -282,11 +283,8 @@ export function bindJournal(
     },
     press: (act, leaf) => {
       if (act === 'evening-end') {
-        if (endEvening(campaign))
-          toast(
-            'Вечер закончен. Дальше книгу можно читать — в журнал это не попадёт.',
-            unsaved() ? { label: 'Сохранить в файл', run: saveStateToFile } : undefined,
-          );
+        // The table saved to the server by itself where it has a code (offline Stage 1740).
+        if (endEvening(campaign)) afterEvening(toast);
         return;
       }
       const chapter = story(leaf);
