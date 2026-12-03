@@ -20,9 +20,9 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const books = await libraryBooks(root);
 
 describe('the library as table packs', () => {
-  it('finds all 53 library books, each with a table edition', () => {
-    expect(books).toHaveLength(53);
-    expect(new Set(books.map((book) => book.id)).size).toBe(53);
+  it('finds all 54 library books, each with a table edition', () => {
+    expect(books).toHaveLength(54);
+    expect(new Set(books.map((book) => book.id)).size).toBe(54);
   });
 
   it.each(books.map((book) => [book.id, book] as const))('%s', async (_id, spec) => {
@@ -100,7 +100,7 @@ describe('the library as table packs', () => {
     }
     expect(fights.filter((fight) => fight.kind === 'final')).toHaveLength(b.parties.length);
     // Every evening has its level (offline Stage 1650): from the book's own, never falling, a
-    // level at most at a time, the final above the first.
+    // level at most at a time, the final above the first in a book of three evenings or more.
     const levels = (book as unknown as { chapters: { level?: number }[] }).chapters.map(
       (chapter) => chapter.level ?? 0,
     );
@@ -108,7 +108,9 @@ describe('the library as table packs', () => {
     expect(
       levels.every((level, i) => i === 0 || [0, 1].includes(level - (levels[i - 1] ?? 0))),
     ).toBe(true);
-    expect(levels[levels.length - 1]).toBeGreaterThanOrEqual(5);
+    // A book of fewer than three evenings (a one-evening adventure) is played at the level it
+    // begins at; a longer one rises to the fifth.
+    if (levels.length >= 3) expect(levels[levels.length - 1]).toBeGreaterThanOrEqual(5);
     // Every hero has a build of its own class (offline Stage 1631): armour worn, each weapon
     // known to the card and pictured, and no two heroes of one class alike while builds remain.
     const built = (

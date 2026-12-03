@@ -328,5 +328,11 @@
     "names": ["Холлоумир: колокола в тумане", "The Bells of Hollowmere"],
     "accent": "#b7cfad",
     "lettering": "monument"
+  },
+  {
+    "id": "broken-wheel",
+    "names": ["Ночь в «Сломанном колесе»"],
+    "accent": "#e2b06a",
+    "lettering": "story"
   }
 ]
