@@ -64,3 +64,31 @@
   font-size: 0.82rem;
   font-weight: 700;
 }
+
+/* A higher slot's roll (offline Stage 1690): beside the spell's own, quieter. */
+.spell-rolls .upcast {
+  font-weight: 600;
+}
+
+/* The Sorcerer's Font of Magic (offline Stage 1690): a slot to points and back. */
+.font-steps {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.font-steps > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.font-steps small {
+  flex-basis: 100%;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.font-step:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
