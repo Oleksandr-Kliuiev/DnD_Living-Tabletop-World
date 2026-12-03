@@ -12,7 +12,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 - Status: Stage 1680 done on `claude/offline-1680-class-at-table`, stacked on 1670's (ADR 0107,
   report `reports/OFFLINE_1680_COMPLETION.md`); Stage 1690 on `claude/offline-1690-casters`,
   stacked on it (ADR 0108, report `reports/OFFLINE_1690_COMPLETION.md`; the Druid's beast forms
-  left out). Not merged, not deployed.
+  left out); Stage 1700 on `claude/offline-1700-class-journeys`, stacked on it (report
+  `reports/OFFLINE_1700_COMPLETION.md`: journeys for the four casting classes). Not merged, not
+  deployed.
 
 ## Request — what a device tells of an evening, 2026-12-03
 
