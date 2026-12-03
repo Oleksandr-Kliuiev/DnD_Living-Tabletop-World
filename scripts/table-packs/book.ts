@@ -5,7 +5,13 @@ import { deflateRawSync } from 'node:zlib';
 import type { BookLike } from '../../apps/table/src/packs/shelf.ts';
 import { heroPayload } from '../../apps/table/src/player/hero-code.ts';
 import { sceneOfFight } from './fight-scene.ts';
-import { bearsArms, gearOf, sheetWith, type BuildChoice } from './hero-builds.ts';
+import {
+  bearsArms,
+  gearOf,
+  sheetWith,
+  type BuildChoice,
+} from '../../apps/table/src/builds/builds.ts';
+import { OWN_ARMOR, OWN_SHIELD, SPELL_ART, WEAPON_ART } from './kit-art.ts';
 import { Pictures, type Picture } from './pictures.ts';
 import { balanced, type HeroLike } from './fight-balance.ts';
 import { withLevels } from './level-plan.ts';
@@ -43,29 +49,6 @@ const loadOr = async (path: string, fallback: J): Promise<J> => {
   }
 };
 
-/** Pictures for the heroes' weapons and spells: the product's GPT UI kit (decorative art only). */
-const WEAPON_ART: Readonly<Record<string, string>> = {
-  longsword: 'items/arming-sword',
-  handaxe: 'items/woodcutter-hatchet',
-  rapier: 'items/duelist-rapier',
-  shortbow: 'weapons/shortbow',
-  quarterstaff: 'items/ash-staff',
-  // The builds' weapons (offline Stage 1631).
-  battleaxe: 'items/guard-battleaxe',
-  warhammer: 'items/smith-warhammer',
-  mace: 'items/flanged-mace',
-  shortsword: 'items/ranger-shortsword',
-  dagger: 'weapons/dagger',
-  longbow: 'weapons/longbow',
-  'light-crossbow': 'items/guard-crossbow',
-  spear: 'items/boar-spear',
-  unarmed: 'kinds/class-monk',
-};
-/** A thing a hero already has that is the armour or the shield of the build. */
-const OWN_ARMOR =
-  /куртк|доспех|кольчуг|латы|кирас|жилет|фартук|пальто|шинел|мундир|камзол|накидк|одежд|плащ/i;
-const OWN_SHIELD = /(^|[^а-яё])щит/i;
-const SPELL_ART = new Set(['healing-word', 'detect-magic', 'misty-step']);
 const MATERIALS = [
   'cover',
   'paper',

@@ -10,20 +10,11 @@
  * A book whose heroes carry no arms — editors, cooks, organisers — keeps its weapons and wears the
  * same protection under a plain name: the class is the rules', the look is the book's.
  */
-import { draconicHp, slotsAt } from '../../apps/table/src/levels.ts';
-import {
-  BARBARIAN,
-  BARD,
-  DRUID,
-  MONK,
-  PALADIN,
-  RANGER,
-  SORCERER,
-  WARLOCK,
-} from './hero-build-classes.ts';
-import { ARMOR, CLASS, FIRST_FOUR, ORIGIN, SHIELD, type Build } from './hero-build-table.ts';
+import { draconicHp, slotsAt } from '../levels.ts';
+import { BARBARIAN, BARD, DRUID, MONK, PALADIN, RANGER, SORCERER, WARLOCK } from './classes.ts';
+import { ARMOR, CLASS, FIRST_FOUR, ORIGIN, SHIELD, type Build } from './table.ts';
 
-export { ARMOR, CLASS, ORIGIN, SHIELD, type Armor, type Build } from './hero-build-table.ts';
+export { ARMOR, CLASS, ORIGIN, SHIELD, type Armor, type Build } from './table.ts';
 
 export const BUILDS: Readonly<Record<string, Build>> = {
   ...FIRST_FOUR,

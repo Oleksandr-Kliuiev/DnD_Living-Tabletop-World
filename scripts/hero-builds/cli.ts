@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildBook } from '../table-packs/book.ts';
-import { BUILDS, CLASS, chooseBuilds, convert, type Build } from '../table-packs/hero-builds.ts';
+import {
+  BUILDS,
+  CLASS,
+  chooseBuilds,
+  convert,
+  type Build,
+} from '../../apps/table/src/builds/builds.ts';
 import { libraryBooks } from '../table-packs/sources.ts';
 
 /**

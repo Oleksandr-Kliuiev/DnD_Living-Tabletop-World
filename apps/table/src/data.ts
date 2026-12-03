@@ -172,6 +172,8 @@ export interface Hero {
   readonly baseLevel?: number;
   /** The book's own name for the hero when the table gave it another (offline Stage 1490). */
   readonly bookName?: string;
+  /** The book's own class for the hero when the table chose another (offline Stage 1680). */
+  readonly bookClass?: string;
   /** Written beside the book's editions (offline Stage 1630): for the party a book offers first. */
   readonly gender?: 'm' | 'f';
 }
@@ -257,6 +259,8 @@ export interface Handout {
 }
 
 export interface Campaign {
+  /** Whether the book's own heroes cast spells, before any class the table chose (offline Stage 1680). */
+  readonly magic?: boolean;
   readonly id: string;
   readonly title: string;
   readonly accent: string;
