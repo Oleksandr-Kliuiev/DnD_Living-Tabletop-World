@@ -171,3 +171,28 @@
   font-style: italic;
   color: var(--ink-soft);
 }
+
+/* The phones' diaries in the journal's slip (offline Stage 1750). */
+.journal-diaries {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.journal-diaries h4 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+.journal-diaries p {
+  margin: 0;
+}
+.diaries-line:empty {
+  display: none;
+}
+.diaries-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

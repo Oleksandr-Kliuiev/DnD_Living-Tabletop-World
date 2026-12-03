@@ -2,6 +2,7 @@ import { soundOn } from '../sound.ts';
 import { readAsk, readGift, readRest } from '../remote/hand.ts';
 import { readTurn, wordFor, type RemoteTurn, type TurnWord } from '../remote/turn.ts';
 import { bindHand, type HandHost } from './card-hand.ts';
+import { readDiaryAsk } from '../remote/diary-share.ts';
 
 /**
  * What the card does with the book's word (offline Stage 1550, ADR 0095). For now the fight's
@@ -76,6 +77,10 @@ export function bindTell(host: HandHost): {
       } else if (word.kind === 'rest') {
         const rest = readRest(word.body);
         if (rest) hand.rest(rest);
+      } else if (word.kind === 'diary') {
+        // The DM asks for this phone's diary (offline Stage 1750).
+        const ask = readDiaryAsk(word.body);
+        if (ask) hand.diary(ask);
       } else if (word.kind === 'twice') hand.twice();
     },
     stop: () => {

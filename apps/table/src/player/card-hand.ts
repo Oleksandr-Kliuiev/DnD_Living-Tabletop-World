@@ -1,4 +1,5 @@
 import { h, icon, store } from '../html.ts';
+import { sendDiary, type DiaryAsk } from '../remote/diary-share.ts';
 import { askLabel, giftWords, type Ask, type Gift, type Rest } from '../remote/hand.ts';
 import type { Kept } from './hero-state.ts';
 import { COINS, gainCoins, writeFound } from './purse.ts';
@@ -35,6 +36,7 @@ const coinShort = (coin: string): string => COINS.find((c) => c.id === coin)?.sh
 export function bindHand(host: HandHost): {
   readonly gift: (gift: Gift) => void;
   readonly ask: (ask: Ask) => void;
+  readonly diary: (ask: DiaryAsk) => void;
   readonly rest: (rest: Rest) => void;
   /** Another phone opened this hero too (offline Stage 1590). */
   readonly twice: () => void;
@@ -72,6 +74,7 @@ export function bindHand(host: HandHost): {
   let asked: Ask | null = null;
   let called: Rest['rest'] | null = null;
   let twiceAt = 0;
+  let wanted: DiaryAsk | null = null;
 
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element;
@@ -96,6 +99,14 @@ export function bindHand(host: HandHost): {
       );
       button?.click();
     }
+    if (act === 'diary-send' && wanted) {
+      void sendDiary(wanted, host.hero).then((ok) => {
+        say(ok ? 'Дневник отправлен мастеру.' : 'Дневник не отправился: нет связи с сервером.', [
+          ['ok', 'Понятно'],
+        ]);
+      });
+    }
+    if (act !== 'diary-send') wanted = null;
     if (act === 'rest' && called)
       root.querySelector<HTMLElement>(`[data-p="sheet"][data-sheet="${called}"]`)?.click();
     asked = null;
@@ -149,6 +160,17 @@ export function bindHand(host: HandHost): {
         ['rest', 'Отдохнуть'],
         ['later', 'Позже'],
       ]);
+    },
+    diary: (ask) => {
+      // The DM asks for this phone's diary (offline Stage 1750): only the player's press sends it.
+      wanted = ask;
+      say(
+        'Мастер просит дневник этого телефона для разбора вечера: какие страницы открывались, что нажимали, где был сбой. То, что вы печатали, туда не попадает. Отправить?',
+        [
+          ['diary-send', 'Отправить'],
+          ['later', 'Не надо'],
+        ],
+      );
     },
     twice: () => {
       // The book says it a few times; the card shows it once a minute at most.

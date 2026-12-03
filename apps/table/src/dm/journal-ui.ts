@@ -1,5 +1,5 @@
 import type { Campaign } from '../data.ts';
-import { h, icon, must, store, type Html } from '../html.ts';
+import { h, icon, must, raw, store, type Html } from '../html.ts';
 import { onRoll, onState } from '../link.ts';
 import { onUpdated, UPDATED_WORDS } from '../offline.ts';
 import { takeCopy } from '../packs/state-copies.ts';
@@ -22,6 +22,7 @@ import {
 } from './journal.ts';
 import type { Leaf } from './leaves.ts';
 import { afterEvening } from './evening-save.ts';
+import { bindDiaries, diariesMarkup } from './diaries-ui.ts';
 import { paceMarkup, paceOf } from './pace.ts';
 import { toldLast, toldTonight, type Told } from './told.ts';
 
@@ -108,10 +109,13 @@ function openJournal(
           <p class="journal-drop"><button type="button" class="paper-btn is-quiet" data-journal="drop" data-start="${s.start}">Это была не игра — стереть вечер</button></p>
         </details>`;
       })}
+      ${raw(diariesMarkup())}
     </div>
     <p class="note-hint">Журнал видите только вы. Он хранится в этой книге на устройстве и попадает в файл состояния.</p>
   </div>`.text;
+  const offDiaries = bindDiaries(layer, campaign);
   const close = (refocus = true) => {
+    offDiaries();
     layer.remove();
     window.removeEventListener('keydown', onKey, true);
     if (refocus && opener?.isConnected) opener.focus();
