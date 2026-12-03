@@ -3,7 +3,7 @@
 Play a campaign at one table in one room, with no internet, server or account: the DM's book (the
 whole campaign as a book in its own style), the TV (a second screen of the DM's device showing what
 the DM sends), dice for the DM alone or for everyone on the TV, and a player's card with dice on the
-player's phone. 53 campaigns ship as book packs (`.ltwbook`); "The Lighthouse Between the Winds" is
+player's phone. 54 campaigns ship as book packs (`.ltwbook`); "The Lighthouse Between the Winds" is
 the starter book inside the app.
 
 The online product (server, accounts, live sessions, the workshop and AI, the deployment) was

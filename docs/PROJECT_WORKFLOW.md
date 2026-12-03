@@ -15,8 +15,10 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   left out); Stage 1700 on `claude/offline-1700-class-journeys`, stacked on it (report
   `reports/OFFLINE_1700_COMPLETION.md`: journeys for the four casting classes); Stage 1710 on
   `claude/offline-1710-table-by-code`, stacked on it (ADR 0109, report
-  `reports/OFFLINE_1710_COMPLETION.md`; the relay keeps tables' ciphertext). Not merged, not
-  deployed.
+  `reports/OFFLINE_1710_COMPLETION.md`; the relay keeps tables' ciphertext); Stage 1720 on
+  `claude/offline-1720-one-evening`, stacked on it (report `reports/OFFLINE_1720_COMPLETION.md`:
+  `broken-wheel`, «Ночь в «Сломанном колесе»», the library's 54th book, for one evening). Not
+  merged, not deployed.
 
 ## Request — what a device tells of an evening, 2026-12-03
 
