@@ -45,6 +45,11 @@ Conditions use the glossary names (`Схвачен`, `Сбит с ног`, `Ис
   before, what people say about it. A player who listens learns something true about the world.
 - End on an open situation — someone speaks, something moves, a choice is in front of them.
 - Original prose per campaign in its own voice and genre; no secrets the heroes cannot know yet.
+- No direction to the DM inside a text the table's book frames as read aloud — the `opening` and
+  the evening's and each scene's `readAloud` («Прочтите вслух»): «Попросите…», «Спросите…»,
+  «Запишите…», «игроки» belong to the DM's text of the scene (`play`, `dmNote`). The audit refuses
+  them (`read-aloud-direction`). The book shows the evening's `ending` as the DM's text at its
+  close: its narration is read aloud, its round for the table is for the DM (§6.8 limits it).
 
 Length targets (Russian words), so the story is not cut short and still reads aloud in one breath:
 
@@ -166,3 +171,13 @@ the pocket) is shared by two campaigns; the audit reports it as `cross-campaign-
 
 Reference for §5 and §7: `dark-fantasy-2026/ash-tithe`, the scenes of evening 1 and its
 `source/pocket.json`.
+
+## 9. The rehearsed routes
+
+`source/table-routes.json` holds the turns beside a book's main road, shown to the DM in closed
+notes (`apps/table/src/dm/forks.ts`): the refusal on the first evening, the early discovery on the
+ending of its evening, the lost fight beside its encounter, the decision on the last evening, and
+a rehearsed choice and result per evening («Мелочь на обратный путь» on its ending). Every statement names only people, places, things,
+times and consequences the book has. The discovery stands on an evening by which all its clues are
+found; the lost fight on its encounter's evening; a follow-up place is a place of the book. The
+audit checks the references; `scripts/campaign-text/routes.py` sets them, `spread.py` the prose.
