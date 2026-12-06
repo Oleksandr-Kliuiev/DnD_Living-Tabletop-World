@@ -125,9 +125,11 @@ test('a player says “I’ll come”; the DM reads it and answers for another; 
 });
 
 test('по-русски: игрок отвечает «Приду», мастер это читает', async ({ browser }) => {
-  test.skip(test.info().project.name === 'ipad', 'the Russian words are read once, in Chromium');
   test.setTimeout(150_000);
-  const campaign = UI_PARTY_CAMPAIGNS.comingRu;
+  const campaign =
+    test.info().project.name === 'ipad'
+      ? UI_PARTY_CAMPAIGNS.comingIpadRu
+      : UI_PARTY_CAMPAIGNS.comingRu;
   const dm = await freshPage(browser);
   const player = await freshPage(browser);
   await enterWorld(dm, TOKENS.dm, campaign);

@@ -31,5 +31,6 @@
   "metamagic": "ui-combat-metamagic",
   "hint": "ui-combat-hint",
   "hintIpad": "ui-combat-hint-ipad",
-  "hintRu": "ui-combat-hint-ru"
+  "hintRu": "ui-combat-hint-ru",
+  "hintIpadRu": "ui-combat-hint-ipad-ru"
 }

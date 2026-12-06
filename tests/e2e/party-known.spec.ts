@@ -123,10 +123,13 @@ test('what the party knows is one page, the same for the DM and a player', async
 });
 
 test('по-русски: «Что мы знаем»', async ({ browser }) => {
-  test.skip(test.info().project.name !== 'chromium', 'The words are the same on every engine.');
   test.setTimeout(90_000);
   const page = await freshPage(browser);
-  await enterWorld(page, TOKENS.player, UI_PARTY_CAMPAIGNS.knownRu);
+  const campaign =
+    test.info().project.name === 'ipad'
+      ? UI_PARTY_CAMPAIGNS.knownIpadRu
+      : UI_PARTY_CAMPAIGNS.knownRu;
+  await enterWorld(page, TOKENS.player, campaign);
   await openChronicle(page, 'Хроника');
   const dialog = page.locator('dialog.chronicle-dialog');
   await dialog.getByRole('button', { name: 'Что мы знаем', exact: true }).click();

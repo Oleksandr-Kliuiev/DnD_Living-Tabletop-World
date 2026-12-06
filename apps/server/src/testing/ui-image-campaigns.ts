@@ -22,6 +22,7 @@ export const UI_IMAGE_CAMPAIGNS: readonly string[] = [
   UI_PARTY_CAMPAIGNS.battleMap,
   // The book of the campaign with its pictures (Stage 770).
   UI_PARTY_CAMPAIGNS.bookPictures,
+  UI_PARTY_CAMPAIGNS.bookPicturesIpad,
   ...Object.values(UI_RU_CAMPAIGNS),
   UI_RU_COMBAT,
 ];

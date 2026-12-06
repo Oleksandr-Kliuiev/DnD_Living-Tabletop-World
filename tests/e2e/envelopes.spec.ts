@@ -209,9 +209,11 @@ test('an envelope sealed for the evening’s chapter opens when the evening is c
 });
 
 test('по-русски: мастер запечатывает письмо, отряд видит конверт', async ({ browser }) => {
-  test.skip(test.info().project.name === 'ipad', 'the Russian words are read once, in Chromium');
   test.setTimeout(120_000);
-  const campaign = UI_PARTY_CAMPAIGNS.envelopesRu;
+  const campaign =
+    test.info().project.name === 'ipad'
+      ? UI_PARTY_CAMPAIGNS.envelopesIpadRu
+      : UI_PARTY_CAMPAIGNS.envelopesRu;
   const dm = await freshPage(browser);
   const player = await freshPage(browser);
   await enterWorld(dm, TOKENS.dm, campaign);

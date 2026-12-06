@@ -81,6 +81,7 @@ export const UI_PARTY_CAMPAIGNS = {
   bookRu: 'ui-book-ru',
   /** The same book with the curated pictures: the place, the faces, the gallery. */
   bookPictures: 'ui-book-pictures',
+  bookPicturesIpad: 'ui-book-pictures-ipad',
   /** A campaign finished, its keepsakes, and reopened (Stage 780). */
   ending: 'ui-ending',
   endingIpad: 'ui-ending-ipad',
@@ -93,26 +94,31 @@ export const UI_PARTY_CAMPAIGNS = {
   troubles: 'ui-troubles',
   troublesIpad: 'ui-troubles-ipad',
   troublesRu: 'ui-troubles-ru',
+  troublesIpadRu: 'ui-troubles-ipad-ru',
   /** A short way to a pause, in Russian (Stage 810). */
   pauseRu: 'ui-pause-ru',
   /** The DM's card over an open sheet, on a phone (Stage 810). */
   pausePhone: 'ui-pause-phone',
   /** "What can I do?" outside a fight (Stage 820). */
   hintScene: 'ui-hint-scene',
+  hintSceneIpad: 'ui-hint-scene-ipad',
   /** The party's encyclopedia, "What we know" (Stage 830). */
   known: 'ui-known',
   knownIpad: 'ui-known-ipad',
   knownRu: 'ui-known-ru',
+  knownIpadRu: 'ui-known-ipad-ru',
   /** A hero's backstory and private notes, in Russian (Stage 840). */
   storyRu: 'ui-story-ru',
   /** Sealed envelopes (Stage 880). */
   envelopes: 'ui-envelopes',
   envelopesIpad: 'ui-envelopes-ipad',
   envelopesRu: 'ui-envelopes-ru',
+  envelopesIpadRu: 'ui-envelopes-ipad-ru',
   /** "I'll come / I can't" (Stage 890). */
   coming: 'ui-coming',
   comingIpad: 'ui-coming-ipad',
   comingRu: 'ui-coming-ru',
+  comingIpadRu: 'ui-coming-ipad-ru',
 } as const;
 
 /**
@@ -169,6 +175,7 @@ export async function seedUiPartyCampaigns(engine: WorldEngine): Promise<void> {
     [UI_PARTY_CAMPAIGNS.bookIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.bookRu, 'ru'],
     [UI_PARTY_CAMPAIGNS.bookPictures, 'en'],
+    [UI_PARTY_CAMPAIGNS.bookPicturesIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.ending, 'en'],
     [UI_PARTY_CAMPAIGNS.endingIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.endingRu, 'ru'],
@@ -178,19 +185,24 @@ export async function seedUiPartyCampaigns(engine: WorldEngine): Promise<void> {
     [UI_PARTY_CAMPAIGNS.troubles, 'en'],
     [UI_PARTY_CAMPAIGNS.troublesIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.troublesRu, 'ru'],
+    [UI_PARTY_CAMPAIGNS.troublesIpadRu, 'ru'],
     [UI_PARTY_CAMPAIGNS.pauseRu, 'ru'],
     [UI_PARTY_CAMPAIGNS.pausePhone, 'en'],
     [UI_PARTY_CAMPAIGNS.hintScene, 'en'],
+    [UI_PARTY_CAMPAIGNS.hintSceneIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.known, 'en'],
     [UI_PARTY_CAMPAIGNS.knownIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.knownRu, 'ru'],
+    [UI_PARTY_CAMPAIGNS.knownIpadRu, 'ru'],
     [UI_PARTY_CAMPAIGNS.storyRu, 'ru'],
     [UI_PARTY_CAMPAIGNS.envelopes, 'en'],
     [UI_PARTY_CAMPAIGNS.envelopesIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.envelopesRu, 'ru'],
+    [UI_PARTY_CAMPAIGNS.envelopesIpadRu, 'ru'],
     [UI_PARTY_CAMPAIGNS.coming, 'en'],
     [UI_PARTY_CAMPAIGNS.comingIpad, 'en'],
     [UI_PARTY_CAMPAIGNS.comingRu, 'ru'],
+    [UI_PARTY_CAMPAIGNS.comingIpadRu, 'ru'],
   ] as const) {
     const seed = await loadSeed(
       language === 'ru' ? RAVENFORD_RU_FIXTURES_DIR : RAVENFORD_FIXTURES_DIR,

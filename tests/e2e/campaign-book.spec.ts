@@ -35,6 +35,7 @@ const WAIT = { timeout: 20_000 };
 declare global {
   interface Window {
     printed?: number;
+    printedPictures?: string[];
   }
 }
 
@@ -43,6 +44,10 @@ async function countPrints(page: Page): Promise<void> {
   await page.addInitScript(() => {
     window.print = () => {
       window.printed = (window.printed ?? 0) + 1;
+      window.printedPictures = Array.from(
+        document.querySelectorAll<HTMLImageElement>('body > .print-book img'),
+        (picture) => (picture.complete && picture.naturalWidth > 0 ? picture.currentSrc : ''),
+      );
     };
   });
 }
@@ -248,13 +253,18 @@ test('the party’s story is one book, for the DM and a player, and it prints', 
   await expect(book.getByRole('heading', { name: 'Shown to the party' })).toBeInViewport();
 });
 
-test('the book shows the party’s pictures, and prints once they are drawn', async ({ browser }) => {
-  // One campaign, so one project: the pictures are the same in any engine's page.
-  test.skip(test.info().project.name !== 'chromium', 'the curated pictures’ campaign is one');
+test('the book shows the party’s pictures, and prints once they are drawn', async ({
+  browser,
+  browserName,
+}) => {
   test.setTimeout(180_000);
+  const campaign =
+    test.info().project.name === 'ipad'
+      ? UI_PARTY_CAMPAIGNS.bookPicturesIpad
+      : UI_PARTY_CAMPAIGNS.bookPictures;
   const dm = await freshPage(browser);
   await countPrints(dm);
-  await enterWorld(dm, TOKENS.dm, UI_PARTY_CAMPAIGNS.bookPictures);
+  await enterWorld(dm, TOKENS.dm, campaign);
   // A picture shown to the whole party.
   await openSheet(dm, 'Party');
   const give = dm.locator('#sheet-party').getByRole('region', { name: 'Give a handout' });
@@ -293,16 +303,29 @@ test('the book shows the party’s pictures, and prints once they are drawn', as
   // On paper every picture is drawn before the print opens.
   await dialog.getByRole('button', { name: 'Print or save as PDF', exact: true }).click();
   await expect.poll(() => dm.evaluate(() => window.printed ?? 0), WAIT).toBe(1);
-  const drawn = await dm
-    .locator('body > .print-book img')
-    .evaluateAll((pictures) =>
-      pictures.map((picture) => (picture as HTMLImageElement).naturalWidth > 0),
-    );
-  expect(drawn.length).toBeGreaterThan(2);
-  expect(drawn.every(Boolean), 'a picture was not drawn when the print opened').toBe(true);
-  // Drawn for paper, not at the size a large screen shows: the PDF stays light enough to send.
+  const paper = dm.locator('body > .print-book');
+  await expect(paper).toBeHidden();
   await dm.emulateMedia({ media: 'print' });
-  const pdf = await dm.pdf({ format: 'A4' });
-  expect(pagesOf(pdf)).toBeGreaterThanOrEqual(2);
-  expect(pdf.length, 'the PDF’s weight in bytes').toBeLessThan(3_000_000);
+  await expect(dialog).toBeHidden();
+  await expect(paper.locator('.keepsake-cover')).toHaveCSS('break-after', 'page');
+  await expect(
+    paper.getByRole('list', { name: 'The heroes' }).locator('img').first(),
+  ).toBeVisible();
+  await expect(
+    paper.getByRole('region', { name: FIRST }).locator('.keepsake-plate img'),
+  ).toBeVisible();
+  await expect(
+    paper.getByRole('listitem').filter({ hasText: 'The square at noon' }).getByRole('img'),
+  ).toBeVisible();
+  const paperPictures = await paper
+    .locator('img')
+    .evaluateAll((pictures) => pictures.map((picture) => (picture as HTMLImageElement).currentSrc));
+  const readyAtPrint = await dm.evaluate(() => window.printedPictures);
+  expect(readyAtPrint).not.toContain('');
+  expect(readyAtPrint, 'every printed picture was ready when print opened').toEqual(paperPictures);
+  if (browserName === 'chromium') {
+    const pdf = await dm.pdf({ format: 'A4' });
+    expect(pagesOf(pdf)).toBeGreaterThanOrEqual(2);
+    expect(pdf.length, 'the PDF’s weight in bytes').toBeLessThan(3_000_000);
+  }
 });

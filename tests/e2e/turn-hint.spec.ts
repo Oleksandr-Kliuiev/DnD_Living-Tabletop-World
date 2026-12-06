@@ -125,10 +125,13 @@ test('on her turn the hint says what is left, as she spends it; then that she wa
 });
 
 test('outside a fight the hint names the place and leads to Places', async ({ browser }) => {
-  test.skip(test.info().project.name !== 'chromium', 'One engine is enough for the scene’s hint.');
   test.setTimeout(90_000);
+  const campaign =
+    test.info().project.name === 'ipad'
+      ? UI_PARTY_CAMPAIGNS.hintSceneIpad
+      : UI_PARTY_CAMPAIGNS.hintScene;
   const page = await freshPage(browser);
-  await enterWorld(page, TOKENS.player, UI_PARTY_CAMPAIGNS.hintScene);
+  await enterWorld(page, TOKENS.player, campaign);
   await expect(hintButton(page)).toBeVisible(WAIT);
   await openHint(page);
   await expect(hint(page).getByRole('heading', { level: 2 })).toHaveText(
@@ -146,15 +149,16 @@ test('outside a fight the hint names the place and leads to Places', async ({ br
 
   // The DM has no such button: the hint is a player's.
   const dm = await freshPage(browser);
-  await enterWorld(dm, TOKENS.dm, UI_PARTY_CAMPAIGNS.hintScene);
+  await enterWorld(dm, TOKENS.dm, campaign);
   await expect(dm.locator('nav.dock')).toBeVisible(WAIT);
   await expect(hintButton(dm)).toHaveCount(0);
 });
 
 test('по-русски: подсказка в свой ход', async ({ page }) => {
-  test.skip(test.info().project.name !== 'chromium', 'The words are the same on every engine.');
   test.setTimeout(90_000);
-  await enterWorld(page, TOKENS.player, COMBAT_CAMPAIGNS.hintRu);
+  const campaign =
+    test.info().project.name === 'ipad' ? COMBAT_CAMPAIGNS.hintIpadRu : COMBAT_CAMPAIGNS.hintRu;
+  await enterWorld(page, TOKENS.player, campaign);
   await expect(page.getByRole('region', { name: 'Поле боя', exact: true })).toBeVisible(WAIT);
   await page.getByRole('button', { name: 'Что я могу сделать?', exact: true }).click();
   await expect(hint(page).getByRole('heading', { level: 2 })).toHaveText('Сейчас ваш ход', WAIT);

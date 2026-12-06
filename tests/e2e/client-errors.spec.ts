@@ -163,9 +163,11 @@ test('a player’s screen breaks: they load the game again, and the DM alone rea
 });
 
 test('по-русски: экран с ошибкой и карточка мастера', async ({ browser }) => {
-  test.skip(test.info().project.name !== 'chromium', 'The words are the same on every engine.');
   test.setTimeout(150_000);
-  const campaign = UI_PARTY_CAMPAIGNS.troublesRu;
+  const campaign =
+    test.info().project.name === 'ipad'
+      ? UI_PARTY_CAMPAIGNS.troublesIpadRu
+      : UI_PARTY_CAMPAIGNS.troublesRu;
   const dm = await freshPage(browser);
   const player = await freshPage(browser);
   await enterWorld(dm, TOKENS.dm, campaign);

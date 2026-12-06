@@ -110,6 +110,7 @@ const STAGES: Readonly<Record<keyof typeof campaigns, CombatStage>> = {
   hint: 'started',
   hintIpad: 'started',
   hintRu: 'started',
+  hintIpadRu: 'started',
 };
 
 export async function seedUiCombatCampaigns(engine: WorldEngine): Promise<void> {
