@@ -1,5 +1,5 @@
 import type { Campaign, Step } from '../data.ts';
-import { h, icon, raw, type Html } from '../html.ts';
+import { h, icon, raw, store, type Html } from '../html.ts';
 import { castButton, dmText } from './cards.ts';
 import { marksOf } from './path.ts';
 
@@ -59,7 +59,17 @@ function personStep(campaign: Campaign, step: Step): Html {
           )}</dl>`
         : ''
     }
-    ${step.keep ? h`<p class="keep"><span class="hint-label">Не скажет</span>${step.keep}</p>` : ''}`;
+    ${step.keep ? h`<p class="keep"><span class="hint-label">Не скажет</span>${step.keep}</p>` : ''}
+    ${
+      card && (card.want || card.knows?.length || card.reveal)
+        ? h`<details class="other"><summary>Спросили о другом</summary>
+      ${card.want ? h`<p><span class="hint-label">Чего хочет</span>${card.want}</p>` : ''}
+      ${card.knows?.length ? h`<p class="topics-label"><span class="hint-label">Что знает</span></p><ul class="knows">${card.knows.map((k) => h`<li>${k}</li>`)}</ul>` : ''}
+      ${card.boundary ? h`<p><span class="hint-label">Чего не сделает</span>${card.boundary}</p>` : ''}
+      ${card.reveal ? h`<p class="keep"><span class="hint-label">Когда раскрыть</span>${card.reveal}</p>` : ''}
+    </details>`
+        : ''
+    }`;
 }
 
 function clueStep(campaign: Campaign, step: Step): Html {
@@ -97,35 +107,115 @@ function body(campaign: Campaign, step: Step, next: string | undefined): Html {
   }
 }
 
+/** What one page's script draws with: its key for the played marks, where the last step leads. */
+interface Frame {
+  readonly page: string;
+  readonly next: string | undefined;
+  readonly endLabel: string;
+  readonly done: readonly number[];
+  readonly now: number;
+}
+
 function item(
   campaign: Campaign,
+  n: number,
   kind: Step['kind'] | 'aloud',
   content: Html,
+  frame: Frame,
   step?: Step,
-  next?: string,
-  endLabel = LABEL.end,
 ): Html {
   const name = step && (kind === 'enter' || kind === 'talk') ? who(campaign, step) : raw('');
-  return h`<li class="step is-${kind}">
-    <div class="step-head"><span class="step-kind">${icon(ICON[kind])}${kind === 'end' ? endLabel : LABEL[kind]}</span>${name}</div>
-    ${step?.when ? h`<p class="when">${step.when}</p>` : ''}
-    ${content}${step ? body(campaign, step, next) : ''}
+  const done = frame.done.includes(n);
+  const marks = [
+    `step is-${kind}`,
+    done ? 'is-done' : '',
+    n === frame.now ? 'is-now' : '',
+    step?.optional ? 'is-optional' : '',
+  ].filter(Boolean);
+  return h`<li class="${marks.join(' ')}" data-n="${n}">
+    <button type="button" class="step-n" data-act="step-done" data-page="${frame.page}" data-n="${n}" aria-pressed="${String(done)}" aria-label="Шаг ${n + 1}: ${done ? 'сыгран, вернуть' : 'отметить сыгранным'}">${done ? icon('check') : String(n + 1)}</button>
+    <div class="step-head"><span class="step-kind">${icon(ICON[kind])}${kind === 'end' ? frame.endLabel : LABEL[kind]}</span>${name}${step?.optional ? h`<span class="step-if">по ситуации</span>` : ''}</div>
+    <div class="step-body">
+      ${step?.when ? h`<p class="when">${step.when}</p>` : ''}
+      ${content}${step ? body(campaign, step, frame.next) : ''}
+    </div>
   </li>`;
 }
 
+const playedKey = (campaign: Campaign): string => `steps-played:${campaign.id}`;
+
+const playedOf = (campaign: Campaign, page: string): number[] =>
+  store.get<Record<string, number[]>>(playedKey(campaign), {})[page] ?? [];
+
+/** The first step not yet played, once the table has played any: the step the DM is on. */
+const nowOf = (done: readonly number[], count: number): number => {
+  if (!done.length) return -1;
+  for (let n = 0; n < count; n += 1) if (!done.includes(n)) return n;
+  return -1;
+};
+
 /**
- * The script of a page: its read-aloud as the first step (when given), then its steps.
- * `next` names what the last step's button turns to.
+ * The script of a page: its read-aloud as the first step (when given), then its steps. A step's
+ * number marks it played (offline book, owner 2026-12-06): played steps fold to their heading and
+ * the first unplayed one is shown as the step the table is on.
  */
 export function script(
   campaign: Campaign,
+  page: string,
   steps: readonly Step[],
   opening: string | undefined,
   next: string | undefined,
   endLabel = LABEL.end,
 ): Html {
-  return h`<ol class="script">
-    ${opening ? item(campaign, 'aloud', h`<div class="aloud is-step">${dmText(opening, [])}</div>`) : ''}
-    ${steps.map((step) => item(campaign, step.kind, raw(''), step, next, endLabel))}
+  const count = steps.length + (opening ? 1 : 0);
+  const done = playedOf(campaign, page);
+  const frame: Frame = { page, next, endLabel, done, now: nowOf(done, count) };
+  const first = opening ? 1 : 0;
+  return h`<ol class="script" data-page="${page}">
+    ${opening ? item(campaign, 0, 'aloud', h`<div class="aloud is-step">${dmText(opening, [])}</div>`, frame) : ''}
+    ${steps.map((step, i) => item(campaign, i + first, step.kind, raw(''), frame, step))}
   </ol>`;
+}
+
+/**
+ * A press on a step's number: the mark is kept with the table, and the list is redrawn in place,
+ * so the page keeps its scroll. Answers whether the press was a step's.
+ */
+export function stepAction(campaign: Campaign, act: string, target: HTMLElement): boolean {
+  if (act !== 'step-done') return false;
+  const page = target.dataset['page'] ?? '';
+  const n = Number(target.dataset['n']);
+  const all = store.get<Record<string, number[]>>(playedKey(campaign), {});
+  const list = all[page] ?? [];
+  const on = !list.includes(n);
+  store.set(playedKey(campaign), {
+    ...all,
+    [page]: on ? [...list, n].sort((a, b) => a - b) : list.filter((x) => x !== n),
+  });
+  const ol = target.closest<HTMLElement>('ol.script');
+  if (!ol) return true;
+  const items = [...ol.querySelectorAll<HTMLElement>(':scope > li.step')];
+  const done = playedOf(campaign, page);
+  const now = nowOf(done, items.length);
+  for (const li of items) {
+    const i = Number(li.dataset['n']);
+    const played = done.includes(i);
+    li.classList.toggle('is-done', played);
+    li.classList.toggle('is-now', i === now);
+    const button = li.querySelector<HTMLElement>('.step-n');
+    if (!button) continue;
+    button.setAttribute('aria-pressed', String(played));
+    button.setAttribute(
+      'aria-label',
+      `Шаг ${i + 1}: ${played ? 'сыгран, вернуть' : 'отметить сыгранным'}`,
+    );
+    button.innerHTML = played ? icon('check').text : String(i + 1);
+  }
+  return true;
+}
+
+/** A script the table is in the middle of opens on the step it is on (ADR 0110). */
+export function showStepNow(page: HTMLElement): void {
+  const now = page.querySelector<HTMLElement>('.step.is-now');
+  if (now) page.scrollTop = now.getBoundingClientRect().top - page.getBoundingClientRect().top - 12;
 }

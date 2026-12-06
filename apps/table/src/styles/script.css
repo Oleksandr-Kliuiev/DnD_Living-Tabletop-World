@@ -9,21 +9,23 @@
   counter-increment: step;
   position: relative;
   margin: 0;
-  padding: 0.7em 0 0.8em 2.6em;
+  padding: 0.7em 0 0.8em 2.9em;
   border-top: 1px solid var(--rule);
 }
 .step:first-child {
   border-top: 0;
 }
-.step::before {
-  content: counter(step);
+/* The step's number is its played mark (owner 2026-12-06): a press folds a played step. */
+.step-n {
   position: absolute;
-  top: 0.7em;
-  left: 0;
+  top: 0.55em;
+  left: -0.2em;
   display: grid;
   place-items: center;
-  width: 1.75em;
-  height: 1.75em;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 2px solid var(--accent-ink);
   border-radius: 50%;
   background: var(--accent-ink);
   color: var(--paper-c);
@@ -31,6 +33,80 @@
   font-size: 0.85rem;
   font-weight: 700;
   line-height: 1;
+  cursor: pointer;
+}
+.step-n .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.step-n:hover {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.step.is-done .step-n {
+  background: transparent;
+  color: var(--accent-ink);
+}
+.step.is-done .step-body {
+  display: none;
+}
+.step.is-done .step-head {
+  opacity: 0.55;
+}
+.step.is-done {
+  padding-bottom: 0.5em;
+}
+/* The step the table is on, once it has played any. */
+.step.is-now {
+  margin: 0 -0.6em;
+  padding-right: 0.6em;
+  padding-left: 3.2em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent-ink);
+}
+.step.is-now .step-n {
+  left: 0.4em;
+}
+.step.is-now + .step {
+  border-top-color: transparent;
+}
+/* Played only when the table goes there. */
+.step.is-optional > .step-body {
+  padding-left: 0.7em;
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.step-if {
+  padding: 0 0.5em;
+  border: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+/* What the person's card says, for a question the script did not foresee. */
+.step .other {
+  margin: 0.6em 0 0.2em;
+}
+.step .other summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.step .other[open] {
+  padding: 0.2em 0.8em 0.5em;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 18%);
+}
+.step .knows {
+  margin: 0.2em 0 0.4em;
+  padding-left: 1.2em;
 }
 .step-head {
   display: flex;

@@ -172,7 +172,18 @@ export function chapterSpread(campaign: Campaign, n: number, leaves: readonly Le
       <div class="goal"><span class="goal-label">${icon('flag')}Цель вечера</span><p>${chapter.goal}</p></div>
       ${eveningFacts(campaign, chapter)}
       ${readAloud(chapter.readAloud, 'Прочтите вслух в начале вечера')}
-      ${chapter.steps?.length ? script(campaign, chapter.steps, undefined, chapter.pages[0]?.title, 'Конец вступления') : ''}
+      ${
+        chapter.steps?.length
+          ? script(
+              campaign,
+              `${chapter.key}:opening`,
+              chapter.steps,
+              undefined,
+              chapter.pages[0]?.title,
+              'Конец вступления',
+            )
+          : ''
+      }
       ${chapter.spotlight?.length ? h`<section><h3>Кому дать сыграть</h3><ul class="spotlight">${chapter.spotlight.map((s) => h`<li>${s}</li>`)}</ul></section>` : ''}`,
     right: h`<div class="stack">
       ${plate(place?.img, { kind: 'scene', place: chapter.place }, place?.name ?? '')}
@@ -217,6 +228,7 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
         page.steps?.length
           ? script(
               campaign,
+              page.key,
               page.steps,
               page.readAloud,
               chapter.pages[index + 1]?.title ?? 'финал вечера',

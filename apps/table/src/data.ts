@@ -43,6 +43,8 @@ export interface Page {
  */
 export interface Step {
   readonly kind: 'do' | 'enter' | 'talk' | 'clue' | 'roll' | 'end';
+  /** Played only when the table goes there («если…»); the others are the scene's spine. */
+  readonly optional?: boolean;
   readonly when?: string;
   readonly text?: string;
   readonly person?: string;

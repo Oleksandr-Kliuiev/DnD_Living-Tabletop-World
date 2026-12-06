@@ -190,6 +190,8 @@ def audit(filter_: str | None = None, samples: int = 3):
                     minimum = 60
                 if field == 'readAloud' and '.scenes[' in path:
                     minimum = None  # a scene's read-aloud has its own bounds (depth.py)
+                if '.steps[' in path:
+                    minimum = None  # a script step is a line of the scene, not a card (ADR 0110)
                 if field in depth.NARRATIVE:
                     narrative[camp].append((f'{p.name}{path}', s))
                 excepted = f'{p.name}{path}' in allowed
@@ -202,11 +204,13 @@ def audit(filter_: str | None = None, samples: int = 3):
                     if len(examples['play-no-dialogue']) < 2000:
                         examples['play-no-dialogue'].append((camp, f'{p.name}{path}', s[:120]))
                 unquoted = re.sub(r'«[^»]*»', '', s)
-                if field in ('readAloud', 'opening', 'pitch'):
+                # A script step's look and bridge are read aloud (ADR 0110).
+                aloud = field in ('look', 'bridge') and '.steps[' in path
+                if field in ('readAloud', 'opening', 'pitch') or aloud:
                     m = READ_ALOUD_MECHANICS.search(unquoted)
                     if m:
                         add('player-mechanics', p, path, s, m)
-                if field in ('readAloud', 'opening'):
+                if field in ('readAloud', 'opening') or aloud:
                     m = AGENCY.search(unquoted)
                     if m:
                         add('player-agency', p, path, s, m)

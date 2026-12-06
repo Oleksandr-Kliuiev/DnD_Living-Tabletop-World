@@ -29,3 +29,11 @@ export function redrawSheet(layer: HTMLElement, html: string, after: After): voi
   if (after === 'slip' && slip && slip.childElementCount > 0)
     slip.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
 }
+
+/** The faces scroll sideways in a crowded fight: whoever's turn it is stays in view. */
+export function showTurn(layer: HTMLElement): void {
+  const faces = layer.querySelector<HTMLElement>('.faces');
+  const turn = faces?.querySelector<HTMLElement>('li.is-turn');
+  if (faces && turn)
+    faces.scrollLeft = turn.offsetLeft - (faces.clientWidth - turn.offsetWidth) / 2;
+}

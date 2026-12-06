@@ -8,8 +8,10 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
   talk starts; «не понимаешь как сценарно вести кампанию». Answers «Сценарий по шагам», «Сначала
   образец» (`reviews/OWNER_SCENE_SCRIPT_2026-12-06.json`, ADR 0110).
 - Status: sample on `claude/book-scene-steps` from main: evening one of the lighthouse (opening and
-  three scenes) as numbered steps in the book. Waits for the owner's reading; the other books and
-  the audit of `steps` after his word. Merging and deploying stay the owner's.
+  three scenes) as numbered steps in the book. The owner then accepted the format and chose all
+  four additions (played marks, «по ситуации», «Спросили о другом», the step the table is on),
+  built on the same branch (PR 211). Next: every evening of the lighthouse, then the other books
+  in batches, each its own pull request. Merging and deploying stay the owner's.
 
 ## Request — comfort at the table, 2026-12-03
 

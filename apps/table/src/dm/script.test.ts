@@ -6,7 +6,15 @@ import { script } from './script.ts';
 /** The scene as a script (ADR 0110): what the DM reads, in order, and the book's data behind it. */
 const campaign = {
   id: 'test',
-  people: [{ key: 'runa', name: 'Капитан Руна', voice: 'Короткие фразы.' }],
+  people: [
+    {
+      key: 'runa',
+      name: 'Капитан Руна',
+      voice: 'Короткие фразы.',
+      want: 'Вернуть экипаж.',
+      knows: ['Адрес Северина.'],
+    },
+  ],
   clues: [{ key: 'log', name: 'Журнал', appearance: 'Открытый журнал.', statement: 'Задержки.' }],
   handouts: [{ key: 'ticket', title: 'Билет', text: '' }],
 } as unknown as Campaign;
@@ -21,7 +29,7 @@ const steps: Step[] = [
     topics: [{ ask: 'Где?', say: '«В саду»' }],
     keep: 'О подписи молчит.',
   },
-  { kind: 'enter', name: 'Пекарь', line: '«Пирог!»' },
+  { kind: 'enter', name: 'Пекарь', line: '«Пирог!»', optional: true, when: 'Если позовут.' },
   { kind: 'clue', clue: 'log', when: 'Если осмотрят.' },
   { kind: 'clue', handout: 'ticket', text: 'Покажите билет.' },
   { kind: 'roll', text: 'Внимательность Сл 10.' },
@@ -29,7 +37,7 @@ const steps: Step[] = [
 ];
 
 describe('a scene as a script', () => {
-  const html = String(script(campaign, steps, 'Гармошка играет.', 'Пристань'));
+  const html = String(script(campaign, 'p1', steps, 'Гармошка играет.', 'Пристань'));
 
   it('opens with the read-aloud and numbers every step after it', () => {
     expect(html.match(/<li class="step /g)).toHaveLength(steps.length + 1);
@@ -59,5 +67,23 @@ describe('a scene as a script', () => {
     expect(html).toContain('Переход — вслух');
     expect(html).toContain('data-act="step-next"');
     expect(html).toContain('Дальше: Пристань');
+  });
+
+  it('marks a step played only by the table’s press: none is played or current at first', () => {
+    expect(html.match(/class="step-n"/g)).toHaveLength(steps.length + 1);
+    expect(html).toContain('data-act="step-done" data-page="p1" data-n="0"');
+    expect(html).not.toContain('is-done');
+    expect(html).not.toContain('is-now');
+  });
+
+  it('sets a step the table may skip apart', () => {
+    expect(html).toContain('step is-enter is-optional');
+    expect(html).toContain('по ситуации');
+  });
+
+  it('gives the card’s wants and knowledge for a question the script did not foresee', () => {
+    expect(html).toContain('Спросили о другом');
+    expect(html).toContain('Вернуть экипаж.');
+    expect(html).toContain('Адрес Северина.');
   });
 });
