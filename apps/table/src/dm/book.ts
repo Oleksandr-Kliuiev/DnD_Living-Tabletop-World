@@ -321,6 +321,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         go(index - 1, 'back');
         break;
       case 'next':
+      case 'step-next':
         go(index + 1, 'forward');
         break;
       case 'contents':

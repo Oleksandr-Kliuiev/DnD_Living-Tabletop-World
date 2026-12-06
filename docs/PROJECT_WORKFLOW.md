@@ -2,6 +2,15 @@
 
 Updated 2026-10-15. The owner's current AGENTS instructions take precedence over older process banners.
 
+## Request — a scene as a script, 2026-12-06
+
+- Owner: the DM's book does not say where to read a person's description, what they say, when a
+  talk starts; «не понимаешь как сценарно вести кампанию». Answers «Сценарий по шагам», «Сначала
+  образец» (`reviews/OWNER_SCENE_SCRIPT_2026-12-06.json`, ADR 0110).
+- Status: sample on `claude/book-scene-steps` from main: evening one of the lighthouse (opening and
+  three scenes) as numbered steps in the book. Waits for the owner's reading; the other books and
+  the audit of `steps` after his word. Merging and deploying stay the owner's.
+
 ## Request — comfort at the table, 2026-12-03
 
 - Owner: «да и подготовь следующие этапы для комфортной игры», then «1,2,3,4,5,6»

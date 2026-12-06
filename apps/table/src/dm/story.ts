@@ -23,6 +23,7 @@ import { marksOf, pathNow } from './path.ts';
 import { pathList, playedButton } from './path-ui.ts';
 import { toldStory, toldTonight } from './told.ts';
 import { whoPlays } from './who-ui.ts';
+import { script } from './script.ts';
 
 /**
  * The story's spreads (docs/OFFLINE_TABLE_PLAN.md §2): the title page, the contents, and for every
@@ -171,6 +172,7 @@ export function chapterSpread(campaign: Campaign, n: number, leaves: readonly Le
       <div class="goal"><span class="goal-label">${icon('flag')}Цель вечера</span><p>${chapter.goal}</p></div>
       ${eveningFacts(campaign, chapter)}
       ${readAloud(chapter.readAloud, 'Прочтите вслух в начале вечера')}
+      ${chapter.steps?.length ? script(campaign, chapter.steps, undefined, chapter.pages[0]?.title, 'Конец вступления') : ''}
       ${chapter.spotlight?.length ? h`<section><h3>Кому дать сыграть</h3><ul class="spotlight">${chapter.spotlight.map((s) => h`<li>${s}</li>`)}</ul></section>` : ''}`,
     right: h`<div class="stack">
       ${plate(place?.img, { kind: 'scene', place: chapter.place }, place?.name ?? '')}
@@ -211,9 +213,18 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
     head: `${evening(n)} · ${chapter.title}`,
     left: h`<span class="eyebrow">Сцена ${index + 1} из ${chapter.pages.length}${page.minutes ? ` · ${minutes(page.minutes)}` : ''}</span>
       <h2 class="scene-title">${page.title}</h2>
-      ${readAloud(page.readAloud)}
+      ${
+        page.steps?.length
+          ? script(
+              campaign,
+              page.steps,
+              page.readAloud,
+              chapter.pages[index + 1]?.title ?? 'финал вечера',
+            )
+          : h`${readAloud(page.readAloud)}
       <section class="how"><h3>Как вести сцену</h3>${dmText(page.text, page.people)}</section>
-      ${page.choices?.length ? h`<section><h3>Что могут сделать герои</h3><ul class="choices">${page.choices.map((c) => h`<li>${c}</li>`)}</ul></section>` : ''}`,
+      ${page.choices?.length ? h`<section><h3>Что могут сделать герои</h3><ul class="choices">${page.choices.map((c) => h`<li>${c}</li>`)}</ul></section>` : ''}`
+      }`,
     right: h`<div class="stack">
       ${plate(place?.img, { kind: 'scene', place: page.place }, place?.name ?? '')}
       ${present.length ? h`<section><h3>В сцене</h3><div class="chips">${present.map((p) => chip(p))}</div></section>` : ''}
@@ -285,7 +296,13 @@ export function endingSpread(campaign: Campaign, n: number, leaves: readonly Lea
   return {
     head: `${evening(n)} · ${chapter.title}`,
     left: h`<span class="eyebrow">Конец вечера</span><h2 class="scene-title">Финал: ${chapter.title}</h2>
-      ${chapter.ending ? h`<section class="how">${dmText(chapter.ending)}</section>` : ''}
+      ${
+        chapter.ending
+          ? chapter.steps?.length
+            ? readAloud(chapter.ending, 'Прочтите вслух в конце вечера')
+            : h`<section class="how">${dmText(chapter.ending)}</section>`
+          : ''
+      }
       ${chapter.consequences?.length ? h`<section><h3>Что из этого следует</h3><dl class="ifthen">${chapter.consequences.map((c) => h`<div><dt>${c.if}</dt><dd>${c.then}</dd></div>`)}</dl></section>` : ''}
       ${gainsAndRest(chapter)}
       ${levelUp(campaign, chapter)}`,
