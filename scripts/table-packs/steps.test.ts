@@ -10,7 +10,7 @@ interface Step {
   readonly handout?: string;
 }
 
-describe('the scripted evening of the lighthouse', () => {
+describe('the scripted evenings of the lighthouse', () => {
   const book = JSON.parse(
     readFileSync(
       new URL('../../fixtures/campaign-library/lighthouse/book.json', import.meta.url),
@@ -30,14 +30,15 @@ describe('the scripted evening of the lighthouse', () => {
     ...c.pages.flatMap((p) => p.steps ?? []),
   ]);
 
-  it('has every scene of evening one scripted, each ending with the scene’s end', () => {
-    const first = book.chapters[0];
-    expect(first?.steps?.at(-1)?.kind).toBe('end');
-    for (const page of first?.pages ?? []) expect(page.steps?.at(-1)?.kind, page.key).toBe('end');
+  it('has every evening scripted: its opening and each scene ending with the scene’s end', () => {
+    for (const chapter of book.chapters) {
+      expect(chapter.steps?.at(-1)?.kind, `opening ${String(chapter.steps?.length)}`).toBe('end');
+      for (const page of chapter.pages) expect(page.steps?.at(-1)?.kind, page.key).toBe('end');
+    }
   });
 
   it('points only at people, clues and handouts the book has', () => {
-    expect(all.length).toBeGreaterThan(20);
+    expect(all.length).toBeGreaterThan(300);
     for (const step of all) {
       if (step.person) expect(people.has(step.person), step.person).toBe(true);
       if (step.clue) expect(clues.has(step.clue), step.clue).toBe(true);
