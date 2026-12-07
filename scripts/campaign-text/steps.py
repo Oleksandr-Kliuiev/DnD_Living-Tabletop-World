@@ -92,14 +92,15 @@ def main() -> None:
             problems.append(f'pages.{key}: no such page in the book')
         problems += check(steps, f'pages.{key}', book)
 
+    # A book written for the table alone (`broken-wheel`) has no source: only its book is written.
     files = sorted(p for p in src.glob('*.json')
-                   if isinstance(json.loads(p.read_text('utf-8')), list))
+                   if isinstance(json.loads(p.read_text('utf-8')), list)) if src.exists() else []
     sources = {p: json.loads(p.read_text('utf-8')) for p in files}
     src_chapter = {c.get('key'): (p, c) for p, data in sources.items() for c in data
                    if isinstance(c, dict) and 'scenes' in c}
     for key in {*patch.get('chapters', {}), *(by_page[k][0]['key'] for k in patch.get('pages', {})
                                               if k in by_page)}:
-        if key not in src_chapter:
+        if files and key not in src_chapter:
             problems.append(f'{key}: the chapter is not found in {src.relative_to(ROOT)}')
     for key in patch.get('pages', {}):
         if key in by_page and by_page[key][0]['key'] in src_chapter:
@@ -118,14 +119,17 @@ def main() -> None:
     for key, steps in patch.get('chapters', {}).items():
         steps = with_optional(steps)
         by_chapter[key]['steps'] = steps
-        src_chapter[key][1]['steps'] = steps
+        if key in src_chapter:
+            src_chapter[key][1]['steps'] = steps
     for key, steps in patch.get('pages', {}).items():
         steps = with_optional(steps)
         chapter, i = by_page[key]
         chapter['pages'][i]['steps'] = steps
-        src_chapter[chapter['key']][1]['scenes'][i]['steps'] = steps
-    touched = {src_chapter[k][0] for k in patch.get('chapters', {})}
-    touched |= {src_chapter[by_page[k][0]['key']][0] for k in patch.get('pages', {})}
+        if chapter['key'] in src_chapter:
+            src_chapter[chapter['key']][1]['scenes'][i]['steps'] = steps
+    touched = {src_chapter[k][0] for k in patch.get('chapters', {}) if k in src_chapter}
+    touched |= {src_chapter[by_page[k][0]['key']][0] for k in patch.get('pages', {})
+                if by_page[k][0]['key'] in src_chapter}
     for p in touched:
         p.write_text(json.dumps(sources[p], ensure_ascii=False, indent=2) + '\n', 'utf-8')
     prettier = ROOT / 'node_modules/.bin/prettier'

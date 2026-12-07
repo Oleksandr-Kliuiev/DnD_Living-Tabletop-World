@@ -10,8 +10,9 @@ Updated 2026-10-15. The owner's current AGENTS instructions take precedence over
 - Status: sample on `claude/book-scene-steps` from main: evening one of the lighthouse (opening and
   three scenes) as numbered steps in the book. The owner then accepted the format and chose all
   four additions (played marks, «по ситуации», «Спросили о другом», the step the table is on),
-  built on the same branch (PR 211). Next: every evening of the lighthouse, then the other books
-  in batches, each its own pull request. Merging and deploying stay the owner's.
+  built on the same branch (PR 211). Every evening of the lighthouse on
+  `claude/book-steps-lighthouse`, stacked on it (report `reports/SCENE_SCRIPT_LIGHTHOUSE_2026-12-06.md`).
+  Next: the other books in batches, each its own pull request. Merging and deploying stay the owner's.
 
 ## Request — comfort at the table, 2026-12-03
 
