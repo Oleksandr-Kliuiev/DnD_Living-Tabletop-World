@@ -24,7 +24,8 @@ import { joinedRoom, sendsToTv, setSendsToTv } from '../remote/room.ts';
 import { featuresPanel, hpNote, inspirationChip, restPanel } from './card-parts.ts';
 import { bindComfort } from './card-comfort.ts';
 import { conditionRow, itemsPanel, pursePanel } from './card-belongings.ts';
-import { d20Penalty, rollMode, speedOf } from './ailments.ts';
+import { speedOf } from './ailments.ts';
+import { cardRoll } from './card-roll.ts';
 import { keepAwake } from '../awake.ts';
 import { takeDamage, type Kept } from './hero-state.ts';
 import { bindKeep } from './card-keep.ts';
@@ -35,7 +36,7 @@ import { levelLed, tableHeard, withClassWord } from './card-table.ts';
 import { bindJumps, jumpsNav } from './card-jumps.ts';
 import { bindTell } from './card-tell.ts';
 import { givenName } from '../hero-names.ts';
-import { athleteEdge, critNote, keptD20, classLine, survivor } from './subclass.ts';
+import { critNote, keptD20, classLine, survivor } from './subclass.ts';
 
 /**
  * The player's screen (docs/OFFLINE_TABLE_PLAN.md §5): the hero's card in the campaign's style on
@@ -100,7 +101,7 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
         <button type="button" data-p="hp" data-delta="1" aria-label="Плюс хит">${icon('plus')}</button>
       </div>
       <div class="vital"><b class="speed-now">${speedOf(kept, s.speedFt)}</b><span>футов</span></div>
-      <button type="button" class="vital is-roll" data-p="roll" data-formula="1к20${signed(initiative(s)).replace('−', '-')}" data-label="Инициатива" data-d20="1"><b>${signed(initiative(s))}</b><span>Инициатива</span></button>
+      <button type="button" class="vital is-roll" data-p="roll" data-formula="1к20${signed(initiative(s)).replace('−', '-')}" data-label="Инициатива" data-d20="1" data-check="1"><b>${signed(initiative(s))}</b><span>Инициатива</span></button>
     </section>
     ${conditionRow(kept)}
     <div class="death-slot">${kept.hp === 0 ? deathMarkup(kept.saves ?? NO_SAVES) : ''}</div>
@@ -125,10 +126,11 @@ function cardMarkup(campaign: Campaign, hero: Hero, kept: Kept, lowest: number):
         return h`<div class="ability">
         <button type="button" class="ability-check" data-p="roll" data-formula="1к20${signed(m).replace('−', '-')}" data-label="Проверка: ${ABILITY[a].name}" data-d20="1" data-check="1">
           ${art ? h`<img class="ability-icon" src="${art}" alt="" />` : ''}<span class="ability-name">${ABILITY[a].name}</span><b>${signed(m)}</b><small>${s.abilities[a]}</small></button>
-        <button type="button" class="ability-save ${s.savingThrows.includes(a) ? 'is-proficient' : ''}" data-p="roll" data-formula="1к20${signed(save).replace('−', '-')}" data-label="Спасбросок: ${ABILITY[a].name}" data-d20="1">спас ${signed(save)}</button>
+        <button type="button" class="ability-save ${s.savingThrows.includes(a) ? 'is-proficient' : ''}" data-p="roll" data-formula="1к20${signed(save).replace('−', '-')}" data-label="Спасбросок: ${ABILITY[a].name}" data-d20="1" data-save="${a}">спас ${signed(save)}</button>
       </div>`;
       },
     )}</div>
+    <p class="player-note save-result" role="status" hidden></p>
     <p class="player-note">Бонус мастерства ${signed(proficiency(s))} · Пассивная внимательность ${passivePerception(s)}</p></section>
     <section class="panel skills-panel"><h2>Навыки</h2><ul class="skills">${skills.map(
       ([id, skill]) => {
@@ -380,26 +382,16 @@ export function mountPlayer(
       return;
     }
     if (what === 'roll') {
-      const parsed = parse(
-        target.dataset['formula'] ?? '1к20',
-        target.dataset['label'] ?? 'Бросок',
-      );
-      // A d20 roll takes the conditions the player marked (offline Stage 1360): Exhaustion's
-      // penalty, and the advantage or disadvantage they give attacks and checks.
-      if (target.dataset['d20']) {
-        const kind = /: атака$/.test(parsed.label)
-          ? 'attack'
-          : target.dataset['check']
-            ? 'check'
-            : 'other';
-        throwRoll({
-          ...parsed,
-          modifier: parsed.modifier + d20Penalty(kept),
-          mode: rollMode(kept, kind, mode, athleteEdge(hero.sheet, parsed.label)).mode,
-        });
-      } else {
-        throwRoll(parsed);
+      const result = cardRoll(target.dataset, hero.sheet, kept, mode);
+      const notice = must<HTMLElement>(root, '.save-result');
+      if (typeof result === 'string') {
+        notice.hidden = false;
+        notice.textContent = result;
+        notice.scrollIntoView({ block: 'nearest' });
+        return;
       }
+      notice.hidden = true;
+      throwRoll(result);
       mode = null;
       paintMode();
     } else if (what === 'mode') {

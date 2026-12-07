@@ -61,16 +61,24 @@ export const MAX_GROUP = 20;
 export const MAX_DICE = 30;
 export const MAX_MODIFIER = 99;
 
+function modeOf(spec: RollSpec): RollResult['mode'] {
+  const [die] = spec.dice;
+  return spec.dice.length === 1 && die?.sides === 20 && die.count === 1
+    ? (spec.mode ?? null)
+    : null;
+}
+
 /** "2к6 + 3", the way a Russian table writes it. */
 export function formulaOf(spec: RollSpec): string {
   const dice = spec.dice
     .filter((d) => d.count > 0)
     .map((d) => `${d.count === 1 ? '' : String(d.count)}к${String(d.sides)}`)
     .join(' + ');
+  const effective = modeOf(spec);
   const mode =
-    spec.mode === 'advantage'
+    effective === 'advantage'
       ? ' с преимуществом'
-      : spec.mode === 'disadvantage'
+      : effective === 'disadvantage'
         ? ' с помехой'
         : '';
   const modifier = spec.modifier === 0 ? '' : ` ${signed(spec.modifier).replace(/^([+−])/, '$1 ')}`;
@@ -80,8 +88,7 @@ export function formulaOf(spec: RollSpec): string {
 export function roll(spec: RollSpec, words: Words = cryptoWords): RollResult {
   const fair_ = (sides: number) => fair(sides, words);
   const dice: DieResult[] = [];
-  const single20 = spec.dice.length === 1 && spec.dice[0]?.sides === 20 && spec.dice[0].count === 1;
-  const mode = single20 ? (spec.mode ?? null) : null;
+  const mode = modeOf(spec);
   if (mode) {
     const a = fair_(20);
     const b = fair_(20);

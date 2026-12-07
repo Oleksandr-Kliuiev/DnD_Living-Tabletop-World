@@ -74,6 +74,7 @@ describe('fair dice (plan §4.3)', () => {
       words(2, 5, 3, 9),
     );
     expect(result.mode).toBeNull();
+    expect(result.formula).toBe('2к6 + к4 − 1');
     expect(result.dice.map((d) => d.value)).toEqual([3, 6, 4]);
     expect(result.total).toBe(12);
   });

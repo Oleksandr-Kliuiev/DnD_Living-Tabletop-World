@@ -14,7 +14,7 @@ import { h, icon, raw } from '../html.ts';
 import { show, type FightState } from '../link.ts';
 import { parse, roll, type RollResult, type RollSpec } from '../roll.ts';
 import { dmText } from './cards.ts';
-import { initiative } from '../sheet.ts';
+import { initiativeRoll } from '../fight/initiative.ts';
 import { critFrom } from '../player/subclass.ts';
 import {
   addCondition,
@@ -110,8 +110,7 @@ export function fightSheetOf(campaign: Campaign, key: string): string | null {
 export function startFight(campaign: Campaign, key: string): void {
   const encounter = encounterOf(campaign, key);
   if (!encounter) return;
-  // A new fight starts on its active figure with nothing half done.
-  ui.encounter = null;
+  if (!local(campaign, encounter).started) ui.encounter = null;
   focus(key);
   start(campaign, encounter);
 }
@@ -418,25 +417,12 @@ export function fightAction(campaign: Campaign, target: HTMLElement): 'redraw' |
       const person = campaign.people.find((p) => p.key === key);
       const hero = campaign.heroes.find((x) => x.key === key);
       if (kind === 'hero' && hero) {
-        const bonus = initiative(hero.sheet);
-        state = heroJoins(
-          state,
-          hero,
-          cell,
-          roll(spec(`1к20+${String(bonus)}`, 'Инициатива')).total,
-        );
+        state = heroJoins(state, hero, cell, roll(initiativeRoll(hero.sheet)).total);
       } else if (kind === 'foe' && foe) {
-        const init = roll(
-          spec(`1к20+${String(foe.statBlock.initiativeBonus)}`, 'Инициатива'),
-        ).total;
+        const init = roll(initiativeRoll(foe.statBlock.initiativeBonus)).total;
         state = join(state, { kind: 'foe', foe }, cell, init);
       } else if (kind === 'person' && person) {
-        state = join(
-          state,
-          { kind: 'person', person },
-          cell,
-          roll(spec('1к20', 'Инициатива')).total,
-        );
+        state = join(state, { kind: 'person', person }, cell, roll(initiativeRoll(0)).total);
       } else return false;
       commit(state);
       const added = state.fighters.find((f) => f.x === cell.x && f.y === cell.y);

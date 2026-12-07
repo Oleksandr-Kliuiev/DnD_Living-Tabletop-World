@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Sheet } from '../data.ts';
 import type { RollResult } from '../roll.ts';
+import { cardRoll } from './card-roll.ts';
 import { featuresAt } from './features.ts';
 import {
   athleteEdge,
@@ -25,6 +26,37 @@ const sheet = (classId: string, level: number): Sheet => ({
   skills: { proficient: [], expertise: [] },
   spellSlots: { max: [] },
   spellcasting: [],
+});
+
+describe('class features on the card’s rolls', () => {
+  const kept = { hp: 20, slots: [] };
+  const dex = { d20: '1', save: 'dex', formula: '1к20+2', label: 'Спасбросок: Ловкость' };
+  const init = { d20: '1', check: '1', label: 'Инициатива' };
+
+  it('uses Danger Sense from level two while able and cancels it against restraint', () => {
+    const hero = sheet('barbarian', 2);
+    expect(cardRoll(dex, sheet('barbarian', 1), kept, null)).toMatchObject({ mode: null });
+    expect(cardRoll(dex, hero, kept, null)).toMatchObject({ mode: 'advantage' });
+    for (const condition of ['restrained', 'incapacitated'] as const) {
+      expect(cardRoll(dex, hero, { ...kept, conditions: [condition] }, null)).toMatchObject({
+        mode: null,
+      });
+    }
+  });
+
+  it('uses Feral Instinct at level seven and treats initiative as a Dexterity check', () => {
+    expect(cardRoll(init, sheet('barbarian', 6), kept, null)).toMatchObject({
+      mode: null,
+      modifier: 2,
+    });
+    expect(cardRoll(init, sheet('barbarian', 7), kept, null)).toMatchObject({
+      mode: 'advantage',
+      modifier: 2,
+    });
+    expect(
+      cardRoll(init, sheet('fighter', 3), { ...kept, conditions: ['poisoned'] }, null),
+    ).toMatchObject({ mode: null });
+  });
 });
 
 const d20 = (value: number, dropped?: number): RollResult => ({
