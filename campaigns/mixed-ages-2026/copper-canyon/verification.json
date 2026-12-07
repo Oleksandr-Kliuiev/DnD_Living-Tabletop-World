@@ -20,10 +20,10 @@
     "source/clues.json": "bebc0ce12e8c66e4acb24cae579f0299325106c8131381a60712a2f30e8868aa",
     "source/handouts.json": "7f8fcf5e9c2e58036256c141c6b1290ec435c52cb8cf94d0a22bf047850cb65c",
     "source/encounters.json": "e2a2711eee523bc39d26573874ed4ccb3068ca59984387531a7f8b09134cd496",
-    "source/sessions-1.json": "060b86f08881b5f8d502f1fc3bd0019abe71fd457c804ab1457ebaa33ec6cd25",
-    "source/sessions-2.json": "d4977016567b78dd231edadfa2717ae3d89668946a098735be81b75a8f1afd15",
-    "source/sessions-3.json": "83d146fd2968e68fd6d9042b2c1fb0de2ac63fc547ec9b5e8b2f84b70f66c8b2",
-    "source/sessions-4.json": "42c91587b99ef5f5ec63dbf547fef24697a426e1f13cd7844ef901022e7ae492"
+    "source/sessions-1.json": "d166ce6bde3a8982fbda886972a3581723b8295f3e103a929d0f926635054a97",
+    "source/sessions-2.json": "6256b246c93f99fed71a39ae86cb1bcf9f35a50d71379db588f2790161be7ba1",
+    "source/sessions-3.json": "375d313f177b30d35468d1d48903b4238ee417457c70219e90d1b7e47e6062cc",
+    "source/sessions-4.json": "782b901e62c0d8d2eca798888484e6f49bc3f9ad0b8114b0f629c6694bde85b7"
   },
   "variants": [
     {
