@@ -21,7 +21,7 @@ import { callOnTv } from './call.ts';
 import { bindBoardDrag } from './fight-drag.ts';
 import { fightHeard, fightStatus } from './fight-heard.ts';
 import { fightAction, fightSheetOf, fightSpread, startFight, useRoller } from './fight.ts';
-import { afterPress, redrawSheet, type After } from './fight-view.ts';
+import { type After, afterPress, redrawSheet, showTurn } from './fight-view.ts';
 import { BOOKMARKS, chapterOfLeaf, leavesOf, type Leaf, type SpreadView } from './leaves.ts';
 import { bindMonitor, monitorMarkup } from './monitor.ts';
 import { bindPhones } from './phones.ts';
@@ -37,6 +37,7 @@ import { keepAwake } from '../awake.ts';
 import { saveStateToFile } from '../keep-file.ts';
 import { cluesSpread, pickRumour, referenceSpread } from './notes.ts';
 import { chapterSpread, contentsSpread, endingSpread, sceneSpread, titleSpread } from './story.ts';
+import { showStepNow, stepAction } from './script.ts';
 import { Tray, trayMarkup } from './tray.ts';
 
 /**
@@ -243,10 +244,11 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     // A started fight is one sheet across the book (ADR 0078 §1).
     sheetLayer.innerHTML = view.sheet?.text ?? '';
     sheetLayer.hidden = !view.sheet;
-    showTurn();
+    showTurn(sheetLayer);
     must<HTMLElement>(dm, '.spread').classList.toggle('is-sheet', Boolean(view.sheet));
     leftBody.scrollTop = 0;
     rightBody.scrollTop = 0;
+    showStepNow(leftBody);
     cardLayer.hidden = true;
     for (const head of dm.querySelectorAll<HTMLElement>('.dm-running'))
       head.textContent = view.head;
@@ -280,14 +282,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     }
     // Drawn again in place: the slip and a narrow sheet keep their scroll (`fight-view.ts`).
     redrawSheet(sheetLayer, sheet, after);
-    showTurn();
-  }
-  /** The faces scroll sideways in a crowded fight: whoever's turn it is stays in view. */
-  function showTurn(): void {
-    const faces = sheetLayer.querySelector<HTMLElement>('.faces');
-    const turn = faces?.querySelector<HTMLElement>('li.is-turn');
-    if (faces && turn)
-      faces.scrollLeft = turn.offsetLeft - (faces.clientWidth - turn.offsetWidth) / 2;
+    showTurn(sheetLayer);
   }
   bindBoardDrag(campaign, dm, redrawFight);
 
@@ -303,6 +298,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
     if (!target || !dm.contains(target)) return;
     const act = target.dataset['act'] ?? '';
     // The path's marks (offline Stage 1420): the page redraws with them.
+    if (stepAction(campaign, act, target)) return;
     if (pathAction(campaign, act, target) || copyAction(campaign, act, target)) {
       go(index);
       return;
@@ -321,6 +317,7 @@ export function mountBook(host: HTMLElement, campaign: Campaign): () => void {
         go(index - 1, 'back');
         break;
       case 'next':
+      case 'step-next':
         go(index + 1, 'forward');
         break;
       case 'contents':

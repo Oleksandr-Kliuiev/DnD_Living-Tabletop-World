@@ -33,6 +33,7 @@ import './styles/hand.css';
 import './styles/groups.css';
 import './styles/told.css';
 import './styles/check.css';
+import './styles/script.css';
 
 import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';

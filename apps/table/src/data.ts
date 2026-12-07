@@ -32,6 +32,31 @@ export interface Page {
   readonly people?: readonly { readonly person: string; readonly words: readonly string[] }[];
   readonly place: string;
   readonly encounters?: readonly string[];
+  /** The scene as a script, step by step (owner 2026-12-06); without it the book shows `text`. */
+  readonly steps?: readonly Step[];
+}
+
+/**
+ * One step of a scene's script (owner 2026-12-06, ADR 0110): what the DM does next, in order —
+ * a person comes in (how they look, read aloud; how they speak; their first line), a talk with
+ * what they answer, a find, a roll, a direction, and how the scene ends.
+ */
+export interface Step {
+  readonly kind: 'do' | 'enter' | 'talk' | 'clue' | 'roll' | 'end';
+  /** Played only when the table goes there («если…»); the others are the scene's spine. */
+  readonly optional?: boolean;
+  readonly when?: string;
+  readonly text?: string;
+  readonly person?: string;
+  readonly name?: string;
+  readonly look?: string;
+  readonly voice?: string;
+  readonly line?: string;
+  readonly topics?: readonly { readonly ask: string; readonly say: string }[];
+  readonly keep?: string;
+  readonly clue?: string;
+  readonly handout?: string;
+  readonly bridge?: string;
 }
 
 export interface Chapter {
@@ -48,6 +73,8 @@ export interface Chapter {
   readonly encounters: readonly string[];
   readonly spotlight?: readonly string[];
   readonly ending?: string;
+  /** The opening's script after its read-aloud (ADR 0110); with it the ending is read aloud. */
+  readonly steps?: readonly Step[];
   readonly consequences?: readonly { readonly if: string; readonly then: string }[];
   readonly guide?: readonly { readonly title: string; readonly text: string }[];
   readonly detour?: { readonly choice: string; readonly result: string } | null;
