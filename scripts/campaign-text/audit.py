@@ -192,7 +192,9 @@ def audit(filter_: str | None = None, samples: int = 3):
                     minimum = None  # a scene's read-aloud has its own bounds (depth.py)
                 if '.steps[' in path:
                     minimum = None  # a script step is a line of the scene, not a card (ADR 0110)
-                if field in depth.NARRATIVE:
+                # A step's `text` is the DM's direction («бой — по вашему решению…»), the same
+                # wording in every book; the story lines of a step (look, line, bridge) stay checked.
+                if field in depth.NARRATIVE and not ('.steps[' in path and field == 'text'):
                     narrative[camp].append((f'{p.name}{path}', s))
                 excepted = f'{p.name}{path}' in allowed
                 if minimum and not excepted and p.name != 'table-routes.json' and words(s) < minimum:
