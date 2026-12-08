@@ -15,7 +15,7 @@ export const CARD_CONDITIONS: readonly ConditionId[] = CONDITION_IDS.filter(
 );
 export const MAX_EXHAUSTION = 6;
 
-export type RollKind = 'attack' | 'check' | 'other';
+export type RollKind = 'attack' | 'check' | 'dex-save' | 'other';
 export type Mode = 'advantage' | 'disadvantage' | null;
 
 /** The player's marks and what the DM's fight put on the hero (offline Stage 1400), each once. */
@@ -25,6 +25,12 @@ export const marked = (kept: Kept): readonly ConditionId[] => [
     ...(kept.fromDm?.conditions ?? []).map((c) => c.id).filter((id) => id !== 'exhaustion'),
   ]),
 ];
+
+/** The condition that resolves a Strength or Dexterity save without rolling. */
+export function failedSave(kept: Kept, ability: string | undefined): ConditionId | undefined {
+  if (ability !== 'str' && ability !== 'dex') return undefined;
+  return marked(kept).find((id) => CONDITIONS[id].failsStrDex);
+}
 
 /** The DM's own: the conditions the fight put on the hero, which the card cannot take off. */
 export const fromDm = (kept: Kept): ReadonlySet<ConditionId> =>
@@ -69,7 +75,10 @@ export function rollMode(
     } else if (kind === 'attack' && rule.attacks === 'advantage') {
       adv = true;
       why.push(rule.name);
-    } else if (kind === 'check' && CHECKS_AT_DISADVANTAGE.includes(id)) {
+    } else if (
+      (kind === 'check' && CHECKS_AT_DISADVANTAGE.includes(id)) ||
+      (kind === 'dex-save' && id === 'restrained')
+    ) {
       dis = true;
       why.push(rule.name);
     }
@@ -87,8 +96,9 @@ export function effectLine(kept: Kept): string {
   if (check === 'disadvantage') parts.push('проверки с помехой');
   const n = exhaustionOf(kept);
   if (n > 0) parts.push(`к20 ${String(d20Penalty(kept)).replace('-', '−')}`);
-  if (marked(kept).some((id) => CONDITIONS[id].failsStrDex))
-    parts.push('спасброски Силы и Ловкости проваливаются');
+  if (failedSave(kept, 'dex')) parts.push('спасброски Силы и Ловкости проваливаются');
+  else if (rollMode(kept, 'dex-save', null).mode === 'disadvantage')
+    parts.push('спасброски Ловкости с помехой');
   if (n >= MAX_EXHAUSTION) return 'Шесть степеней истощения: герой погибает.';
   return parts.length ? `Карточка учитывает: ${parts.join(', ')}.` : '';
 }

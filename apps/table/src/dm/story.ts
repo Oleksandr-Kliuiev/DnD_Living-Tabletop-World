@@ -15,6 +15,7 @@ import {
   puzzleCard,
   waysOf,
 } from './evening-extras.ts';
+import { local as localFight } from './fight-store.ts';
 import { decisionFork, defeatFork, discoveryFork, refusalFork } from './forks.ts';
 import { eveningOn, evenings, journalOf } from './journal.ts';
 import { canHand, restButton } from './hand-ui.ts';
@@ -255,15 +256,17 @@ export function sceneSpread(campaign: Campaign, n: number, index: number): Sprea
       </section>`
           : ''
       }
-      ${fights.map(
-        (f) => h`<section class="fight-card"><h3>${icon('sword')}Бой: ${f.title}</h3>
+      ${fights.map((f) => {
+        const fight = localFight(campaign, f);
+        const label = fight.ended ? 'Итог боя' : fight.started ? 'Продолжить бой' : 'Начать бой';
+        return h`<section class="fight-card"><h3>${icon('sword')}Бой: ${f.title}</h3>
         <p class="muted">${Object.values(f.foes)
           .map((foe) => foe.name)
           .join(', ')} · КД и хиты — на странице боя</p>
-        <div class="cast-row"><button type="button" class="primary" data-act="start-fight" data-key="${f.key}">${icon('sword')}<span>Начать бой</span></button>
+        <div class="cast-row"><button type="button" class="primary" data-act="${fight.ended ? 'go-fight' : 'start-fight'}" data-key="${f.key}">${icon('sword')}<span>${label}</span></button>
         <button type="button" class="cast is-wide is-quiet" data-act="go-fight" data-key="${f.key}">${icon('book')}<span>Страница боя</span></button></div>
-        ${defeatFork(campaign, f.key)}</section>`,
-      )}
+        ${defeatFork(campaign, f.key)}</section>`;
+      })}
       ${clues.length ? h`<section><h3>Улики здесь</h3><div class="chips">${clues.map((c) => h`<button type="button" class="tag${found.includes(c.key) ? ' is-found' : ''}" data-act="clue" data-key="${c.key}">${found.includes(c.key) ? icon('check') : ''}${c.name}</button>`)}</div></section>` : ''}
       ${handouts.length ? h`<section><h3>Раздатка</h3>${handouts.map((x) => h`<div class="line-button is-static">${icon('scroll')}<span>${x.title}</span>${castButton({ kind: 'handout', handout: x.key }, '', 'is-small')}</div>`)}</section>` : ''}
     </div>`,

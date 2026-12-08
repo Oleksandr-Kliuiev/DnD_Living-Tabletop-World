@@ -26,7 +26,7 @@ task needs.
 
 | Task | Smallest starting set |
 |---|---|
-| The table client | `apps/table/AGENTS.md`; routes in `src/main.ts` (`#dm-<book>`, `#tv-<book>`, `#player-<book>[-<hero>]`, `#hero-<code>`, else the shelf); `src/dm/` the book, `src/tv/` the TV, `src/player/` the card, `src/packs/` packs, library and state file, `src/link.ts` book→TV, `src/roll.ts` fair dice |
+| The table client | `apps/table/AGENTS.md`; routes in `src/main.ts` (`#dm-<book>`, `#tv-<book>`, `#player-<book>[-<hero>]`, `#hero-<code>`, else the shelf); `src/dm/` the book, `src/tv/` the TV, `src/player/` the card, `src/packs/` packs, library and state file, `src/link.ts` book→TV, `src/roll.ts` fair dice, `src/player/card-roll.ts` the card's check and save rules |
 | The fight at the table | ADR 0078; `apps/table/AGENTS.md` (Stage 1340 paragraph): rules `apps/table/src/fight/`, the sheet `apps/table/src/dm/fight*.ts`; journeys `tests/table/fight.spec.ts`, `tests/table/fight-phone.spec.ts` |
 | The hero's card at the table | ADR 0079; `apps/table/AGENTS.md` (Stage 1350 paragraph): rules `apps/table/src/player/hero-state.ts`, `features.ts`; markup `card-parts.ts`, presses `card-comfort.ts`; the DM's phones badge `apps/table/src/dm/phones.ts`; journeys `tests/table/comfort.spec.ts` |
 | Belongings, conditions, the pause | ADR 0080; `apps/table/src/player/{purse,ailments,card-belongings,card-belongings-press}.ts`, `apps/table/src/awake.ts`, the pause in `dm/phones.ts` and `apps/relay/src/hub.ts`; journeys `tests/table/belongings.spec.ts` |

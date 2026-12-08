@@ -98,6 +98,7 @@ export function bindComfort(host: ComfortHost): {
     swap('.panel.features', featuresPanel(sheet, kept).text);
     swap('.panel.rests', restPanel(sheet, kept).text);
     swap('.cond-row', conditionRow(kept).text);
+    must<HTMLElement>(root, '.save-result').hidden = true;
     swap('.panel.purse', pursePanel(kept).text);
     swap('.panel.items-panel', itemsPanel(host.items, kept).text);
     const speed = root.querySelector('.speed-now');

@@ -3,7 +3,7 @@ import { CONDITIONS, type Condition, type ConditionId } from '../fight/condition
 import { concentrationDc, deathState, type DeathSaves } from '../fight/rules.ts';
 import type { FightState, Fighter, LogLine } from '../link.ts';
 import { roll, type Words, cryptoWords } from '../roll.ts';
-import { initiative } from '../sheet.ts';
+import { initiativeRoll } from '../fight/initiative.ts';
 
 /**
  * A fight's rules at the table (offline Stages 1250 and 1340, ADR 0078), apart from the page so they
@@ -96,14 +96,11 @@ export function rollInitiative(
   const state = freshFight(campaign, encounter);
   const rolled = state.fighters.map((f) => {
     const hero = campaign.heroes.find((x) => x.key === f.id);
-    const bonus = hero
-      ? initiative(hero.sheet)
-      : (encounter.foes[f.id]?.statBlock.initiativeBonus ?? 0);
-    const init = roll(
-      { label: 'Инициатива', dice: [{ sides: 20, count: 1 }], modifier: bonus },
-      words,
-    ).total;
-    return { fighter: { ...f, init }, bonus };
+    const spec = initiativeRoll(
+      hero?.sheet ?? encounter.foes[f.id]?.statBlock.initiativeBonus ?? 0,
+    );
+    const init = roll(spec, words).total;
+    return { fighter: { ...f, init }, bonus: spec.modifier };
   });
   rolled.sort(
     (a, b) =>

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   d20Penalty,
   effectLine,
+  failedSave,
   rollMode,
   setExhaustion,
   speedOf,
@@ -54,6 +55,20 @@ describe('conditions on the card (SRD 5.2.1)', () => {
     expect(rollMode(toggleCondition(unseen, 'prone'), 'attack', null).mode).toBeNull();
     expect(toggleCondition(poisoned, 'poisoned').conditions).toEqual([]);
   });
+
+  it.each(['paralyzed', 'petrified', 'stunned', 'unconscious'] as const)(
+    '%s on the card or from the DM resolves only Strength and Dexterity saves',
+    (id) => {
+      const byDm = { ...kept, fromDm: { conditions: [{ id, rounds: 1 }], concentrating: false } };
+      for (const state of [toggleCondition(kept, id), byDm]) {
+        expect(failedSave(state, 'str')).toBe(id);
+        expect(failedSave(state, 'dex')).toBe(id);
+        for (const other of ['con', 'int', 'wis', 'cha', undefined]) {
+          expect(failedSave(state, other)).toBeUndefined();
+        }
+      }
+    },
+  );
 
   it('stops the hero under Restrained and says what the card counts', () => {
     const held = toggleCondition(kept, 'restrained');

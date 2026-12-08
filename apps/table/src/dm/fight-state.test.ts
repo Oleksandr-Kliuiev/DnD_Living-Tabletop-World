@@ -97,8 +97,8 @@ describe('a fight at the table', () => {
   });
 
   it('orders by initiative; a tie goes to the higher bonus, then to the heroes', () => {
-    // Ася +2 rolls 10 → 12; Финн +0 rolls 12 → 12; the keeper +2 rolls 10 → 12.
-    const state = rollInitiative(campaign, encounter, faces(10, 1, 12, 1, 10, 1));
+    // Both Champions keep the higher die. The keeper rolls one die. Each roll also draws an id.
+    const state = rollInitiative(campaign, encounter, faces(2, 10, 1, 12, 3, 1, 10, 1));
     expect(state.fighters.map((f) => [f.id, f.init])).toEqual([
       ['asya', 12],
       ['keeper', 12],

@@ -112,7 +112,10 @@ export function save(campaign: Campaign, next: Local, cast: boolean): void {
   fights.set(key, next);
   store.set(`fight:${key}`, next);
   const tv = current();
-  const onTv = tv?.view.kind === 'fight' && tv.view.fight.encounter === next.state.encounter;
+  const onTv =
+    tv?.campaign === campaign.id &&
+    tv.view.kind === 'fight' &&
+    tv.view.fight.encounter === next.state.encounter;
   if (next.started && !next.ended && (cast || onTv))
     show(campaign.id, { kind: 'fight', fight: forTv(next.state) });
   // The heroes' conditions to their players' phones (offline Stage 1400).
@@ -122,8 +125,13 @@ export function save(campaign: Campaign, next: Local, cast: boolean): void {
   if (next.started) rememberByDm(campaign, next.state);
 }
 
-/** Rolls initiative and starts; heroes' hit points the phones already sent are taken at once. */
+/** Return a running encounter to the TV. Only a fresh encounter rolls initiative. */
 export function start(campaign: Campaign, encounter: Encounter): Local {
+  const found = local(campaign, encounter);
+  if (found.started) {
+    if (!found.ended) show(campaign.id, { kind: 'fight', fight: forTv(found.state) });
+    return found;
+  }
   let state = rollInitiative(campaign, encounter);
   for (const status of heard.values()) state = heroStatus(state, status);
   // Heroes the DM kept by hand in an earlier fight and no phone has spoken for since.
