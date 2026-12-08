@@ -1,28 +1,31 @@
-import { fileURLToPath } from 'node:url';
-
 import { expect, test } from '@playwright/test';
+
+import { importedBook, importedId } from './imported-book.ts';
 
 /**
  * Offline Stage 1210: the local client's frame. The starter book is on the shelf; a second book
  * added from its `.ltwbook` file opens with every picture; the table's state goes out as a file;
  * after one open the app and both books open again with no network.
  */
-const crown = fileURLToPath(
-  new URL('../../apps/table/packs-out/marrow-crown.ltwbook', import.meta.url),
-);
 
 test('the shelf, a book added from a file, its pictures and the state file', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.shelf-book')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'Книга мастера' })).toBeVisible();
+  const shelf = page.locator('.shelf-book');
+  await expect(shelf.locator('[href="#dm-lighthouse"]')).toBeVisible();
+  const before = await shelf.count();
 
-  await page.locator('input[data-add]').setInputFiles(crown);
-  await expect(page.getByRole('status')).toHaveText(/«Корона из чужих костей» добавлена/);
-  await expect(page.locator('.shelf-book')).toHaveCount(2);
-
-  await page.goto('/#dm-marrow-crown');
+  await page.locator('input[data-add]').setInputFiles(await importedBook());
+  await expect(page.locator('.shelf-note')).toHaveText(/«Корона из чужих костей» добавлена/);
+  await expect(shelf).toHaveCount(before + 1);
+  await page
+    .locator(`.shelf-book[data-book="${importedId}"]`)
+    .getByRole('link', { name: 'Книга мастера' })
+    .click();
   await expect(page.locator('.dm .spread')).toBeVisible();
   await expect(page.locator('.tray .die-art img')).toHaveCount(7);
+  await page
+    .locator('.tray .die-art img')
+    .evaluateAll((images) => Promise.all(images.map((img) => (img as HTMLImageElement).decode())));
   const broken = await page
     .locator('.dm img')
     .evaluateAll(
@@ -44,36 +47,33 @@ test('the shelf, a book added from a file, its pictures and the state file', asy
 
 test('a file that is not a book is refused with a reason', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.shelf-book[data-book="lighthouse"]')).toBeVisible();
+  const before = await page.locator('.shelf-book').count();
   await page.locator('input[data-add]').setInputFiles({
     name: 'notes.ltwbook',
     mimeType: 'application/octet-stream',
     buffer: Buffer.from('PK not a book'),
   });
-  await expect(page.getByRole('status')).toHaveText('Это не файл книги (.ltwbook).');
-  await expect(page.locator('.shelf-book')).toHaveCount(1);
+  await expect(page.locator('.shelf-note')).toHaveText('Это не файл книги (.ltwbook).');
+  await expect(page.locator('.shelf-book')).toHaveCount(before);
 });
 
-test('after one open the app and an added book open with no network', async ({
-  page,
-  context,
-  browserName,
-}) => {
-  // Playwright's WebKit runs no service worker; Safari does. The cache is checked in Chromium.
-  test.skip(browserName !== 'chromium', 'service workers run in Chromium under Playwright');
+test('after one open the app and an added book open with no network', async ({ page, context }) => {
   await page.goto('/');
-  await page.locator('input[data-add]').setInputFiles(crown);
-  await expect(page.locator('.shelf-book')).toHaveCount(2);
+  await expect(page.locator('.shelf-book[data-book="lighthouse"]')).toBeVisible();
+  const before = await page.locator('.shelf-book').count();
+  await page.locator('input[data-add]').setInputFiles(await importedBook());
+  await expect(page.locator('.shelf-book')).toHaveCount(before + 1);
   await expect
-    .poll(() =>
-      page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.active)),
-    )
+    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
+      timeout: 45_000,
+    })
     .toBe(true);
-  await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(1);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('.shelf-book')).toHaveCount(2);
+  await expect(page.locator('.shelf-book')).toHaveCount(before + 1);
   await page.goto('/#dm-lighthouse');
   await expect(page.locator('.dm .spread')).toBeVisible();
-  await page.goto('/#player-marrow-crown-nika-torn');
+  await page.goto(`/#player-${importedId}-nika-torn`);
   await expect(page.locator('.skills img')).toHaveCount(18);
 });

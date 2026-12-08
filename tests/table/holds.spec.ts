@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { onDemandBook, waitForOfflineWorker } from './offline-book.ts';
+
 /**
  * Offline Stage 1440: the evening holds when something is missing. A book the device did not keep
  * says why it will not open without a network instead of waiting for ever, and the shelf marks it;
@@ -57,8 +59,7 @@ test.describe('without a network', () => {
     await expect(page.locator('.shelf-book')).toHaveCount(2);
   });
 
-  test('the shelf marks the books that will not open', async ({ page, context, browserName }) => {
-    test.skip(browserName !== 'chromium', 'keeping books needs the cache of a service worker');
+  test('the shelf marks the books that will not open', async ({ page, context }) => {
     await withFarBook(page);
     await page.goto('/');
     const far = page.locator('.shelf-book[data-book="far-book"]');
@@ -73,27 +74,33 @@ test.describe('without a network', () => {
   });
 });
 
-test('a book the DM opens with a network is kept for the next time', async ({
+test('an automatically kept book opens again without a network', async ({
   page,
-  browserName,
+  context,
+  request,
 }) => {
-  test.skip(browserName !== 'chromium', "Playwright's WebKit runs no service worker");
-  // As a library's later book: not among those the first open keeps.
-  await page.route('**/packs/precache.json', (route) => route.fulfill({ json: [] }));
-  await page.goto('/#dm-lighthouse');
+  const book = await onDemandBook(page, request);
+  await page.goto('/');
+  const tile = page.locator(`.shelf-book[data-book="${book.id}"]`);
+  await expect(tile.locator('[data-keep]')).toBeVisible();
+  await waitForOfflineWorker(page);
+  await tile.getByRole('link', { name: 'Книга мастера' }).click();
   await expect(page.locator('.dm .spread')).toBeVisible();
   await expect
     .poll(
       () =>
-        page.evaluate(async () => {
+        page.evaluate(async (id) => {
           const cache = await caches.open('ltw-table-books');
-          return (await cache.keys()).filter((r) => r.url.includes('/packs/lighthouse/')).length;
-        }),
-      { timeout: 30_000 },
+          return (await cache.match(`packs/${id}/.kept-version`))?.text();
+        }, book.id),
+      { timeout: 45_000 },
     )
-    .toBeGreaterThan(100);
-  await page.goto('/');
-  await expect(page.locator('.shelf-book[data-book="lighthouse"] .is-kept')).toBeVisible();
+    .toBe(book.version);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('.dm .spread')).toBeVisible();
+  await page.getByRole('link', { name: 'К выбору книги' }).click();
+  await expect(tile.locator('.is-kept')).toBeVisible();
 });
 
 test('the DM keeps the hit points of a hero with no phone, from fight to fight', async ({

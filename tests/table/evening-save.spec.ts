@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openTableCode } from './shelf-code.ts';
+
 /**
  * Offline Stage 1740: a table with a code on the server is put there by itself when the DM ends
  * the evening; the save card says so, and another device takes the evening's table by the code.
@@ -7,8 +9,7 @@ import { expect, test } from '@playwright/test';
 test('ending the evening puts a table with a code on the server', async ({ page, browser }) => {
   // The table gets its code on the shelf.
   await page.goto('/#start');
-  const block = page.locator('.shelf-code');
-  await block.locator('summary').click();
+  const block = await openTableCode(page);
   await block.getByRole('button', { name: 'Сохранить стол на сервере' }).click();
   await expect(block.locator('.code-line')).toContainText('Стол сохранён на сервере.');
   const code = (await block.locator('.table-code').textContent()) ?? '';
@@ -32,7 +33,7 @@ test('ending the evening puts a table with a code on the server', async ({ page,
   const other = await browser.newContext();
   const tablet = await other.newPage();
   await tablet.goto('/#start');
-  await tablet.locator('.shelf-code summary').click();
+  await openTableCode(tablet);
   await tablet.getByLabel('Вернуть стол по коду').fill(code);
   await tablet.getByRole('button', { name: 'Найти' }).click();
   await tablet.getByRole('button', { name: 'Загрузить' }).click();

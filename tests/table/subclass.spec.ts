@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1410 (ADR 0085): the SRD subclass of every hero from the 3rd level — named on the
  * card, its features among the class's, and what it does to the rolls: a Champion's initiative with
@@ -64,9 +66,7 @@ test('a Champion’s 19 is a critical hit on the phone and in the DM’s fight',
   });
   const phone = await phoneContext.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', /ok|closed/, {
-    timeout: 10_000,
-  });
+  await waitForLinkedPhone(phone);
 
   await page.locator('.bookmark[data-part="fights"]').click();
   await page.getByRole('button', { name: 'Начать бой' }).click();

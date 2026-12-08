@@ -1,6 +1,6 @@
-import { fileURLToPath } from 'node:url';
-
 import { expect, test, type Page } from '@playwright/test';
+
+import { importedBook, importedId } from './imported-book.ts';
 
 /**
  * Offline Stage 1460: the DM's mistakes are his to take back. In a fight «Отменить» undoes the last
@@ -8,9 +8,6 @@ import { expect, test, type Page } from '@playwright/test';
  * the book's, a hero taken out joins again and an ending pressed too early is taken back. On the
  * shelf a book is removed and a state file loaded only after the DM says so.
  */
-const crown = fileURLToPath(
-  new URL('../../apps/table/packs-out/marrow-crown.ltwbook', import.meta.url),
-);
 
 async function startFight(page: Page): Promise<void> {
   await page.goto('/#dm-lighthouse');
@@ -106,14 +103,18 @@ test('a hero taken out joins again, and an ending pressed too early is taken bac
 
 test('the shelf asks before a book is removed or a state file loaded', async ({ page }) => {
   await page.goto('/');
-  await page.locator('input[data-add]').setInputFiles(crown);
-  await expect(page.locator('.shelf-book')).toHaveCount(2);
-  const remove = page.locator('[data-remove="marrow-crown"]');
+  const shelf = page.locator('.shelf-book');
+  await expect(page.locator('.shelf-book[data-book="lighthouse"]')).toBeVisible();
+  const bookCount = await shelf.count();
+  await page.locator('input[data-add]').setInputFiles(await importedBook());
+  await expect(shelf).toHaveCount(bookCount + 1);
+  const remove = page.locator(`[data-remove="${importedId}"]`);
   await remove.click();
   await expect(remove).toContainText('Нажмите ещё раз');
-  await expect(page.locator('.shelf-book')).toHaveCount(2);
+  await expect(shelf).toHaveCount(bookCount + 1);
   await remove.click();
-  await expect(page.locator('.shelf-book')).toHaveCount(1);
+  await expect(shelf).toHaveCount(bookCount);
+  await expect(remove).toHaveCount(0);
 
   const file = {
     kind: 'ltw-table-state',

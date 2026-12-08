@@ -1,6 +1,6 @@
 import { h, icon } from './html.ts';
 import { AGES, FAMILIES, familyOf, suitsAge } from './packs/families.ts';
-import { canKeepBooks, isKept, keepBookOffline } from './packs/keep-books.ts';
+import { canKeepBooks, hasPendingBook, isKept, keepBookOffline } from './packs/keep-books.ts';
 import type { ShelfBook } from './packs/library.ts';
 
 /**
@@ -111,7 +111,8 @@ export function mountFind(root: HTMLElement): () => void {
   };
 }
 
-const KEPT = 'Сохранена для игры без сети';
+const keptLabel = () =>
+  h`<span class="is-kept">${icon('lock')}<span>Сохранена для игры без сети</span></span>`.text;
 
 /** In a browser: each shipped book's line on being kept for play without a network. */
 export async function paintKeeping(root: HTMLElement, books: readonly ShelfBook[]): Promise<void> {
@@ -120,12 +121,20 @@ export async function paintKeeping(root: HTMLElement, books: readonly ShelfBook[
     if (book.source !== 'app') continue;
     const slot = root.querySelector<HTMLElement>(`.shelf-book[data-book="${book.id}"] .book-keep`);
     if (!slot) continue;
+    const resume = navigator.onLine && hasPendingBook(book.id);
     const kept = await isKept(book.id, book.version);
     // Without a network a book that was not kept cannot open: said on its tile (offline Stage 1440).
     const away = !kept && !navigator.onLine;
     slot.closest<HTMLElement>('.shelf-book')?.toggleAttribute('data-away', away);
+    if (!kept && resume) {
+      void keepBookOffline(book.id, book.version)
+        .then(() => {
+          if (slot.isConnected) slot.innerHTML = keptLabel();
+        })
+        .catch(() => undefined);
+    }
     slot.innerHTML = kept
-      ? h`<span class="is-kept">${icon('lock')}<span>${KEPT}</span></span>`.text
+      ? keptLabel()
       : away
         ? h`<span class="is-away">Без сети не откроется: книга не сохранена на этом устройстве</span>`
             .text
@@ -142,7 +151,7 @@ export async function keepFromShelf(button: HTMLElement, book: ShelfBook): Promi
     await keepBookOffline(book.id, book.version, (done, total) => {
       if (words) words.textContent = `Сохраняем… ${String(Math.round((done / total) * 100))}%`;
     });
-    button.outerHTML = h`<span class="is-kept">${icon('lock')}<span>${KEPT}</span></span>`.text;
+    button.outerHTML = keptLabel();
   } catch {
     button.removeAttribute('disabled');
     if (words) words.textContent = 'Не сохранилась — нужна сеть. Ещё раз';

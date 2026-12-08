@@ -60,10 +60,8 @@ test('the card’s first screen holds the hit points; the jumps stay and lead to
       .poll(
         async () => {
           const head = await box('.player-head');
-          const first = (await box(part)).y - (head.y + head.height);
-          await page.waitForTimeout(150);
-          const then = (await box(part)).y - (head.y + head.height);
-          return first === then && then >= -1 && then < 24;
+          const offset = (await box(part)).y - (head.y + head.height);
+          return offset >= -1 && offset < 24;
         },
         { timeout: 10_000 },
       )

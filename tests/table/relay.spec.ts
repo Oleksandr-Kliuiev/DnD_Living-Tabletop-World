@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+import { waitForLinkedPhone } from './linked-phone.ts';
 
 /**
  * Players' rolls on the TV (ADR 0077): the DM's book puts its room into a hero's QR code; a phone
@@ -28,15 +30,22 @@ test('a player’s roll from the phone lands on the TV with the hero’s name', 
   const toTv = phone.getByRole('button', { name: 'На ТВ' });
   await expect(toTv).toHaveAttribute('aria-pressed', 'true');
 
-  await phone.getByRole('button', { name: /^Атлетика/ }).click();
+  await waitForLinkedPhone(phone);
   const total = phone.locator('.throw.is-done [data-roll-result]');
-  await expect(total).toHaveText(/^-?\d+$/, { timeout: 20_000 });
-  const value = await total.textContent();
-
   const onTv = tv.locator('.throw');
-  await expect(onTv.locator('.throw-caption')).toContainText(name, { timeout: 10_000 });
-  await expect(onTv.locator('.throw-caption h2')).toHaveText('Атлетика');
-  await expect(onTv.locator('[data-roll-result]')).toHaveText(value ?? '', { timeout: 20_000 });
+  await phone.getByRole('button', { name: /^Атлетика/ }).click();
+  // Observe the TV while the phone animates: the TV puts its result away by itself.
+  const readTotal = async (result: Locator) => {
+    await expect(result).toHaveText(/^-?\d+$/, { timeout: 25_000 });
+    return result.innerText();
+  };
+  const [phoneValue, tvValue] = await Promise.all([
+    readTotal(total),
+    readTotal(onTv.locator('[data-roll-result]')),
+    expect(onTv.locator('.throw-caption')).toContainText(name),
+    expect(onTv.locator('.throw-caption h2')).toHaveText('Атлетика'),
+  ]);
+  expect(tvValue).toBe(phoneValue);
   await expect(phone.locator('.tv-heard')).toBeHidden();
 
   // A secret roll: «На ТВ» off, the TV stays quiet.
@@ -44,11 +53,17 @@ test('a player’s roll from the phone lands on the TV with the hero’s name', 
   await phone.getByRole('button', { name: 'Закрыть результат' }).click();
   await toTv.click();
   await expect(toTv).toHaveAttribute('aria-pressed', 'false');
+  const posted: string[] = [];
+  phone.on('request', (req) => {
+    if (req.method() === 'POST' && new URL(req.url()).pathname.endsWith('/rolls'))
+      posted.push(req.url());
+  });
   await phone.getByRole('button', { name: /^Скрытность/ }).click();
   await expect(phone.locator('.throw.is-done [data-roll-result]')).toHaveText(/^-?\d+$/, {
     timeout: 20_000,
   });
-  await tv.waitForTimeout(1500);
+  await expect(phone.locator('.tv-heard')).toHaveText('Броски только на этом телефоне');
+  expect(posted).toEqual([]);
   await expect(tv.locator('.throw')).toHaveCount(0);
   await phoneContext.close();
 });

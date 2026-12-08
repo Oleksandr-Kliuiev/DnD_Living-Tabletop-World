@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1400 (ADR 0084): a condition the DM puts on a hero in the fight reaches the hero's
  * phone over the relay — marked as the DM's, counted in the card's rolls — and goes when the DM
@@ -17,9 +19,7 @@ test('the DM’s condition on a hero reaches the hero’s phone and leaves it', 
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await phoneContext.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', /ok|closed/, {
-    timeout: 10_000,
-  });
+  await waitForLinkedPhone(phone);
 
   await page.locator('.bookmark[data-part="fights"]').click();
   await page.getByRole('button', { name: 'Начать бой' }).click();

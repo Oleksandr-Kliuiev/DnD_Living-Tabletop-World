@@ -82,14 +82,36 @@ function lost(before: readonly Seen[], after: readonly Seen[]) {
   return { gone, far, type };
 }
 
+async function settled(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images]
+        .filter((img) => img.loading !== 'lazy')
+        .map((img) => img.decode().catch(() => undefined)),
+    );
+    await new Promise(requestAnimationFrame);
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.playState === 'running' &&
+            Number.isFinite(animation.effect?.getComputedTiming().endTime),
+        )
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+}
+
 async function asOld(page: Page, hash: string, ready: string) {
   await page.goto(`/${hash}`);
   await expect(page.locator(ready).first()).toBeVisible();
   // Pictures and the page's own fade-in settle before the first look.
-  await page.waitForTimeout(1500);
+  await settled(page);
   const before = await look(page);
   expect(await forgetNewCss(page)).toBeGreaterThan(100);
-  await page.waitForTimeout(300);
+  await settled(page);
   const after = await look(page);
   expect(after).toHaveLength(before.length);
   return lost(before, after);

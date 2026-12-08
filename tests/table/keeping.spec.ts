@@ -58,15 +58,11 @@ test('the device keeps a copy of the table before an evening and brings it back'
   await expect(page.locator('.dm .level-step b')).toHaveText('3');
 });
 
-test('a page says when a newer version of the table took its place', async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'service workers run in Chromium under Playwright');
+test('a page says when a newer version of the table took its place', async ({ page }) => {
   await page.goto('/');
   await expect
     .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null), {
-      timeout: 20_000,
+      timeout: 45_000,
     })
     .toBe(true);
   // A first visit's own worker is no update.

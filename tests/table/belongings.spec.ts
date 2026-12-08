@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1360 (ADR 0080): the purse and the things found on the hero's card, the conditions
  * the player marks and what they do to the card's rolls, and a call for a pause from a phone that
@@ -102,7 +104,7 @@ test('a call for a pause reaches the book without a name', async ({ page, browse
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await phoneContext.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', 'ok', { timeout: 10_000 });
+  await waitForLinkedPhone(phone);
   await phone.getByRole('button', { name: 'Попросить паузу' }).click();
   const sheet = phone.getByRole('dialog', { name: 'Попросить паузу' });
   await sheet.getByRole('button', { name: 'Попросить паузу' }).click();

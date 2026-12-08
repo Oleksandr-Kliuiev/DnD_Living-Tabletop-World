@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1350, the hero's card at the table: hit points by a number with temporary ones,
  * the class features with their uses and rolls, both rests with Hit Point Dice, Heroic
@@ -140,7 +142,7 @@ test('the phone and the book say whether they hear each other', async ({ page, b
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await phoneContext.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', 'ok', { timeout: 10_000 });
+  await waitForLinkedPhone(phone);
   await expect(phone.locator('.tv-heard')).toBeHidden();
   await expect(badge).toHaveAttribute('data-state', 'ok', { timeout: 10_000 });
   await expect(badge).toHaveAttribute('aria-label', /слышно героев — 1 из 4/);
