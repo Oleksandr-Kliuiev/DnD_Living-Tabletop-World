@@ -51,6 +51,7 @@ async function seed(page: Page, more: Record<string, unknown> = {}): Promise<voi
 async function tvOf(page: Page): Promise<Page> {
   const tv = await page.context().newPage();
   await tv.goto('/#tv-lighthouse');
+  await expect(tv.locator('.tv .tv-stage > *').last()).toBeVisible();
   return tv;
 }
 
@@ -117,8 +118,8 @@ test('an evening’s ending tells the table «Итог вечера», the book�
   await page.goto('/#dm-lighthouse');
   const close = page.locator('.close-evening');
   await expect(close).toBeVisible();
-  await close.getByRole('button', { name: 'Итог вечера на ТВ' }).click();
   const tv = await tvOf(page);
+  await close.getByRole('button', { name: 'Итог вечера на ТВ' }).click();
   // The newest layer: the one before it fades out under it.
   const told = tv.locator('.tv-told').last();
   await expect(told.locator('.tv-eyebrow')).toHaveText('Итог вечера');

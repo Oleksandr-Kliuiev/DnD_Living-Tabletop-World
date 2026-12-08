@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { missingBookFiles, onDemandBook } from './offline-book.ts';
+
 /**
  * Offline Stage 1330: the library on the shelf. A library build ships every book; the shelf narrows
  * it by name, family of genres and party size, and in a browser keeps a book for play without a
@@ -84,19 +86,16 @@ test('the shelf shows each book’s age and narrows to what suits the youngest p
   await expect(tiles).toHaveCount(9);
 });
 
-test('a book is kept for play without a network with one press', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', "Playwright's WebKit runs no service worker");
-  // As a library's later book: not among those the first open keeps.
-  await page.route('**/packs/precache.json', (route) => route.fulfill({ json: [] }));
+test('a book is kept for play without a network with one press', async ({ page, request }) => {
+  const book = await onDemandBook(page, request);
   await page.goto('/');
-  const tile = page.locator('.shelf-book[data-book="lighthouse"]');
+  const tile = page.locator(`.shelf-book[data-book="${book.id}"]`);
   await tile.getByRole('button', { name: 'Сохранить для игры без сети' }).click();
-  await expect(tile.locator('.is-kept')).toHaveText('Сохранена для игры без сети');
-  const kept = await page.evaluate(async () => {
-    const cache = await caches.open('ltw-table-books');
-    return (await cache.keys()).filter((r) => r.url.includes('/packs/lighthouse/')).length;
+  await expect(tile.locator('.is-kept')).toHaveText('Сохранена для игры без сети', {
+    timeout: 45_000,
   });
-  expect(kept).toBeGreaterThan(100);
+  const files = (await (await request.get(`/packs/${book.id}/files.json`)).json()) as string[];
+  expect(await missingBookFiles(page, book.id, files)).toEqual([]);
   await page.reload();
-  await expect(page.locator('.shelf-book[data-book="lighthouse"] .is-kept')).toBeVisible();
+  await expect(tile.locator('.is-kept')).toBeVisible();
 });

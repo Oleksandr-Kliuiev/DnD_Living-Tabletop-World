@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1590: handing the heroes out. The DM's Heroes page says whose phone is there; two
  * phones that opened one hero are said to the DM and to both phones; a player's device lists «Мои
@@ -24,9 +26,7 @@ test('the Heroes page says whose phone is there, and two phones on one hero are 
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const phone = await context.newPage();
     await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-    await expect(phone.locator('.player')).toHaveAttribute('data-link', /ok|closed/, {
-      timeout: 10_000,
-    });
+    await waitForLinkedPhone(phone);
     return { context, phone };
   };
   const one = await open();

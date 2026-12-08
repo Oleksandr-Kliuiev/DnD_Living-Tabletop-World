@@ -39,11 +39,11 @@ import { allowSound } from './sound.ts';
 import { mountBook } from './dm/book.ts';
 import { mountPrint } from './print/print.ts';
 import { h, must } from './html.ts';
-import { BookAway, bookIds, listBooks, openBook } from './packs/library.ts';
+import { BookAway, bookIds, listBooks, openBook, type ShelfBook } from './packs/library.ts';
 import { keepOpened } from './packs/keep-books.ts';
 import { mountPicker, mountPlayer } from './player/card.ts';
 import { decodeHeroCode, HeroCodeError, heroFromCode } from './player/hero-code.ts';
-import { bookOf, enterGroup, groupName, groupOpen, inGroup } from './groups.ts';
+import { enterGroup, groupName, groupOpen, inGroup } from './groups.ts';
 import { atTable, chosenLevel } from './party.ts';
 import { mountShelf } from './shelf.ts';
 import { mountTv } from './tv/screen.ts';
@@ -70,18 +70,19 @@ let leave: (() => void) | null = null;
 
 async function route(
   fragment: string,
-): Promise<{ screen: string; campaign: string | null; rest: string }> {
+): Promise<{ screen: string; campaign: string | null; rest: string; book?: ShelfBook }> {
   const hash = decodeURIComponent(fragment.replace(/^#/, ''));
   // Longest first: one book's id may begin another's.
-  const ids = (await bookIds()).sort((a, b) => b.length - a.length);
+  const books = (await listBooks()).sort((a, b) => b.id.length - a.id.length);
   for (const screen of ['dm', 'tv', 'player', 'print']) {
-    for (const id of ids) {
+    for (const book of books) {
+      const id = book.id;
       const prefix = `${screen}-${id}`;
       if (!hash.startsWith(prefix)) continue;
       // `.<n>` after the book: one of its groups of players (offline Stage 1600, ADR 0098).
       const after = /^(?:\.([1-9]\d?))?(?:-(.*))?$/s.exec(hash.slice(prefix.length));
       if (after)
-        return { screen, campaign: inGroup(id, Number(after[1] ?? 0)), rest: after[2] ?? '' };
+        return { screen, campaign: inGroup(id, Number(after[1] ?? 0)), rest: after[2] ?? '', book };
     }
   }
   return { screen: 'start', campaign: null, rest: '' };
@@ -170,7 +171,8 @@ async function show(): Promise<void> {
   }
   // A hero's QR code (offline Stage 1260): the whole sheet in the address, no book needed.
   // `~<room>` after the fragment: the table's room on the relay (ADR 0077).
-  const { fragment, room } = splitRoom(location.hash);
+  const address = location.hash;
+  const { fragment, room } = splitRoom(address);
   // «Проверка устройства» (offline Stage 1670): what this browser can do for the table.
   if (fragment === '#check') {
     document.body.dataset['screen'] = 'check';
@@ -183,7 +185,8 @@ async function show(): Promise<void> {
     leave = await openHeroCode(fragment.slice('#hero-'.length), room);
     return;
   }
-  const { screen, campaign: id, rest } = await route(fragment);
+  const { screen, campaign: id, rest, book } = await route(fragment);
+  if (location.hash !== address) return;
   document.body.dataset['screen'] = screen;
   if (screen === 'start' || !id) {
     leave = await mountShelf(app);
@@ -199,14 +202,13 @@ async function show(): Promise<void> {
     bookFailed(error, screen);
     return;
   }
+  if (location.hash !== address) return;
   const group = screen === 'dm' ? groupOpen(id) : null;
   document.title = `${campaign.title}${group ? ` (${groupName(group)})` : ''} · ${screen === 'dm' ? 'книга мастера' : screen === 'tv' ? 'телевизор' : 'игрок'}`;
   if (screen === 'dm') {
-    leave = mountBook(app, atTable(campaign));
     // Opened with a network: kept for the evening without one.
-    const pack = bookOf(id);
-    const shipped = (await listBooks()).find((book) => book.id === pack && book.source === 'app');
-    if (shipped) void keepOpened(pack, shipped.version);
+    if (book?.source === 'app') keepOpened(book.id, book.version);
+    leave = mountBook(app, atTable(campaign));
   } else if (screen === 'print') {
     leave = mountPrint(app, atTable(campaign));
   } else if (screen === 'tv') {

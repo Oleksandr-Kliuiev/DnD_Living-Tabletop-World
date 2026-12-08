@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1580: damage to several figures at once in the fight («По области»), taken back
  * by one «Отменить»; and a rest the DM calls for the whole table, which each phone answers on its
@@ -62,9 +64,7 @@ test('the DM calls a rest for the table and a phone answers on its own card', as
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await context.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', /ok|closed/, {
-    timeout: 10_000,
-  });
+  await waitForLinkedPhone(phone);
 
   // «Объявить отдых» stands where the book speaks of rest: «Как вести игру».
   await page.locator('.bookmarks [data-act="contents"]').click();

@@ -38,6 +38,11 @@ test('a phone without the book opens the hero from the code alone, and rolls', a
   };
   const hero = book.heroes[0];
   if (!hero) throw new Error('no hero in the pack');
+  // This phone has every shipped book except the one the QR code came from.
+  await page.route('**/packs/index.json', async (route) => {
+    const books = (await (await route.fetch()).json()) as { id: string }[];
+    await route.fulfill({ json: books.filter((entry) => entry.id !== pack.header.id) });
+  });
   await page.goto(`/#hero-${hero.code}`);
   await expect(page.locator('.hero-name-plate h1')).toHaveText(hero.name);
   await expect(page.locator('.skills li')).toHaveCount(18);

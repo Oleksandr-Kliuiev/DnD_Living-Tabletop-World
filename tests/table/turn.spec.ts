@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1550 (ADR 0095): the fight's turn reaches the players' phones over the relay — who
  * acts and the round, «Вы следующий» for the hero right after, «Ваш ход!» for the hero whose turn
@@ -17,9 +19,7 @@ test('a hero’s phone says whose turn it is, and when it is the hero’s own', 
   const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await phoneContext.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', /ok|closed/, {
-    timeout: 10_000,
-  });
+  await waitForLinkedPhone(phone);
   const line = phone.locator('.turn-line');
   await expect(line).toBeHidden();
 

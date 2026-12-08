@@ -6,9 +6,7 @@
  * version tells a kept book from an older copy, which is dropped. In LTW DM the app carries every
  * book and none of this is needed.
  */
-const CACHE = 'ltw-table-books';
-
-const marker = (id: string) => `packs/${id}/.kept-version`;
+import { cachedBook, downloadBook } from './book-cache.ts';
 
 export function canKeepBooks(): boolean {
   return /^https?:$/.test(location.protocol) && 'caches' in window && 'serviceWorker' in navigator;
@@ -24,47 +22,63 @@ export function keptFromTheStart(): Promise<ReadonlySet<string>> {
   return firstOpen;
 }
 
-/** Whether this version of the book is kept; an older kept copy is dropped. */
+/** Whether the device has a complete copy at this version. */
 export async function isKept(id: string, version: string): Promise<boolean> {
-  if (!canKeepBooks()) return false;
-  if ((await keptFromTheStart()).has(id)) return true;
-  const cache = await caches.open(CACHE);
-  const answer = await cache.match(marker(id));
-  if (!answer) return false;
-  if ((await answer.text()) === version) return true;
-  for (const request of await cache.keys())
-    if (new URL(request.url).pathname.includes(`/packs/${id}/`)) await cache.delete(request);
-  return false;
+  return canKeepBooks() && ((await keptFromTheStart()).has(id) || cachedBook(id, version));
 }
 
-/** Keeps every file of the book; `progress` hears how many of how many are kept. */
-export async function keepBookOffline(
-  id: string,
-  version: string,
-  progress: (done: number, total: number) => void,
-): Promise<void> {
-  const answer = await fetch(`packs/${id}/files.json`);
-  if (!answer.ok) throw new Error(`files of ${id}: ${String(answer.status)}`);
-  const files = ((await answer.json()) as string[]).map((path) => `packs/${id}/${path}`);
-  const cache = await caches.open(CACHE);
-  for (let i = 0; i < files.length; i += 8) {
-    await cache.addAll(files.slice(i, i + 8));
-    progress(Math.min(files.length, i + 8), files.length);
-  }
-  await cache.put(marker(id), new Response(version));
-}
+type Progress = (done: number, total: number) => void;
+const downloads = new Map<
+  string,
+  { version: string; listeners: Set<Progress>; done: Promise<void> }
+>();
+// A device's unfinished downloads do not belong in an exported table state.
+const pendingKey = (id: string) => `ltw-book-download:${id}`;
 
-/**
- * A book the DM opens while there is a network is kept for the next time without one (offline
- * Stage 1440): nobody has to remember the shelf's button before leaving for a place with no
- * network. Quiet: a failure leaves the book as it was, and the shelf says which books are kept.
- */
-export async function keepOpened(id: string, version: string): Promise<void> {
-  if (!canKeepBooks() || !navigator.onLine) return;
+export function hasPendingBook(id: string): boolean {
+  if (downloads.has(id)) return true;
   try {
-    if (await isKept(id, version)) return;
-    await keepBookOffline(id, version, () => undefined);
+    return localStorage.getItem(pendingKey(id)) !== null;
   } catch {
-    // Not kept this time: the next open with a network tries again.
+    return false;
+  }
+}
+
+/** Automatic and manual keeps share the same transfer. A new document resumes the missing files. */
+export function keepBookOffline(id: string, version: string, progress?: Progress): Promise<void> {
+  const active = downloads.get(id);
+  if (active?.version === version) {
+    if (progress) active.listeners.add(progress);
+    return active.done;
+  }
+  const listeners = new Set<Progress>(progress ? [progress] : []);
+  const key = pendingKey(id);
+  try {
+    localStorage.setItem(key, version);
+  } catch {
+    // Storage is optional for keeping a book in the current document.
+  }
+  const done = (async () => {
+    if (active) await active.done.catch(() => undefined);
+    if (!(await keptFromTheStart()).has(id)) {
+      await downloadBook(id, version, (n, total) => {
+        for (const tell of listeners) tell(n, total);
+      });
+    }
+    try {
+      if (localStorage.getItem(key) === version) localStorage.removeItem(key);
+    } catch {
+      // The cache already holds the complete copy.
+    }
+  })().finally(() => {
+    if (downloads.get(id)?.listeners === listeners) downloads.delete(id);
+  });
+  downloads.set(id, { version, listeners, done });
+  return done;
+}
+
+export function keepOpened(id: string, version: string): void {
+  if (canKeepBooks() && navigator.onLine) {
+    void keepBookOffline(id, version).catch(() => undefined);
   }
 }

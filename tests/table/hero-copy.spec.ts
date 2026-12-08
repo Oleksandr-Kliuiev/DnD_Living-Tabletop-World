@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1440 (ADR 0088): the table's book keeps a copy of a hero's state from the player's
  * phone and gives it back to a phone that has nothing — a new phone, or a browser that cleared the
@@ -21,7 +23,7 @@ test('the book keeps a hero’s state from the phone and gives it back to a phon
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
   const foot = phone.locator('.keep-line');
   // Nothing of the player's yet: the book has no copy to hold.
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', 'ok', { timeout: 10_000 });
+  await waitForLinkedPhone(phone);
   for (let i = 0; i < 4; i += 1) await phone.getByRole('button', { name: 'Минус хит' }).click();
   await expect(phone.locator('.hp-now')).toHaveText(String(max - 4));
   await expect(foot).toHaveText('Копия героя хранится в книге мастера.', { timeout: 10_000 });

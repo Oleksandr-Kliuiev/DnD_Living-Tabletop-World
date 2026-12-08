@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1570 (ADR 0096): the DM hands one player a found thing, coins, a note and a handout
  * from the hero's page, and asks a phone for a roll from a scene's check — over the relay, as the
@@ -12,9 +14,7 @@ const withPhone = async (page: Page, browser: Browser) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await context.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', /ok|closed/, {
-    timeout: 10_000,
-  });
+  await waitForLinkedPhone(phone);
   return { phone, context };
 };
 

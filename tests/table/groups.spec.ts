@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { waitForLinkedPhone } from './linked-phone.ts';
+
 /**
  * Offline Stage 1600 (ADR 0098): one book led for several groups of players on one device. The
  * shelf begins the book for a new group from its first page; each group keeps its own table — the
@@ -88,9 +90,7 @@ test('a book begins anew for a second group, and each group keeps its own table'
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const phone = await context.newPage();
   await phone.goto(`/${link.slice(link.indexOf('#'))}`);
-  await expect(phone.locator('.player')).toHaveAttribute('data-link', /ok|closed/, {
-    timeout: 10_000,
-  });
+  await waitForLinkedPhone(phone);
   await expect(hero.locator('.hero-seat')).toHaveText('Телефон игрока на связи', {
     timeout: 10_000,
   });

@@ -22,7 +22,7 @@ test('an ability check, a trained skill and expertise each add the correct bonus
     ['Скрытность', 7],
   ] as const) {
     await page.locator(`[data-p="roll"][data-label="${label}"]`).click();
-    const receipt = page.locator('.throw-receipt');
+    const receipt = page.locator('.throw.is-done .throw-receipt');
     await expect(receipt.locator('.fine')).toHaveText(`к20 + ${bonus}`);
     await expect(receipt.locator('.arithmetic')).toHaveText(
       new RegExp(`^\\d+ \\+ ${bonus} = \\d+`),

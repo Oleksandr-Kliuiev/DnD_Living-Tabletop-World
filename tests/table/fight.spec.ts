@@ -119,9 +119,9 @@ test('a figure moved next to its target is in reach; one far away is said first'
   // Next to the hero: one square to its right.
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  // Slow engines (WebKit on CI) need the pointer to rest on the square before it is let go.
+  // Let go once the board has registered the drag.
   await page.mouse.move(to.x + to.width * 1.5, to.y + to.height / 2, { steps: 16 });
-  await page.waitForTimeout(150);
+  await expect(foe).toHaveClass(/is-dragging/);
   await page.mouse.up();
   // «5 фт» exactly: «15 фт» also contains it.
   await expect(page.locator('.target-btn.side-party').first().locator('small')).toHaveText(/^5 фт/);

@@ -11,15 +11,13 @@ const SIZES = [
   { width: 832, height: 400 },
 ] as const;
 const SCREENS = [
-  '/',
-  '/#dm-lighthouse',
-  '/#player-lighthouse',
-  '/#player-lighthouse-finn',
-  '/#tv-lighthouse',
-];
+  ['/', '.shelf-book[data-book="lighthouse"]'],
+  ['/#dm-lighthouse', '.dm .spread'],
+  ['/#player-lighthouse', '.picker'],
+  ['/#player-lighthouse-finn', '.player .vitals'],
+  ['/#tv-lighthouse', '.tv .tv-stage > *'],
+] as const;
 const PARTS = ['story', 'world', 'people', 'heroes', 'fights', 'clues', 'reference'];
-
-test.skip(({ browserName }) => browserName !== 'chromium', 'sizes are set here, not by the device');
 
 for (const size of SIZES) {
   test(`no screen scrolls sideways at ${String(size.width)}×${String(size.height)}`, async ({
@@ -28,10 +26,9 @@ for (const size of SIZES) {
     await page.setViewportSize(size);
     const sideways = () =>
       page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    for (const screen of SCREENS) {
-      await page.goto('/');
+    for (const [screen, ready] of SCREENS) {
       await page.goto(screen);
-      await expect(page.locator('#app > *').first()).toBeVisible();
+      await expect(page.locator(ready).first()).toBeVisible();
       expect(await sideways(), screen).toBeLessThanOrEqual(0);
     }
     await page.goto('/#dm-lighthouse');
