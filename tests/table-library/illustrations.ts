@@ -13,13 +13,14 @@ interface Illustration {
 async function decodeBatch(paths: string[]): Promise<Illustration[]> {
   return Promise.all(
     paths.map(async (path) => {
-      const response = await fetch(path, { cache: 'no-store' });
-      const blob = await response.blob();
-      if (!response.ok || !blob.type.startsWith('image/') || !blob.size) {
-        throw new Error(`${path}: HTTP ${response.status}, ${blob.type}, ${blob.size} bytes`);
-      }
-      const url = URL.createObjectURL(blob);
+      let url: string | undefined;
       try {
+        const response = await fetch(path, { cache: 'no-store' });
+        const blob = await response.blob();
+        if (!response.ok || !blob.type.startsWith('image/') || !blob.size) {
+          throw new Error(`HTTP ${response.status}, ${blob.type}, ${blob.size} bytes`);
+        }
+        url = URL.createObjectURL(blob);
         const image = new Image();
         image.src = url;
         await image.decode();
@@ -32,7 +33,7 @@ async function decodeBatch(paths: string[]): Promise<Illustration[]> {
       } catch (error) {
         throw new Error(`${path}: ${String(error)}`, { cause: error });
       } finally {
-        URL.revokeObjectURL(url);
+        if (url) URL.revokeObjectURL(url);
       }
     }),
   );
